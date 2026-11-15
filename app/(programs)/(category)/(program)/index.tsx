@@ -2,7 +2,8 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { StyleSheet, Text, View, FlatList, ActivityIndicator } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
-import CycleService from "../../../../services/cycle.service";
+import ProgramService from "../../../../services/program.service";
+import { useTranslation } from 'react-i18next';
 
 interface Workout {
     _id: string;
@@ -12,7 +13,7 @@ interface Workout {
     day: number;
 }
 
-interface Cycle {
+interface Program {
     _id: string;
     info: {
         title: string;
@@ -22,57 +23,58 @@ interface Cycle {
     workouts: Workout[];
 }
 
-export default function CycleScreen() {
-    const { cycleId } = useLocalSearchParams();
-    
-    const [cycle, setCycle] = useState<Cycle | null>(null);
+export default function ProgramScreen() {
+    const { programId } = useLocalSearchParams();
+    const { t } = useTranslation();
+
+    const [program, setProgram] = useState<Program | null>(null);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        loadCycle();
-    }, [cycleId]);
+        loadProgram();
+    }, [programId]);
 
-    const loadCycle = () => {
+    const loadProgram = () => {
         setLoading(true);
-        CycleService.getCycleById(cycleId)
+        ProgramService.getProgramById(programId)
             .then(({ data }) => {
-                console.log("Fetched cycle: ", data);
-                setCycle(data);
+                console.log("Fetched program: ", data);
+                setProgram(data);
             })
             .catch(err => {
-                console.log("Error fetching cycle: ", err);
+                console.log("Error fetching program: ", err);
             })
             .finally(() => setLoading(false));
     };
 
-    console.log({cycleWorkouts: cycle?.workouts})
+    console.log({programWorkouts: program?.workouts})
 
     if (loading) {
         return (
             <SafeAreaView style={styles.page}>
                 <ActivityIndicator size="large" color="#0000ff" />
-                <Text>Loading...</Text>
+                <Text>{t('common.loading')}</Text>
             </SafeAreaView>
         );
     }
 
-    if (!cycle) {
+    if (!program) {
         return (
             <SafeAreaView style={styles.page}>
-                <Text>Error: Cycle not found!</Text>
+                <Text>{t('common.not-found')}</Text>
             </SafeAreaView>
         );
     }
 
     return (
         <SafeAreaView style={styles.page}>
-            <Text style={styles.title}>{cycle.info.title}</Text>
-            <Text>{cycle.info.subtitle}</Text>
-            <Text>{cycle.info.description}</Text>
+            <Text style={styles.title}>{program.info.title}</Text>
+            <Text>{program.info.subtitle}</Text>
+            <Text>{program.info.description}</Text>
 
             {/* Display Workouts */}
             <FlatList
-                data={cycle.workouts}  // Now using cycle.workouts as the data
+                data={program.workouts}  // Now using program.workouts as the data
                 keyExtractor={(item) => item._id}
                 renderItem={({ item }) => (
                     <View style={styles.workoutItem}>

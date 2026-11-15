@@ -3,10 +3,12 @@ import React, {useState} from 'react';
 import { Pressable, Text, TextInput, View, StyleSheet, ScrollView } from "react-native";
 import { Icon } from 'react-native-elements'
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useTranslation } from 'react-i18next';
 
 export default function ExploreScreen() {
   const [text, setText] = useState('');
-  type ExplorePaths = 'SHOOTING' | 'DRIBBLING' | 'ISO' | 'FINISHING' | 'POST' | 'LOWER' | 'CARDIO' | 'UPPER';
+  const { t } = useTranslation();
+  type ExplorePaths = 'LOWER' | 'UPPER';
   const navigateTo = (category: ExplorePaths) => router.push({ pathname: "/(tabs)/(explore)/(category)", params: { category } })
 
   return (
@@ -15,60 +17,30 @@ export default function ExploreScreen() {
       <Icon style={styles.searchIcon} name="search" size={20} color="#000"/>
       <TextInput
         style={styles.input}
-        placeholder="Busca entrenamientos o tutoriales"
+        placeholder={t('explore.search-placeholder')}
         onChangeText={newText => setText(newText)}
         defaultValue={text}
       />
       </View>
       <ScrollView style={styles.contentSection}>
         <View style={styles.container}>
-          <Pressable onPress={()=>navigateTo('SHOOTING')} style={styles.item}>
-            <Text>
-              Tiro
-            </Text>
-          </Pressable>
-          <Pressable onPress={()=>navigateTo('DRIBBLING')} style={styles.item}>
-            <Text>
-              Bote
-            </Text>
-          </Pressable>
-          <Pressable onPress={()=>navigateTo('ISO')} style={styles.item}>
-            <Text>
-              1v1
-            </Text>
-          </Pressable>
-          <Pressable onPress={()=>navigateTo('FINISHING')} style={styles.item}>
-            <Text>
-              Finalización
-            </Text>
-          </Pressable>
-          <Pressable onPress={()=>navigateTo('POST')} style={styles.item}>
-            <Text>
-              Poste
-            </Text>
-          </Pressable>
           <Pressable onPress={()=>navigateTo('LOWER')} style={styles.item}>
             <Text>
-              Tren Inferior
-            </Text>
-          </Pressable>
-          <Pressable onPress={()=>navigateTo('CARDIO')} style={styles.item}>
-            <Text>
-              Cardio
+              {t('categories.LOWER')}
             </Text>
           </Pressable>
           <Pressable onPress={()=>navigateTo('UPPER')} style={styles.item}>
             <Text>
-              Tren superior
+              {t('categories.UPPER')}
             </Text>
           </Pressable>
         </View>
         <View style={styles.subscriptionBanner}>
           <Text>
-            Desbloquea todo tu potencial
+            {t('explore.unlock-potential')}
           </Text>
           <Pressable onPress={()=> router.navigate("/modal")}>
-              <Text>Empieza tu prueba gratuita</Text>
+              <Text>{t('explore.start-trial')}</Text>
             </Pressable>
         </View>
         <View>
@@ -184,7 +156,7 @@ const styles = StyleSheet.create({
     margin: 10,
   },
   titles: {
-    
+
   },
   subTitles: {
 

@@ -1,31 +1,33 @@
 import { Link, router} from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Icon } from 'react-native-elements';
+import { useTranslation } from 'react-i18next';
 
 export default function ModalScreen() {
 
     const isPresented = router.canGoBack();
+    const { t } = useTranslation();
 
   return (
     <View style={styles.container}>
-      <Text>Prueba DBALL gratis</Text>
-      
+      <Text>{t('subscription.title')}</Text>
+
       <View>
         <View style={styles.listItem}>
           <Icon name="check" size={20} color="#000"/>
-          <Text>Desbloquea toda la biblioteca de DBALL</Text>
+          <Text>{t('subscription.unlock-library')}</Text>
         </View>
         <View style={styles.listItem}>
           <Icon name="check" size={20} color="#000"/>
-          <Text>Desbloquea todos los entrenamientos</Text>
+          <Text>{t('subscription.unlock-workouts')}</Text>
         </View>
         <View style={styles.listItem}>
           <Icon name="check" size={20} color="#000"/>
-          <Text>Desbloquea todos los cursos</Text>
+          <Text>{t('subscription.unlock-courses')}</Text>
         </View>
         <View style={styles.listItem}>
           <Icon name="check" size={20} color="#000"/>
-          <Text>Desbloquea la IA de tiro</Text>
+          <Text>{t('subscription.unlock-ai')}</Text>
         </View>
       </View>
 
@@ -33,49 +35,49 @@ export default function ModalScreen() {
         <Pressable style={styles.pressable}>
           <View style={styles.cosa}>
             <Text>
-              Anual
+              {t('subscription.annual')}
             </Text>
             <Text>
-              Mejor oferta (-61,3%)
+              {t('subscription.annual-badge')}
             </Text>
           </View>
           <Text>
-            59,90€ (4,99€/mes) después de 7 días de prueba
+            {t('subscription.annual-price')}
           </Text>
         </Pressable>
         <Pressable style={styles.pressable}>
         <View style={styles.cosa}>
             <Text>
-              Trimestral
+              {t('subscription.quarterly')}
             </Text>
             <Text>
-              Más Popular (-23,66%)
+              {t('subscription.quarterly-badge')}
             </Text>
           </View>
           <Text>
-            29,97€(9,99/mes) después de 7 días de prueba
+            {t('subscription.quarterly-price')}
           </Text>
         </Pressable>
         <Pressable style={styles.pressable}>
           <Text>
-            Mensual
+            {t('subscription.monthly')}
           </Text>
           <Text>
-            12,90€/mes después de 7 días de prueba
+            {t('subscription.monthly-price')}
           </Text>
         </Pressable>
       </View>
 
       <View style={styles.letraPequeña}>
         <Link href="/">
-          Restaurar compra
+          {t('subscription.restore-purchase')}
         </Link>
         <Text> · </Text>
         <Link href="/">
-        Términos y condiciones
+        {t('subscription.terms')}
         </Link>
       </View>
-      {isPresented && <Link href="../">No me interesa</Link>}
+      {isPresented && <Link href="../">{t('subscription.not-interested')}</Link>}
     </View>
   );
 }

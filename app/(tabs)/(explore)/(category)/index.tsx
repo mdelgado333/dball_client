@@ -3,43 +3,28 @@ import React, {useState} from 'react';
 import { View, Text, Pressable, StyleSheet } from "react-native";
 import { FlatList } from "react-native-gesture-handler";
 import { SafeAreaView } from "react-native-safe-area-context";
-
-const categoryTitles = {
-    SHOOTING: "tiro",
-    DRIBBLING: "bote",
-    FINISHING: "finalización",
-    ISO: "1v1",
-    POST: "poste",
-    LOWER: "tren inferior",
-    CARDIO: "cardio",
-    UPPER: "tren superior"
-}
+import { useTranslation } from 'react-i18next';
 
 const categoryPaths = {
-    courses: "/(courses)/(category)",
-    cycles: "/(cycles)/(category)"
+    programs: "/(programs)/(category)"
   }
 
 export default function CategoryScreen() {
 
     const { category } = useLocalSearchParams()
-    const categoryKey = category as keyof typeof categoryTitles;
+    const { t } = useTranslation();
+    const categoryKey = category as string;
     const [isRecentOrFeatured, setIsRecentOrFeatured] = useState('recent');
     const navigateTo = (path: keyof typeof categoryPaths) => router.push({ pathname: `/(${path})/(category)`, params: { category } })
-    
+
 
     return (
         <SafeAreaView edges={['top', 'left', 'right']} >
             <View>
                 <View style={styles.containerLargeBubbles}>
-                    <Pressable style={styles.largeBubble} onPress={()=>navigateTo("courses")}>
+                    <Pressable style={styles.largeBubble} onPress={()=>navigateTo("programs")}>
                         <Text>
-                            { `Cursos de ${categoryTitles[categoryKey] }` }
-                        </Text>
-                    </Pressable>
-                    <Pressable style={styles.largeBubble} onPress={()=>navigateTo("cycles")}>
-                        <Text>
-                            { `Entrenamientos de ${categoryTitles[categoryKey] }` }
+                            { `${t('programs.prefix')} ${t(`categories.${categoryKey}`)}` }
                         </Text>
                     </Pressable>
                 </View>
@@ -50,29 +35,29 @@ export default function CategoryScreen() {
                     onPress={() => setIsRecentOrFeatured('recent')}
                     style={styles.pressables}>
                         <Text>
-                            recientes
+                            {t('explore.recent')}
                         </Text>
                     </Pressable>
 
-                    <Pressable 
+                    <Pressable
                     onPress={() => setIsRecentOrFeatured('featured')}
                     style={styles.pressables}>
                         <Text>
-                            destacados
+                            {t('explore.featured')}
                         </Text>
                     </Pressable>
                 </View>
                     {isRecentOrFeatured == 'recent' && (
                         <View>
                             <Text>
-                                recientes
+                                {t('explore.recent')}
                             </Text>
                         </View>
                     )}
                     {isRecentOrFeatured == 'featured' && (
                         <View>
                             <Text>
-                                destacados
+                                {t('explore.featured')}
                             </Text>
                         </View>
                     )}

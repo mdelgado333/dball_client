@@ -1,14 +1,16 @@
 import { Text, View, StyleSheet, Image } from 'react-native';
 import { Icon } from 'react-native-elements';
+import { useTranslation } from 'react-i18next';
 
 export default function ProfileScreen() {
+  const { t } = useTranslation();
   return (
     <View style={styles.container}>
       <Text style={styles.text}>Mike Delgado</Text>
-      <Text>Te uniste en febrero de 2025</Text>
+      <Text>{t('profile.joined-in', { date: 'febrero de 2025' })}</Text>
       <View>
         <Text>
-          Estadísticas
+          {t('profile.stats')}
         </Text>
         <View>
           <Icon name="clock" size={20} color="#000"/>
@@ -17,7 +19,7 @@ export default function ProfileScreen() {
               35 minutos
             </Text>
             <Text>
-              Tiempo promedio diario entrenando y/o aprendiendo
+              {t('profile.avg-daily-time')}
             </Text>
           </View>
           <Icon name="check" size={20} color="#000"/>
@@ -26,7 +28,7 @@ export default function ProfileScreen() {
               23546 Minutos
             </Text>
             <Text>
-              Tiempo entrenando y/o aprendiendo
+              {t('profile.total-time')}
             </Text>
           </View>
           <Icon name="check" size={20} color="#000"/>
@@ -35,7 +37,7 @@ export default function ProfileScreen() {
               253 Sesiones
             </Text>
             <Text>
-              Entrenamientos y lecciones completadas con éxito
+              {t('profile.sessions-completed')}
             </Text>
           </View>
           <Icon name="check" size={20} color="#000"/>

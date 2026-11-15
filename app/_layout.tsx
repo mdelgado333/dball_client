@@ -1,4 +1,5 @@
 import 'react-native-gesture-handler'; // This needs to be the first import!
+import '../i18n';
 import { Stack } from 'expo-router';
 
 export default function Layout() {
@@ -7,8 +8,7 @@ export default function Layout() {
       <Stack.Screen name="index" options={{ headerShown: false }}/>
       <Stack.Screen name="modal" options={{ presentation: 'modal' }} />
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-      <Stack.Screen name="(courses)" options={{ headerShown: false }} />
-      <Stack.Screen name="(cycles)" options={{ headerShown: false }} />
+      <Stack.Screen name="(programs)" options={{ headerShown: false }} />
       <Stack.Screen name="+not-found" />
     </Stack>
   );

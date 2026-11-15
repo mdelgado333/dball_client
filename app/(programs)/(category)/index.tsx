@@ -3,9 +3,10 @@ import { StyleSheet, Text, View, FlatList, Pressable } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { router } from "expo-router";
-import CycleService from "../../../services/cycle.service"; // Adjust path if needed
+import ProgramService from "../../../services/program.service"; // Adjust path if needed
+import { useTranslation } from 'react-i18next';
 
-interface Cycle {
+interface Program {
     _id: string;
     info: {
         title: string;
@@ -14,40 +15,31 @@ interface Cycle {
     };
 }
 
-const categoryTitles = {
-    SHOOTING: "tiro",
-    DRIBBLING: "bote",
-    FINISHING: "finalización",
-    ISO: "1v1",
-    POST: "poste",
-    LOWER: "tren inferior",
-    CARDIO: "cardio",
-    UPPER: "tren superior"
-};
-
 export default function CategoryScreen() {
     const { category } = useLocalSearchParams();
-    const categoryKey = category as keyof typeof categoryTitles;
-    
-    const [cycles, setCycles] = useState()
+    const { t } = useTranslation();
+    const categoryKey = category as string;
+
+    const [programs, setPrograms] = useState()
     useEffect(() => {
-        loadCycles()
+        loadPrograms()
         console.log('Empieza aqui: ',category)
     }, [])
 
-    const loadCycles = () => {
-        CycleService.getAllCycles()
+    const loadPrograms = () => {
+        ProgramService.getAllPrograms()
             .then(({ data }) => {
-                console.log("Fetched cycles: ", data)
+                console.log("Fetched programs: ", data)
+                // data.cycles is the Express wire shape; renamed to data.programs when Supabase lands
                 console.log(data.cycles)
-                const filteredCycles = data.cycles.filter((cycle:any) => cycle.dballInfo.typeOfContent === category )
-                console.log(`${category} cycles`)
-                console.log(filteredCycles)
-                setCycles(filteredCycles)
+                const filteredPrograms = data.cycles.filter((program:any) => program.dballInfo.typeOfContent === category )
+                console.log(`${category} programs`)
+                console.log(filteredPrograms)
+                setPrograms(filteredPrograms)
                 console.log()
             })
             .catch(err => {
-                console.log("Error fetching cycles: ", err);
+                console.log("Error fetching programs: ", err);
             });
     };
 
@@ -55,15 +47,15 @@ export default function CategoryScreen() {
         <SafeAreaView >
                     <View>
                     <Text style={styles.title}>
-                        {`Entrenamientos de ${categoryTitles[categoryKey]}`}
+                        {`${t('programs.prefix')} ${t(`categories.${categoryKey}`)}`}
                     </Text>
-                    
+
                     <FlatList
-                        data={cycles}
+                        data={programs}
                         keyExtractor={(item) => item._id}
                         renderItem={({ item }) => (
                             <View style={styles.workoutItem}>
-                                <Pressable onPress={() => router.push({pathname: '/(cycles)/(category)/(cycle)', params: {cycleId: item._id}})}>
+                                <Pressable onPress={() => router.push({pathname: '/(programs)/(category)/(program)', params: {programId: item._id}})}>
                                     <Text>
                                         {item.info.title}
                                     </Text>

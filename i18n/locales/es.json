@@ -45,20 +45,14 @@
     "featured": "destacados"
   },
   "categories": {
-    "SHOOTING": "Tiro",
-    "DRIBBLING": "Bote",
-    "FINISHING": "Finalización",
-    "ISO": "1v1",
-    "POST": "Poste",
     "LOWER": "Tren Inferior",
-    "CARDIO": "Cardio",
     "UPPER": "Tren superior"
   },
   "courses": {
     "prefix": "Cursos de"
   },
-  "cycles": {
-    "prefix": "Entrenamientos de"
+  "programs": {
+    "prefix": "Programas de"
   },
   "subscription": {
     "title": "Prueba DBALL gratis",

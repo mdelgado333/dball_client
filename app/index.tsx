@@ -7,10 +7,12 @@ import AuthService from '../services/auth.service'
 import { AxiosError } from 'axios'
 import { useRouter } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
+import { useTranslation } from 'react-i18next';
 
 export default function indexScreen() {
 
   const router = useRouter();
+  const { t } = useTranslation();
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [repeatedPassword, setRepeatedPassword] = useState('')
@@ -24,12 +26,12 @@ export default function indexScreen() {
 
     const emailRegex = /^[\w-]+(\.[\w-]+)*@([\w-]+\.)+[a-zA-Z]{2,7}$/;
     if (!emailRegex.test(email)) {
-      Alert.alert('Error', 'Por favor, ingresa un correo electrónico válido.');
+      Alert.alert(t('common.error'), t('auth.invalid-email'));
       return;
     }
 
     if (isRegistering && password !== repeatedPassword) {
-      Alert.alert('Error', 'Las contraseñas no coinciden');
+      Alert.alert(t('common.error'), t('auth.password-mismatch'));
       return;
     }
 
@@ -45,7 +47,7 @@ export default function indexScreen() {
         response = await AuthService.login(userData);     // Log in the user
       }
 
-      
+
       console.log('Login response:', response);
 
       if (response?.data?.token) {
@@ -60,8 +62,8 @@ export default function indexScreen() {
 
         console.error('Login error:', axiosError);
 
-      
-        let errorMessage = 'Something went wrong. Please try again.';
+
+        let errorMessage = t('auth.generic-error');
 
         if (axiosError.response?.data) {
           const errorData = axiosError.response.data;
@@ -76,9 +78,9 @@ export default function indexScreen() {
           }
         }
 
-      Alert.alert('Error', errorMessage, [
+      Alert.alert(t('common.error'), errorMessage, [
         {
-          text: 'OK',
+          text: t('common.ok'),
           onPress: () => setLoading(false), // Set loading to false after the user presses OK
         },
       ]);
@@ -100,56 +102,56 @@ export default function indexScreen() {
 
       {/* Slide 1 */}
       <View style={styles.slide}>
-        <Text style={styles.title}>⭐️ Conviértete en anotador de elite</Text>
-        <Text style={styles.description}>Gracias a nuestra metodlogía de entrenamiento serás capaz de dominar los 5 niveles de anotación:</Text>
+        <Text style={styles.title}>{t('onboarding.slide1-title')}</Text>
+        <Text style={styles.description}>{t('onboarding.slide1-description')}</Text>
         <View style={styles.list}>
-        <Text>✅ Finalización</Text>
-        <Text>✅ Media distancia</Text>
-        <Text>✅ Triple</Text>
-        <Text>✅ Poste</Text>
-        <Text>✅ Iso</Text>
+        <Text>{t('onboarding.slide1-item1')}</Text>
+        <Text>{t('onboarding.slide1-item2')}</Text>
+        <Text>{t('onboarding.slide1-item3')}</Text>
+        <Text>{t('onboarding.slide1-item4')}</Text>
+        <Text>{t('onboarding.slide1-item5')}</Text>
         </View>
       </View>
 
       {/* Slide 2 */}
       <View style={styles.slide}>
-        <Text style={styles.title}>👨🏻‍🏫 Domina cualquier habilidad</Text>
-        <Text style={styles.description}>Aprende cualquier habilidad, desde los fundamentos de la mecánica de tiro a un movimiento más complicado con todas sus variantes, nuestra metodología de enseñanza te llevará de 0 a 100 en cualquier área:</Text>
+        <Text style={styles.title}>{t('onboarding.slide2-title')}</Text>
+        <Text style={styles.description}>{t('onboarding.slide2-description')}</Text>
         <View style={styles.list}>
-          <Text>✅ Bote</Text>
-          <Text>✅ Tiro</Text>
-          <Text>✅ Finalización</Text>
-          <Text>✅ Movimientos</Text>
+          <Text>{t('onboarding.slide2-item1')}</Text>
+          <Text>{t('onboarding.slide2-item2')}</Text>
+          <Text>{t('onboarding.slide2-item3')}</Text>
+          <Text>{t('onboarding.slide2-item4')}</Text>
         </View>
       </View>
-      
+
       {/* Slide 3 */}
       <View style={styles.slide}>
-        <Text style={styles.title}>💪🏻 Transforma tu físico</Text>
-        <Text style={styles.description}>Dar el salto al siguiente nivel no siempre es un tema de habilidad... A través de nuestros entrenamientos podrás mejorar en todos estos aspectos:</Text>
+        <Text style={styles.title}>{t('onboarding.slide3-title')}</Text>
+        <Text style={styles.description}>{t('onboarding.slide3-description')}</Text>
         <View style={styles.list}>
-          <Text>✅ Fuerza y explosividad para mayor salto vertical</Text>
-          <Text>✅ Velocidad y cambios de ritmo para mejor rendimiento</Text>
-          <Text>✅ Hipertrofia de tren superior para aguantar el contacto</Text>
-          <Text>✅ Cardio para jugar más minutos mejor</Text>
+          <Text>{t('onboarding.slide3-item1')}</Text>
+          <Text>{t('onboarding.slide3-item2')}</Text>
+          <Text>{t('onboarding.slide3-item3')}</Text>
+          <Text>{t('onboarding.slide3-item4')}</Text>
         </View>
       </View>
 
       {/* Login/Register Form (Slide 4) */}
       <View style={styles.formContainer}>
-        <Text style={styles.title}>{isRegistering ? 'Registrar' : 'Iniciar sesión'}</Text>
+        <Text style={styles.title}>{isRegistering ? t('auth.register') : t('auth.login')}</Text>
 
         <TextInput
           style={styles.input}
-          placeholder="Correo electrónico"
+          placeholder={t('auth.email-placeholder')}
           value={email}
           onChangeText={setEmail}
-          autoCapitalize="none" 
+          autoCapitalize="none"
         />
         <View style={styles.passwordContainer}>
           <TextInput
             style={styles.ti}
-            placeholder="Contraseña"
+            placeholder={t('auth.password-placeholder')}
             secureTextEntry={!isPasswordVisible}
             value={password}
             onChangeText={setPassword}
@@ -169,7 +171,7 @@ export default function indexScreen() {
         <View style={styles.passwordContainer}>
           <TextInput
             style={styles.ti}
-            placeholder="Confirmar Contraseña"
+            placeholder={t('auth.confirm-password-placeholder')}
             secureTextEntry={!isRepeatedPasswordVisible}
             value={repeatedPassword}
             onChangeText={setRepeatedPassword}
@@ -187,14 +189,14 @@ export default function indexScreen() {
         </View>
       )}
 
-        <Button title={isRegistering ? 'Registrar' : 'Iniciar sesión'} onPress={handleSubmit} disabled={loading}/>
+        <Button title={isRegistering ? t('auth.register') : t('auth.login')} onPress={handleSubmit} disabled={loading}/>
         {loading && <ActivityIndicator size="large" color="#0000ff" />}
 
         <Text
           style={styles.switchText}
           onPress={() => setIsRegistering(!isRegistering)}
         >
-          {isRegistering ? 'Ya tienes una cuenta? Inicia sesión' : 'No tienes una cuenta? Regístrate'}
+          {isRegistering ? t('auth.has-account') : t('auth.no-account')}
         </Text>
       </View>
 
