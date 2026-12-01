@@ -1,0 +1,46 @@
+// Generated from the Figma SVG exports in assets/icons (DBALL ALL FLOWS).
+// Paths are untouched; only colours are parameterised ({C1} = color, {C2} = color2).
+
+import { SvgXml } from 'react-native-svg';
+
+const icons = {
+  'check': `<svg width="17" height="17" viewBox="0 0 17 17" fill="none" xmlns="http://www.w3.org/2000/svg"> <g id="Icon"> <path id="Vector" d="M3.4 8.925L6.8 12.325L13.6 4.675" stroke-width="2.125" stroke-linecap="round" stroke-linejoin="round" stroke="{C1}"/> </g> </svg>`,
+  'ball': `<svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg"> <g id="Icon" clip-path="url(#clip0_0_4)"> <path id="Vector" d="M11 22C17.0751 22 22 17.0751 22 11C22 4.92487 17.0751 0 11 0C4.92487 0 0 4.92487 0 11C0 17.0751 4.92487 22 11 22Z" fill="{C1}"/> <g id="Group"> <path id="Vector_2" d="M11 0.33V21.67M0.33 11H21.67" stroke-width="1.54" stroke-linecap="round" stroke="#0C0C0B"/> <path id="Vector_3" d="M3.245 3.245C7.26 7.26 7.26 14.74 3.245 18.755M18.755 3.245C14.74 7.26 14.74 14.74 18.755 18.755" stroke-width="1.54" stroke-linecap="round" stroke="#0C0C0B"/> </g> </g> <defs> <clipPath id="clip0_0_4"> <rect width="22" height="22" fill="white"/> </clipPath> </defs> </svg>`,
+  'chevron-right-small': `<svg width="13" height="13" viewBox="0 0 13 13" fill="none" xmlns="http://www.w3.org/2000/svg"> <g id="Icon"> <path id="Vector" d="M4.875 2.70833L8.66667 6.5L4.875 10.2917" stroke-width="1.40833" stroke-linecap="round" stroke-linejoin="round" stroke="{C1}"/> </g> </svg>`,
+  'eye': `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"> <g id="Icon"> <path id="Vector" d="M1.25 10C1.25 10 4.58333 4.16667 10 4.16667C15.4167 4.16667 18.75 10 18.75 10C18.75 10 15.4167 15.8333 10 15.8333C4.58333 15.8333 1.25 10 1.25 10Z" stroke-width="1.41667" stroke="{C1}"/> <path id="Vector_2" d="M12.6667 10C12.6667 11.4728 11.4728 12.6667 10 12.6667C8.52724 12.6667 7.33333 11.4728 7.33333 10C7.33333 8.52724 8.52724 7.33333 10 7.33333C11.4728 7.33333 12.6667 8.52724 12.6667 10Z" stroke-width="1.41667" stroke="{C1}"/> </g> </svg>`,
+  'search': `<svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg"> <g id="Icon"> <path id="Vector" d="M13.5 8.25C13.5 11.1495 11.1495 13.5 8.25 13.5C5.35051 13.5 3 11.1495 3 8.25C3 5.35051 5.35051 3 8.25 3C11.1495 3 13.5 5.35051 13.5 8.25Z" stroke-width="1.5" stroke="{C1}"/> <g id="Vector_2"> <path d="M12.375 12.375L15.75 15.75Z" fill="{C1}"/> <path d="M12.375 12.375L15.75 15.75" stroke-width="1.5" stroke="{C1}"/> </g> </g> </svg>`,
+  'tab-explore': `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"> <g id="Icon"> <path id="Vector" d="M18 11C18 14.866 14.866 18 11 18C7.13401 18 4 14.866 4 11C4 7.13401 7.13401 4 11 4C14.866 4 18 7.13401 18 11Z" stroke-width="2" stroke="{C1}"/> <g id="Vector_2"> <path d="M16.5 16.5L21 21Z" fill="{C1}"/> <path d="M16.5 16.5L21 21" stroke-width="2" stroke="{C1}"/> </g> </g> </svg>`,
+  'tab-profile': `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"> <g id="Icon"> <path id="Vector" d="M16 8C16 10.2091 14.2091 12 12 12C9.79086 12 8 10.2091 8 8C8 5.79086 9.79086 4 12 4C14.2091 4 16 5.79086 16 8Z" stroke-width="1.8" stroke="{C1}"/> <path id="Vector_2" d="M4 21C5 17 8 15 12 15C16 15 19 17 20 21" stroke-width="1.8" stroke="{C1}"/> </g> </svg>`,
+  'check-accent': `<svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg"> <g id="Icon"> <path id="Vector" d="M3.75 9L7.5 12.75L14.25 5.25" stroke-width="1.5" stroke="{C1}"/> </g> </svg>`,
+  'image-placeholder': `<svg preserveAspectRatio="none" width="171" height="95" viewBox="0 0 171 95" fill="none" xmlns="http://www.w3.org/2000/svg"> <g id="Image placeholder" clip-path="url(#clip0_0_13)"> <rect width="171" height="95" fill="{C2}"/> <path id="Vector" d="M0 0L171 95M171 0L0 95" stroke="{C1}"/> </g> <defs> <clipPath id="clip0_0_13"> <rect width="171" height="95" fill="white"/> </clipPath> </defs> </svg>`,
+  'play': `<svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg"> <g id="icon/play"> <path id="Vector" d="M4.08333 2.33333L11.6667 7L4.08333 11.6667V2.33333Z" fill="{C1}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="{C1}"/> </g> </svg>`,
+  'play-18': `<svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg"> <g id="icon/play"> <path id="Vector" d="M5.25 3L15 9L5.25 15V3Z" fill="{C1}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="{C1}"/> </g> </svg>`,
+  'play-24': `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"> <g id="icon/play"> <path id="Vector" d="M7 4L20 12L7 20V4Z" fill="{C1}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="{C1}"/> </g> </svg>`,
+  'check-small': `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"> <g id="icon/check"> <path id="Vector" d="M13.3333 4L6 11.3333L2.66667 8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="{C1}"/> </g> </svg>`,
+  'chevron-right': `<svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg"> <g id="icon/chevron-right"> <path id="Vector" d="M6.75 13.5L11.25 9L6.75 4.5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="{C1}"/> </g> </svg>`,
+  'chevron-left': `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"> <g id="icon/chevron-left"> <path id="Vector" d="M15 18L9 12L15 6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="{C1}"/> </g> </svg>`,
+  'chevron-down': `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"> <g id="icon/chevron-down"> <path id="Vector" d="M6 9L12 15L18 9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="{C1}"/> </g> </svg>`,
+  'lock': `<svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg"> <g id="icon/lock"> <path id="Vector" d="M3.5 6.41667H10.5C11.1443 6.41667 11.6667 6.939 11.6667 7.58333V11.6667C11.6667 12.311 11.1443 12.8333 10.5 12.8333H3.5C2.85567 12.8333 2.33333 12.311 2.33333 11.6667V7.58333C2.33333 6.939 2.85567 6.41667 3.5 6.41667Z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="{C1}"/> <path id="Vector_2" d="M4.66667 6.41667V4.08333C4.66667 3.46449 4.9125 2.871 5.35008 2.43342C5.78767 1.99583 6.38116 1.75 7 1.75C7.61884 1.75 8.21233 1.99583 8.64992 2.43342C9.0875 2.871 9.33333 3.46449 9.33333 4.08333V6.41667" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="{C1}"/> </g> </svg>`,
+  'lock-plan': `<svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg"> <g id="icon/lock"> <path id="Vector" d="M4.5 8.25H13.5C14.3284 8.25 15 8.92157 15 9.75V15C15 15.8284 14.3284 16.5 13.5 16.5H4.5C3.67157 16.5 3 15.8284 3 15V9.75C3 8.92157 3.67157 8.25 4.5 8.25Z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="{C1}"/> <path id="Vector_2" d="M6 8.25V5.25C6 4.45435 6.31607 3.69129 6.87868 3.12868C7.44129 2.56607 8.20435 2.25 9 2.25C9.79565 2.25 10.5587 2.56607 11.1213 3.12868C11.6839 3.69129 12 4.45435 12 5.25V8.25" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="{C1}"/> </g> </svg>`,
+  'clock': `<svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg"> <g id="icon/clock"> <path id="Vector" d="M12.25 7C12.25 9.89949 9.89949 12.25 7 12.25C4.1005 12.25 1.75 9.89949 1.75 7C1.75 4.1005 4.1005 1.75 7 1.75C9.89949 1.75 12.25 4.1005 12.25 7Z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="{C1}"/> <path id="Vector_2" d="M7 4.08333V7L8.75 8.16667" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="{C1}"/> </g> </svg>`,
+  'radio-on': `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"> <circle id="Radio" cx="10" cy="10" r="7" fill="{C2}" stroke-width="6" stroke="{C1}"/> </svg>`,
+  'radio-off': `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"> <circle id="Radio" cx="10" cy="10" r="9.25" stroke-width="1.5" stroke="{C1}"/> </svg>`,
+  'close': `<svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg"> <g id="Icon - close"> <path id="Vector" d="M3 3L11 11M11 3L3 11" stroke-width="1.6" stroke-linecap="round" stroke="{C1}"/> </g> </svg>`,
+} as const;
+
+export type IconName = keyof typeof icons;
+
+type Props = {
+  name: IconName;
+  size?: number;
+  width?: number;
+  height?: number;
+  color?: string;
+  /** Secondary colour for two-tone icons (radio-on fill, image placeholder background). */
+  color2?: string;
+};
+
+export function Icon({ name, size, width, height, color = '#F5F5F4', color2 = 'transparent' }: Props) {
+  const xml = icons[name].replace(/\{C1\}/g, color).replace(/\{C2\}/g, color2);
+  return <SvgXml xml={xml} width={width ?? size} height={height ?? size} />;
+}

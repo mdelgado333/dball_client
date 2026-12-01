@@ -1,0 +1,337 @@
+// Components from the Figma "🎨 Design System" page (Components · Program) plus the
+// Explore/Paywall building blocks. Styles map 1:1 to the Figma tokens in constants/theme.
+
+import React from 'react';
+import { Pressable, StyleSheet, Text, View, ViewStyle, StyleProp } from 'react-native';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import { router } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Icon } from './Icon';
+import { colors, fonts } from '../constants/theme';
+
+// ---- Fade (vertical gradient) -------------------------------------------------
+
+export function Fade({ from, to, mid, style }: { from: string; to: string; mid?: [number, string]; style?: StyleProp<ViewStyle> }) {
+  const id = React.useId().replace(/:/g, '');
+  return (
+    <View pointerEvents="none" style={[StyleSheet.absoluteFill, style]}>
+      <Svg width="100%" height="100%">
+        <Defs>
+          <LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+            {[
+              <Stop key="from" offset="0" stopColor={from} />,
+              ...(mid ? [<Stop key="mid" offset={mid[0]} stopColor={mid[1]} />] : []),
+              <Stop key="to" offset="1" stopColor={to} />,
+            ]}
+          </LinearGradient>
+        </Defs>
+        <Rect width="100%" height="100%" fill={`url(#${id})`} />
+      </Svg>
+    </View>
+  );
+}
+
+// ---- Button (Style=Primary | Secondary) ---------------------------------------
+
+export function Button({ label, onPress, variant = 'primary', size = 'md', style }: {
+  label: string;
+  onPress?: () => void;
+  variant?: 'primary' | 'secondary';
+  /** sm = the 46 px / 15 px buttons inside the upsell card. */
+  size?: 'md' | 'sm';
+  style?: StyleProp<ViewStyle>;
+}) {
+  const secondary = variant === 'secondary';
+  return (
+    <Pressable
+      onPress={onPress}
+      style={({ pressed }) => [s.button, size === 'sm' && s.buttonSmall, secondary ? s.buttonSecondary : s.buttonPrimary, pressed && s.pressed, style]}
+    >
+      <Text style={[s.buttonLabel, size === 'sm' && { fontSize: 15 }, { color: secondary ? colors.text : colors.onAccent }]}>{label}</Text>
+    </Pressable>
+  );
+}
+
+// ---- Tag ------------------------------------------------------------------------
+
+export function Tag({ label }: { label: string }) {
+  return (
+    <View style={s.tag}>
+      <Text style={s.tagLabel}>{label}</Text>
+    </View>
+  );
+}
+
+// ---- Chip (Explore filters) ------------------------------------------------------
+
+export function Chip({ label, selected, onPress }: { label: string; selected?: boolean; onPress?: () => void }) {
+  return (
+    <Pressable onPress={onPress} style={[s.chip, selected && s.chipSelected]}>
+      <Text style={[s.chipLabel, selected && { color: colors.onAccent }]}>{label}</Text>
+      {selected && <Icon name="close" size={14} color={colors.onAccent} />}
+    </Pressable>
+  );
+}
+
+// ---- Back button ---------------------------------------------------------------
+
+export function BackButton() {
+  const insets = useSafeAreaInsets();
+  return (
+    <Pressable onPress={() => router.back()} style={[s.back, { top: insets.top + 6 }]} hitSlop={8}>
+      <Icon name="chevron-left" size={22} color={colors.text} />
+    </Pressable>
+  );
+}
+
+// ---- Video hero -----------------------------------------------------------------
+
+export function VideoHero({ label, onPlay }: { label: string; onPlay?: () => void }) {
+  return (
+    <View style={s.hero}>
+      <Fade from="rgba(14,14,15,0)" to={colors.bg} style={{ top: 140 }} />
+      <Pressable onPress={onPlay} style={s.heroPlay}>
+        <Icon name="play-24" size={24} color={colors.onAccent} />
+      </Pressable>
+      <View style={s.heroLabel}>
+        <Icon name="clock" size={14} color={colors.textSecondary} />
+        <Text style={s.heroLabelText}>{label}</Text>
+      </View>
+    </View>
+  );
+}
+
+// ---- Fixed CTA bar ----------------------------------------------------------------
+
+export function CtaBar({ label, onPress }: { label: string; onPress?: () => void }) {
+  const insets = useSafeAreaInsets();
+  return (
+    <View style={[s.ctaBar, { paddingBottom: Math.max(insets.bottom, 16) }]}>
+      <Fade from="rgba(14,14,15,0)" mid={[0.35, colors.bg]} to={colors.bg} />
+      <Button label={label} onPress={onPress} />
+    </View>
+  );
+}
+
+// ---- Day row (State=Free | Next | Done | Todo | Locked) ----------------------------
+
+export type DayState = 'free' | 'next' | 'done' | 'todo' | 'locked';
+
+export function DayRow({ state, title, meta, tagLabel, nextLabel, onPress }: {
+  state: DayState;
+  title: string;
+  meta: string;
+  tagLabel?: string;
+  nextLabel?: string;
+  onPress?: () => void;
+}) {
+  const locked = state === 'locked';
+  return (
+    <Pressable onPress={onPress} style={[s.dayRow, state === 'next' && s.dayRowNext]}>
+      <View
+        style={[
+          s.dayStatus,
+          (state === 'free' || state === 'next') && { backgroundColor: colors.accent },
+          state === 'done' && { backgroundColor: colors.accentTint },
+          state === 'locked' && { backgroundColor: colors.surface2 },
+          state === 'todo' && s.dayStatusTodo,
+        ]}
+      >
+        {(state === 'free' || state === 'next') && <Icon name="play" size={14} color={colors.onAccent} />}
+        {state === 'done' && <Icon name="check-small" size={16} color={colors.accent} />}
+        {locked && <Icon name="lock" size={14} color={colors.textMuted} />}
+      </View>
+      <View style={s.rowText}>
+        <Text
+          numberOfLines={1}
+          style={[s.dayTitle, state === 'done' && { color: colors.textSecondary }, locked && { color: colors.textMuted }]}
+        >
+          {title}
+        </Text>
+        <Text numberOfLines={1} style={s.rowMeta}>{meta}</Text>
+      </View>
+      {(state === 'done' || state === 'todo') && <Icon name="chevron-right" size={18} color={colors.textMuted} />}
+      {state === 'free' && tagLabel && <Tag label={tagLabel} />}
+      {state === 'next' && nextLabel && <Text style={s.nextLabel}>{nextLabel}</Text>}
+    </Pressable>
+  );
+}
+
+// ---- Plan row (State=Done | Current | Available | Locked) ------------------------
+
+export type PlanState = 'done' | 'current' | 'available' | 'locked';
+
+export function PlanRow({ state, title, meta, onPress }: { state: PlanState; title: string; meta: string; onPress?: () => void }) {
+  return (
+    <Pressable onPress={onPress} style={[s.planRow, state === 'current' && s.planRowCurrent]}>
+      <View style={[s.rowText, { gap: 3 }]}>
+        <Text style={[s.planTitle, state === 'locked' && { color: colors.textSecondary }]}>{title}</Text>
+        <Text style={s.rowMeta}>{meta}</Text>
+      </View>
+      {state === 'done' && (
+        <View style={s.planDone}>
+          <Icon name="check-small" size={14} color={colors.accent} />
+        </View>
+      )}
+      {state === 'current' && <Icon name="chevron-down" size={20} color={colors.text} />}
+      {state === 'available' && <Icon name="chevron-right" size={20} color={colors.textMuted} />}
+      {state === 'locked' && <Icon name="lock-plan" size={18} color={colors.textMuted} />}
+    </Pressable>
+  );
+}
+
+// ---- Exercise row ------------------------------------------------------------------
+
+export function ExerciseRow({ title, meta, onPress }: { title: string; meta: string; onPress?: () => void }) {
+  return (
+    <Pressable onPress={onPress} style={s.exerciseRow}>
+      <View style={s.exerciseThumb}>
+        <Icon name="play-18" size={18} color={colors.textSecondary} />
+      </View>
+      <View style={[s.rowText, { gap: 3 }]}>
+        <Text style={s.dayTitle}>{title}</Text>
+        <Text style={s.rowMeta}>{meta}</Text>
+      </View>
+      <Icon name="chevron-right" size={18} color={colors.textMuted} />
+    </Pressable>
+  );
+}
+
+// ---- Program cards (Explore list + grid) --------------------------------------------
+
+export function ProgramListCard({ title, summary, onPress }: { title: string; summary: string; onPress?: () => void }) {
+  return (
+    <Pressable onPress={onPress} style={({ pressed }) => [s.listCard, pressed && s.pressed]}>
+      <Text style={s.listCardTitle}>{title}</Text>
+      <Text style={s.listCardText}>{summary}</Text>
+    </Pressable>
+  );
+}
+
+export function ProgramGridCard({ title, summary, width, onPress }: { title: string; summary: string; width: number; onPress?: () => void }) {
+  return (
+    <Pressable onPress={onPress} style={({ pressed }) => [s.gridCard, { width, height: width }, pressed && s.pressed]}>
+      <Icon name="image-placeholder" width={width} height={95} color={colors.borderStrong} color2={colors.surface2} />
+      <View style={s.gridCardBody}>
+        <Text numberOfLines={1} style={s.gridCardTitle}>{title}</Text>
+        <Text numberOfLines={2} style={s.gridCardText}>{summary}</Text>
+      </View>
+    </Pressable>
+  );
+}
+
+// ---- Styles --------------------------------------------------------------------------
+
+const s = StyleSheet.create({
+  pressed: { opacity: 0.8 },
+  button: { height: 52, borderRadius: 14, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20 },
+  buttonSmall: { height: 46, borderRadius: 10, paddingHorizontal: 16 },
+  buttonPrimary: { backgroundColor: colors.accent },
+  buttonSecondary: { backgroundColor: colors.surface2, borderWidth: 1, borderColor: colors.border },
+  buttonLabel: { fontFamily: fonts.semibold, fontSize: 16 },
+
+  tag: { borderWidth: 1, borderColor: colors.accent, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
+  tagLabel: { fontFamily: fonts.semibold, fontSize: 12, color: colors.accent },
+
+  chip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.borderStrong,
+    borderRadius: 999,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+  },
+  chipSelected: { backgroundColor: colors.accent, borderColor: colors.accent, gap: 6, paddingRight: 10 },
+  chipLabel: { fontFamily: fonts.medium, fontSize: 14, color: colors.text },
+
+  back: {
+    position: 'absolute',
+    left: 15,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: colors.bg,
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 10,
+  },
+
+  hero: { height: 280, backgroundColor: colors.surface2, overflow: 'hidden' },
+  heroPlay: {
+    position: 'absolute',
+    left: '50%',
+    top: '50%',
+    marginLeft: -32,
+    marginTop: -32,
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    backgroundColor: colors.accent,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  heroLabel: {
+    position: 'absolute',
+    left: 20,
+    bottom: 17,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: 'rgba(14,14,15,0.7)',
+    borderRadius: 999,
+    paddingLeft: 8,
+    paddingRight: 10,
+    paddingVertical: 6,
+  },
+  heroLabelText: { fontFamily: fonts.semibold, fontSize: 12, color: colors.text },
+
+  ctaBar: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingTop: 40, paddingHorizontal: 20 },
+
+  rowText: { flex: 1, gap: 2 },
+  rowMeta: { fontFamily: fonts.regular, fontSize: 13, color: colors.textMuted },
+
+  dayRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    backgroundColor: colors.surface,
+    borderRadius: 12,
+    paddingLeft: 12,
+    paddingRight: 14,
+    paddingVertical: 12,
+  },
+  dayRowNext: { backgroundColor: colors.accentTint, borderWidth: 1, borderColor: colors.accent },
+  dayStatus: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  dayStatusTodo: { borderWidth: 1.5, borderColor: colors.borderStrong },
+  dayTitle: { fontFamily: fonts.semibold, fontSize: 15, color: colors.text },
+  nextLabel: { fontFamily: fonts.semibold, fontSize: 12, color: colors.accent },
+
+  planRow: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 14, padding: 16 },
+  planRowCurrent: { borderWidth: 1, borderColor: colors.borderStrong },
+  planTitle: { fontFamily: fonts.semibold, fontSize: 17, color: colors.text },
+  planDone: { width: 24, height: 24, borderRadius: 12, backgroundColor: colors.accentTint, alignItems: 'center', justifyContent: 'center' },
+
+  exerciseRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    backgroundColor: colors.surface,
+    borderRadius: 14,
+    paddingLeft: 10,
+    paddingRight: 14,
+    paddingVertical: 10,
+  },
+  exerciseThumb: { width: 72, height: 72, borderRadius: 10, backgroundColor: colors.surface2, alignItems: 'center', justifyContent: 'center' },
+
+  listCard: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 12, padding: 18, gap: 6 },
+  listCardTitle: { fontFamily: fonts.bold, fontSize: 17, color: colors.text },
+  listCardText: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 19.6, color: colors.textSecondary },
+
+  gridCard: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 12, overflow: 'hidden' },
+  gridCardBody: { paddingHorizontal: 11, paddingTop: 9, gap: 2 },
+  gridCardTitle: { fontFamily: fonts.bold, fontSize: 15, color: colors.text },
+  gridCardText: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 18, color: colors.textSecondary },
+});
