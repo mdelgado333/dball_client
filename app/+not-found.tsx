@@ -20,7 +20,7 @@ export default function NotFoundScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#25292e',
+    backgroundColor: '#0E0E0F',
     justifyContent: 'center',
     alignItems: 'center',
   },
