@@ -1,112 +1,105 @@
-import { Link, router} from 'expo-router';
+// Paywall — modal (Figma V1 · Paywall). Bottom sheet over a dimmed backdrop.
+import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Icon } from 'react-native-elements';
+import { router } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
+import { Icon } from '../components/Icon';
+import { Button } from '../components/ui';
+import { PLANS, PlanId } from '../lib/mocks';
+import { colors, fonts } from '../constants/theme';
 
-export default function ModalScreen() {
+const PLAN_KEYS: Record<PlanId, string> = { monthly: 'monthly', quarterly: 'quarterly', annual: 'annual' };
 
-    const isPresented = router.canGoBack();
-    const { t } = useTranslation();
+export default function PaywallModal() {
+  const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
+  const [plan, setPlan] = useState<PlanId>('monthly');
+  const close = () => router.back();
 
   return (
-    <View style={styles.container}>
-      <Text>{t('subscription.title')}</Text>
-
-      <View>
-        <View style={styles.listItem}>
-          <Icon name="check" size={20} color="#000"/>
-          <Text>{t('subscription.unlock-library')}</Text>
+    <View style={styles.root}>
+      <Pressable style={styles.scrim} onPress={close} />
+      <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 34) }]}>
+        <View style={styles.sheetHeader}>
+          <Text style={styles.sheetTitle}>{t('paywall.title')}</Text>
         </View>
-        <View style={styles.listItem}>
-          <Icon name="check" size={20} color="#000"/>
-          <Text>{t('subscription.unlock-workouts')}</Text>
-        </View>
-        <View style={styles.listItem}>
-          <Icon name="check" size={20} color="#000"/>
-          <Text>{t('subscription.unlock-courses')}</Text>
-        </View>
-        <View style={styles.listItem}>
-          <Icon name="check" size={20} color="#000"/>
-          <Text>{t('subscription.unlock-ai')}</Text>
-        </View>
-      </View>
-
-      <View>
-        <Pressable style={styles.pressable}>
-          <View style={styles.cosa}>
-            <Text>
-              {t('subscription.annual')}
-            </Text>
-            <Text>
-              {t('subscription.annual-badge')}
-            </Text>
+        <View style={styles.body}>
+          <View style={styles.benefits}>
+            {['unlock-library', 'unlock-workouts', 'unlock-courses'].map((k) => (
+              <View key={k} style={styles.benefit}>
+                <Icon name="check-accent" size={18} color={colors.accent} />
+                <Text style={styles.benefitText}>{t(`paywall.${k}`)}</Text>
+              </View>
+            ))}
           </View>
-          <Text>
-            {t('subscription.annual-price')}
-          </Text>
-        </Pressable>
-        <Pressable style={styles.pressable}>
-        <View style={styles.cosa}>
-            <Text>
-              {t('subscription.quarterly')}
-            </Text>
-            <Text>
-              {t('subscription.quarterly-badge')}
-            </Text>
-          </View>
-          <Text>
-            {t('subscription.quarterly-price')}
-          </Text>
-        </Pressable>
-        <Pressable style={styles.pressable}>
-          <Text>
-            {t('subscription.monthly')}
-          </Text>
-          <Text>
-            {t('subscription.monthly-price')}
-          </Text>
-        </Pressable>
-      </View>
 
-      <View style={styles.letraPequeña}>
-        <Link href="/">
-          {t('subscription.restore-purchase')}
-        </Link>
-        <Text> · </Text>
-        <Link href="/">
-        {t('subscription.terms')}
-        </Link>
+          {/* Plan picker: tap a plan to select it (exclusive). */}
+          <View style={styles.plans}>
+            {PLANS.map((p) => {
+              const active = p.id === plan;
+              const key = PLAN_KEYS[p.id];
+              return (
+                <Pressable key={p.id} onPress={() => setPlan(p.id)} style={[styles.plan, active && styles.planActive]}>
+                  <View style={styles.planTop}>
+                    <Text style={styles.planName}>{t(`paywall.plan-${key}`)}</Text>
+                    {p.badgeKey && (
+                      <View style={styles.badge}>
+                        <Text style={styles.badgeText}>{t(p.badgeKey)}</Text>
+                      </View>
+                    )}
+                  </View>
+                  <Text style={styles.planPrice}>{t(`paywall.plan-${key}-price`)}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+
+          <Button label={t('paywall.subscribe')} onPress={close} style={{ alignSelf: 'stretch', borderRadius: 12 }} />
+          <Pressable onPress={close} hitSlop={8}>
+            <Text style={styles.link}>{t('paywall.not-interested')}</Text>
+          </Pressable>
+          <View style={styles.footer}>
+            <Text style={styles.footerLink}>{t('paywall.restore-purchase')}</Text>
+            <Text style={styles.footerDot}>·</Text>
+            <Text style={styles.footerLink}>{t('paywall.terms')}</Text>
+          </View>
+        </View>
       </View>
-      {isPresented && <Link href="../">{t('subscription.not-interested')}</Link>}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  letraPequeña: {
-    alignItems: "center",
-    flexDirection: "row",
-  },
-  listItem: {
-    flexDirection: "row"
-  },
-  pressables: {
-    flex: 1,
-    flexDirection: "column"
+  root: { flex: 1, justifyContent: 'flex-end' },
+  scrim: { ...StyleSheet.absoluteFillObject, backgroundColor: colors.scrim },
+  sheet: { backgroundColor: colors.surface, borderTopLeftRadius: 14, borderTopRightRadius: 14, overflow: 'hidden' },
+  sheetHeader: { height: 53, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 1, borderBottomColor: colors.border },
+  sheetTitle: { fontFamily: fonts.bold, fontSize: 17, color: colors.text },
+  body: { paddingTop: 24, paddingHorizontal: 20, gap: 18, alignItems: 'center' },
+  benefits: { alignSelf: 'stretch', gap: 8 },
+  benefit: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  benefitText: { fontFamily: fonts.regular, fontSize: 14, color: colors.text },
 
-  },
-  cosa: {
-    flexDirection: "row",
-    justifyContent: "space-between"
-  },
-  pressable: {
+  plans: { alignSelf: 'stretch', gap: 10 },
+  plan: {
+    backgroundColor: colors.surface2,
     borderWidth: 1,
-    borderRadius: 10,
-    padding: 10,
-  }
+    borderColor: colors.border,
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    gap: 4,
+  },
+  planActive: { backgroundColor: colors.accentTint, borderWidth: 2, borderColor: colors.accent },
+  planTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  planName: { fontFamily: fonts.semibold, fontSize: 15, color: colors.text },
+  planPrice: { fontFamily: fonts.regular, fontSize: 13, color: colors.textSecondary },
+  badge: { borderWidth: 1, borderColor: colors.accent, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 3 },
+  badgeText: { fontFamily: fonts.semibold, fontSize: 11, color: colors.accent },
+
+  link: { fontFamily: fonts.regular, fontSize: 15, color: colors.textSecondary, textDecorationLine: 'underline' },
+  footer: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  footerLink: { fontFamily: fonts.regular, fontSize: 13, color: colors.textSecondary, textDecorationLine: 'underline' },
+  footerDot: { fontFamily: fonts.regular, fontSize: 13, color: colors.text },
 });

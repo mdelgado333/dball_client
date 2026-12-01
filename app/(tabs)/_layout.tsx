@@ -1,37 +1,36 @@
-import FontAwesome from '@expo/vector-icons/FontAwesome'
-import { Tabs } from "expo-router";
+import { Tabs } from 'expo-router';
 import { useTranslation } from 'react-i18next';
+import { Icon } from '../../components/Icon';
+import { colors, fonts } from '../../constants/theme';
 
 export default function TabLayout() {
   const { t } = useTranslation();
   return (
-    <Tabs>
-      <Tabs.Screen
-      name="today"
-      options={{
-        title: t('tabs.today'),
+    <Tabs
+      screenOptions={{
         headerShown: false,
-        tabBarIcon: ({ color }) => <FontAwesome size={28} name="home" color={color} />
-        }}
-        />
+        tabBarActiveTintColor: colors.accent,
+        tabBarInactiveTintColor: colors.textMuted,
+        tabBarStyle: { backgroundColor: colors.bg, borderTopColor: colors.border, paddingTop: 8 },
+        tabBarLabelStyle: { fontSize: 11, marginTop: 4 },
+      }}
+    >
       <Tabs.Screen
-      name="(explore)"
-      options={{
-        title: t('tabs.explore'),
-        headerShown: false,
-
-        tabBarIcon: ({ color }) => <FontAwesome size={28} name="search" color={color}/>
+        name="(explore)"
+        options={{
+          title: t('tabs.explore'),
+          tabBarIcon: ({ color }) => <Icon name="tab-explore" size={24} color={color} />,
+          tabBarLabelStyle: { fontSize: 11, marginTop: 4, fontFamily: fonts.semibold },
         }}
       />
       <Tabs.Screen
-      name="profile"
-      options={{
-        title: t('tabs.profile'),
-        headerShown: false,
-
-        tabBarIcon: ({ color }) => <FontAwesome size={28} name="user" color={color}/>
+        name="profile"
+        options={{
+          title: t('tabs.profile'),
+          tabBarIcon: ({ color }) => <Icon name="tab-profile" size={24} color={color} />,
+          tabBarLabelStyle: { fontSize: 11, marginTop: 4, fontFamily: fonts.regular },
         }}
       />
     </Tabs>
-  )
+  );
 }

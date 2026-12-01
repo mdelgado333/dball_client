@@ -1,165 +1,138 @@
-import { Link, router } from 'expo-router';
-import React, {useState} from 'react';
-import { Pressable, Text, TextInput, View, StyleSheet, ScrollView } from "react-native";
-import { Icon } from 'react-native-elements'
-import { SafeAreaView } from 'react-native-safe-area-context';
+// Explore — top / search focused / chip selected / 2 chips selected (Figma V1 · Explore).
+import React, { useMemo, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { router } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
+import { Icon } from '../../../components/Icon';
+import { Chip, Fade, ProgramGridCard, ProgramListCard } from '../../../components/ui';
+import { PROGRAMS, TAGS, Tag } from '../../../lib/mocks';
+import { colors, fonts } from '../../../constants/theme';
+
+const HEADER_HEIGHT = 117; // search row 70 + chips 47
 
 export default function ExploreScreen() {
-  const [text, setText] = useState('');
   const { t } = useTranslation();
-  type ExplorePaths = 'LOWER' | 'UPPER';
-  const navigateTo = (category: ExplorePaths) => router.push({ pathname: "/(tabs)/(explore)/(category)", params: { category } })
+  const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  const [query, setQuery] = useState('');
+  const [focused, setFocused] = useState(false);
+  const [selected, setSelected] = useState<Tag[]>([]);
+
+  const searching = focused || query.length > 0;
+  const filtering = selected.length > 0;
+  const gridMode = searching || filtering;
+
+  const programs = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return PROGRAMS.filter(
+      (p) =>
+        selected.every((tag) => p.tags.includes(tag)) &&
+        (!q || p.title.toLowerCase().includes(q) || p.summary.toLowerCase().includes(q))
+    );
+  }, [query, selected]);
+
+  // Once a filter is active, hide the chips that would leave no results.
+  const visibleChips = filtering
+    ? TAGS.filter((tag) => selected.includes(tag) || programs.some((p) => p.tags.includes(tag)))
+    : TAGS;
+  const orderedChips = [...selected, ...visibleChips.filter((tag) => !selected.includes(tag))];
+
+  const toggle = (tag: Tag) =>
+    setSelected((prev) => (prev.includes(tag) ? prev.filter((x) => x !== tag) : [...prev, tag]));
+
+  const openProgram = (id: string) => router.push({ pathname: '/program/[id]', params: { id } });
+
+  const sectionTitle = filtering ? t('explore.programs-of', { filters: selected.join(' ') }) : t('explore.most-popular');
+  const cardWidth = (width - 32 - 14) / 2;
 
   return (
-    <SafeAreaView edges={['top', 'left', 'right']} style={styles.page}>
-      <View style={styles.searchSection}>
-      <Icon style={styles.searchIcon} name="search" size={20} color="#000"/>
-      <TextInput
-        style={styles.input}
-        placeholder={t('explore.search-placeholder')}
-        onChangeText={newText => setText(newText)}
-        defaultValue={text}
-      />
-      </View>
-      <ScrollView style={styles.contentSection}>
-        <View style={styles.container}>
-          <Pressable onPress={()=>navigateTo('LOWER')} style={styles.item}>
-            <Text>
-              {t('categories.LOWER')}
-            </Text>
-          </Pressable>
-          <Pressable onPress={()=>navigateTo('UPPER')} style={styles.item}>
-            <Text>
-              {t('categories.UPPER')}
-            </Text>
-          </Pressable>
-        </View>
-        <View style={styles.subscriptionBanner}>
-          <Text>
-            {t('explore.unlock-potential')}
-          </Text>
-          <Pressable onPress={()=> router.navigate("/modal")}>
-              <Text>{t('explore.start-trial')}</Text>
+    <View style={styles.screen}>
+      <ScrollView
+        contentContainerStyle={[styles.content, { paddingTop: insets.top + HEADER_HEIGHT + 16 }]}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+      >
+        {!gridMode && (
+          <View style={styles.banner}>
+            <Text style={styles.bannerTitle}>{t('explore.unlock-potential')}</Text>
+            <Pressable onPress={() => router.push('/modal')} style={({ pressed }) => [styles.bannerButton, pressed && { opacity: 0.85 }]}>
+              <Text style={styles.bannerButtonText}>{t('explore.full-access')}</Text>
             </Pressable>
-        </View>
-        <View>
-          <Pressable style={styles.largeItems}>
-            <Text>
-              Shooting Bible
-            </Text>
-            <Text>
-              Aprende de 0 o perfecciona la mecánica de tiro paso a paso
-            </Text>
-          </Pressable>
-          <Pressable style={styles.largeItems}>
-            <Text>
-              Crossover Catalyst
-            </Text>
-            <Text >
-              Construye una base sólida de fundamentos de bote para aprender a la perfección el crossover, así como distintos escenarios en los que utilizar todas sus variantes
-            </Text>
-          </Pressable>
-          <Pressable style={styles.largeItems}>
-            <Text>
-              Hesi God
-            </Text>
-            <Text>
-              Entiende a la perfección porque funciona la hesi para después poder amoldarla a las distintas formas de hacer una hesi, desde el mítico hesi pull-up hasta hesis más complicadas como la Segu Hesi
-            </Text>
-          </Pressable>
-        </View>
+          </View>
+        )}
+
+        <Text style={styles.sectionTitle}>{sectionTitle}</Text>
+
+        {programs.length === 0 && <Text style={styles.empty}>{t('explore.no-results')}</Text>}
+
+        {gridMode ? (
+          <View style={styles.grid}>
+            {programs.map((p) => (
+              <ProgramGridCard key={p.id} title={p.title} summary={p.summary} width={cardWidth} onPress={() => openProgram(p.id)} />
+            ))}
+          </View>
+        ) : (
+          programs.map((p) => <ProgramListCard key={p.id} title={p.title} summary={p.summary} onPress={() => openProgram(p.id)} />)
+        )}
       </ScrollView>
-    </SafeAreaView>
+
+      {/* Floating header: search + chips over a fade, as in the Figma frame. */}
+      <View style={[styles.header, { paddingTop: insets.top }]}>
+        <Fade from="rgba(14,14,15,0.85)" mid={[0.6, 'rgba(14,14,15,0.55)']} to="rgba(14,14,15,0)" />
+        <View style={styles.searchRow}>
+          <View style={[styles.search, focused && styles.searchFocused]}>
+            <Icon name="search" size={18} color={colors.textMuted} />
+            <TextInput
+              style={styles.searchInput}
+              placeholder={t('explore.search-placeholder')}
+              placeholderTextColor={colors.textMuted}
+              selectionColor={colors.accent}
+              value={query}
+              onChangeText={setQuery}
+              onFocus={() => setFocused(true)}
+              onBlur={() => setFocused(false)}
+              returnKeyType="search"
+            />
+          </View>
+        </View>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips} keyboardShouldPersistTaps="handled">
+          {orderedChips.map((tag) => (
+            <Chip key={tag} label={tag} selected={selected.includes(tag)} onPress={() => toggle(tag)} />
+          ))}
+        </ScrollView>
+      </View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  page: {
-    flex: 1,
-    flexDirection: 'column',
-    justifyContent: 'flex-start',
-    alignItems: 'center',
-    backgroundColor: '#fff',
-    borderWidth: 1
-  },
-  searchSection: {
-    height: 70,
+  screen: { flex: 1, backgroundColor: colors.bg },
+  content: { paddingHorizontal: 16, paddingBottom: 32, gap: 16 },
+
+  header: { position: 'absolute', top: 0, left: 0, right: 0 },
+  searchRow: { height: 70, justifyContent: 'center', paddingHorizontal: 16 },
+  search: {
+    height: 46,
     flexDirection: 'row',
-    justifyContent: 'flex-start',
     alignItems: 'center',
-    backgroundColor: '#fff',
+    gap: 8,
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: "red",
+    borderColor: colors.borderStrong,
+    borderRadius: 22,
+    paddingHorizontal: 14,
   },
-  contentSection: {
-    flex: 1,
-    width: '100%' ,
-    flexDirection: 'column',
-    borderWidth: 1,
-    borderColor: "blue",
-    backgroundColor: '#fff'
-  },
-  text: {
-    color: '#000',
-  },
-  searchIcon: {
-    padding: 10,
-  },
-  input: {
-    flex: 1,
-    paddingTop: 10,
-    paddingRight: 10,
-    paddingBottom: 10,
-    paddingLeft: 0,
-    backgroundColor: '#fff',
-    color: '#424242',
-    borderWidth: 1,
-    borderRadius: 15
-  },
-  item: {
-    width: '40%',
-    borderWidth: 1,
-    borderRadius: 15,
-    alignItems: 'center',
-    padding: 25,
-    margin: 10
+  searchFocused: { borderWidth: 1.5, borderColor: colors.accent },
+  searchInput: { flex: 1, fontFamily: fonts.regular, fontSize: 15, color: colors.text, paddingHorizontal: 2 },
+  chips: { gap: 8, paddingHorizontal: 16, paddingBottom: 12 },
 
-  },
-  container: {
-    flex: 1,
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center', // if you want to fill rows left to right
-    justifyContent: 'center',
-    borderWidth: 1
-  },
-  subscriptionBanner: {
-    flex: 1,
-    borderWidth: 1,
-    borderColor: 'red',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 20
-  },
-  containerLargeItems: {
-    flex: 1,
-    flexDirection: 'column',
-    alignItems: 'center', // if you want to fill rows left to right
-    justifyContent: 'center',
-    borderWidth: 1
-  },
-  largeItems: {
-    borderWidth: 1,
-    borderRadius: 10,
-    padding: 20,
-    margin: 10,
-  },
-  titles: {
+  banner: { borderWidth: 1, borderColor: colors.accent, borderRadius: 12, padding: 20, gap: 12, alignItems: 'center' },
+  bannerTitle: { fontFamily: fonts.bold, fontSize: 17, color: colors.text, textAlign: 'center' },
+  bannerButton: { height: 44, paddingHorizontal: 20, borderRadius: 8, backgroundColor: colors.accent, justifyContent: 'center' },
+  bannerButtonText: { fontFamily: fonts.semibold, fontSize: 15, color: colors.onAccent },
 
-  },
-  subTitles: {
-
-  }
-
+  sectionTitle: { fontFamily: fonts.bold, fontSize: 17, color: colors.text },
+  empty: { fontFamily: fonts.regular, fontSize: 14, color: colors.textMuted },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 14 },
 });
