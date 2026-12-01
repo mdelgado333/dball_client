@@ -78,14 +78,12 @@ Before you begin, ensure you have the following installed:
    - Press `i` to open iOS simulator
    - Press `a` to open Android emulator
    - Scan QR code with Expo Go app (iOS/Android)
-   - Press `w` to open in web browser
 
 ### Development Scripts
 
 - `npm start` - Start Expo development server
 - `npm run android` - Run on Android device/emulator
 - `npm run ios` - Run on iOS simulator
-- `npm run web` - Run in web browser
 - `npm test` - Run tests
 - `npm run lint` - Lint the codebase
 
