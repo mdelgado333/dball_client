@@ -14,11 +14,15 @@ if (!supabaseUrl || !supabaseAnonKey) {
 
 // Only the anon key ever ships in the bundle. RLS in
 // supabase/migrations/0001_init.sql is what actually protects the data.
+// Web static rendering runs in Node, where there is no window and therefore no
+// storage to restore a session from.
+const isServer = Platform.OS === 'web' && typeof window === 'undefined';
+
 export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
   auth: {
-    storage: AsyncStorage,
-    autoRefreshToken: true,
-    persistSession: true,
+    storage: isServer ? undefined : AsyncStorage,
+    autoRefreshToken: !isServer,
+    persistSession: !isServer,
     detectSessionInUrl: false,
   },
 });
