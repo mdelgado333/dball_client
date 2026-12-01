@@ -1,29 +1,47 @@
-import API from './api.service'
-import AsyncStorage from '@react-native-async-storage/async-storage'
+import { supabase } from '../lib/supabase';
+import type { Profile } from '../lib/types';
+
+interface Credentials {
+  email: string;
+  password: string;
+}
 
 class AuthService {
-  // Register a new user
-  register = (userData: any) => {
-    return API.post('/auth/register', userData)
+  // Returns the session, or null when the project requires email confirmation
+  // (the user must click the link before they can sign in).
+  register = async ({ email, password }: Credentials) => {
+    const { data, error } = await supabase.auth.signUp({ email, password });
+    if (error) throw error;
+    return data.session;
   };
 
-  // Log in an existing user
-  login = (credentials: any) => {
-    return API.post('/auth/login', credentials)
+  login = async ({ email, password }: Credentials) => {
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) throw error;
+    return data.session;
   };
 
   logout = async () => {
-    await AsyncStorage.removeItem('authToken')
+    const { error } = await supabase.auth.signOut();
+    if (error) throw error;
   };
 
-  getProfile = async () => {
-    const token = await AsyncStorage.getItem('authToken')
-    return API.get('/auth/profile', {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    });
+  getSession = async () => {
+    const { data } = await supabase.auth.getSession();
+    return data.session;
+  };
+
+  getProfile = async (): Promise<Profile | null> => {
+    const session = await this.getSession();
+    if (!session) return null;
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('*')
+      .eq('id', session.user.id)
+      .maybeSingle();
+    if (error) throw error;
+    return data;
   };
 }
 
-export default new AuthService(); // Export a single instance of AuthService
+export default new AuthService();

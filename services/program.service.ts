@@ -1,33 +1,51 @@
-import API from "./api.service"
+import { supabase } from '../lib/supabase';
+import type { ContentCategory, Program, ProgramDetail } from '../lib/types';
 
-// Endpoint paths stay /cycles: that is the Express server's contract.
-// They become a `programs` table when the Supabase migration lands.
+const byPosition = (a: { position: number }, b: { position: number }) => a.position - b.position;
+
 class ProgramService {
+  // Writes are admin-only under RLS and are done from the dashboard, so the
+  // client only reads.
 
-    getAllPrograms = () => {
-        return API.get('/cycles')
+  getProgramsByCategory = async (category: ContentCategory): Promise<Program[]> => {
+    const { data, error } = await supabase
+      .from('programs')
+      .select('*')
+      .eq('vertical', 'VERT')
+      .eq('type_of_content', category)
+      .order('created_at', { ascending: false });
+    if (error) throw error;
+    return data;
+  };
+
+  getProgramById = async (programId: string): Promise<ProgramDetail | null> => {
+    const { data, error } = await supabase
+      .from('programs')
+      .select(`
+        *,
+        program_months (
+          id, position, title,
+          program_weeks (
+            id, position, title,
+            program_days ( id, day_of_week, workout:workouts ( id, title, subtitle ) )
+          )
+        )
+      `)
+      .eq('id', programId)
+      .maybeSingle();
+    if (error) throw error;
+    if (!data) return null;
+
+    const program = data as unknown as ProgramDetail;
+    program.program_months.sort(byPosition);
+    for (const month of program.program_months) {
+      month.program_weeks.sort(byPosition);
+      for (const week of month.program_weeks) {
+        week.program_days.sort((a, b) => a.day_of_week - b.day_of_week);
+      }
     }
-
-    getProgramById = (programId: any) => {
-        return API.get(`/cycles/${programId}`)
-    }
-
-    newProgram = (programData: any) => {
-        return API.post('/cycles/newCycle', programData)
-    }
-
-    addWorkoutToProgram = (programId: any, workoutId: any) => {
-        return API.patch(`/cycles/${programId}/addWorkout`, workoutId)
-    }
-
-    deleteWorkoutFromProgram = (programId: any, indexData: any) => {
-        return API.patch(`/cycles/${programId}/deleteWorkout`, indexData)
-    }
-
-    deleteProgram = (programId: any) => {
-        return API.delete(`/cycles/${programId}`)
-    }
-
+    return program;
+  };
 }
 
-export default new ProgramService
+export default new ProgramService();
