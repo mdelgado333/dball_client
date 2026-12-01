@@ -1,76 +1,57 @@
 import { SafeAreaView } from "react-native-safe-area-context";
-import { StyleSheet, Text, View, FlatList, Pressable } from "react-native";
-import { useLocalSearchParams } from "expo-router";
+import { StyleSheet, Text, View, FlatList, Pressable, ActivityIndicator } from "react-native";
+import { useLocalSearchParams, router } from "expo-router";
 import { useEffect, useState } from "react";
-import { router } from "expo-router";
-import ProgramService from "../../../services/program.service"; // Adjust path if needed
+import ProgramService from "../../../services/program.service";
+import type { ContentCategory, Program } from "../../../lib/types";
 import { useTranslation } from 'react-i18next';
 
-interface Program {
-    _id: string;
-    info: {
-        title: string;
-        subtitle: string;
-        description: string;
-    };
-}
-
 export default function CategoryScreen() {
-    const { category } = useLocalSearchParams();
+    const { category } = useLocalSearchParams<{ category: ContentCategory }>();
     const { t } = useTranslation();
-    const categoryKey = category as string;
 
-    const [programs, setPrograms] = useState()
+    const [programs, setPrograms] = useState<Program[]>([]);
+    const [loading, setLoading] = useState(true);
+
     useEffect(() => {
-        loadPrograms()
-        console.log('Empieza aqui: ',category)
-    }, [])
-
-    const loadPrograms = () => {
-        ProgramService.getAllPrograms()
-            .then(({ data }) => {
-                console.log("Fetched programs: ", data)
-                // data.cycles is the Express wire shape; renamed to data.programs when Supabase lands
-                console.log(data.cycles)
-                const filteredPrograms = data.cycles.filter((program:any) => program.dballInfo.typeOfContent === category )
-                console.log(`${category} programs`)
-                console.log(filteredPrograms)
-                setPrograms(filteredPrograms)
-                console.log()
-            })
-            .catch(err => {
-                console.log("Error fetching programs: ", err);
-            });
-    };
+        if (!category) return;
+        setLoading(true);
+        ProgramService.getProgramsByCategory(category)
+            .then(setPrograms)
+            .catch(err => console.log("Error fetching programs: ", err))
+            .finally(() => setLoading(false));
+    }, [category]);
 
     return (
-        <SafeAreaView >
-                    <View>
-                    <Text style={styles.title}>
-                        {`${t('programs.prefix')} ${t(`categories.${categoryKey}`)}`}
-                    </Text>
+        <SafeAreaView style={styles.page}>
+            <Text style={styles.title}>
+                {`${t('programs.prefix')} ${t(`categories.${category}`)}`}
+            </Text>
 
-                    <FlatList
-                        data={programs}
-                        keyExtractor={(item) => item._id}
-                        renderItem={({ item }) => (
-                            <View style={styles.workoutItem}>
-                                <Pressable onPress={() => router.push({pathname: '/(programs)/(category)/(program)', params: {programId: item._id}})}>
-                                    <Text>
-                                        {item.info.title}
-                                    </Text>
-                                </Pressable>
-                            </View>
-                        )}
-                    />
-                    </View>
-                </SafeAreaView>
+            {loading ? (
+                <ActivityIndicator size="large" />
+            ) : (
+                <FlatList
+                    data={programs}
+                    keyExtractor={(item) => item.id}
+                    renderItem={({ item }) => (
+                        <Pressable
+                            style={styles.programItem}
+                            onPress={() => router.push({ pathname: '/(programs)/(category)/(program)', params: { programId: item.id } })}
+                        >
+                            <Text style={styles.itemTitle}>{item.title}</Text>
+                            <Text>{item.subtitle}</Text>
+                        </Pressable>
+                    )}
+                />
+            )}
+        </SafeAreaView>
     );
 }
 
 const styles = StyleSheet.create({
     page: {
-        alignItems: 'center',
+        flex: 1,
         backgroundColor: '#fff',
         padding: 20
     },
@@ -79,11 +60,15 @@ const styles = StyleSheet.create({
         fontWeight: 'bold',
         marginBottom: 20
     },
-    workoutItem: {
+    programItem: {
         padding: 15,
         borderWidth: 1,
         borderRadius: 10,
         marginBottom: 10,
         width: '100%'
+    },
+    itemTitle: {
+        fontWeight: '600',
+        marginBottom: 4
     }
 });

@@ -30,7 +30,9 @@
     "password-mismatch": "Las contraseñas no coinciden",
     "generic-error": "Algo salió mal. Inténtalo de nuevo.",
     "has-account": "Ya tienes una cuenta? Inicia sesión",
-    "no-account": "No tienes una cuenta? Regístrate"
+    "no-account": "No tienes una cuenta? Regístrate",
+    "confirm-email-title": "Revisa tu correo",
+    "confirm-email-message": "Te hemos enviado un enlace para confirmar tu cuenta. Después, inicia sesión."
   },
   "tabs": {
     "today": "Hoy",
@@ -52,7 +54,10 @@
     "prefix": "Cursos de"
   },
   "programs": {
-    "prefix": "Programas de"
+    "prefix": "Programas de",
+    "month": "Mes {{n}}",
+    "week": "Semana {{n}}",
+    "day": "Día {{n}}"
   },
   "subscription": {
     "title": "Prueba DBALL gratis",

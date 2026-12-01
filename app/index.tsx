@@ -2,9 +2,7 @@ import { View, StyleSheet, Text, TextInput, Button, Alert, ActivityIndicator, To
 import { Link, Stack } from 'expo-router';
 import React, {useState} from 'react';
 import Swiper from "react-native-swiper";
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import AuthService from '../services/auth.service'
-import { AxiosError } from 'axios'
 import { useRouter } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
 import { useTranslation } from 'react-i18next';
@@ -38,52 +36,22 @@ export default function indexScreen() {
     setLoading(true); // Start loading
 
     try {
-      const userData = { email, password };
-      let response;
+      const credentials = { email, password };
+      const session = isRegistering
+        ? await AuthService.register(credentials)
+        : await AuthService.login(credentials);
 
-      if (isRegistering) {
-        response = await AuthService.register(userData);  // Register the user
-      } else {
-        response = await AuthService.login(userData);     // Log in the user
-      }
-
-
-      console.log('Login response:', response);
-
-      if (response?.data?.token) {
-        await AsyncStorage.setItem('authToken', response.data.token);
+      if (session) {
         router.replace('/(tabs)/(explore)');
       } else {
-        throw new Error('No token received from server');
+        // Sign-up succeeded but the project requires email confirmation.
+        Alert.alert(t('auth.confirm-email-title'), t('auth.confirm-email-message'));
+        setIsRegistering(false);
       }
-      } catch (error) {
-        // Type the error as AxiosError to access the response data
-        const axiosError = error as AxiosError;
-
-        console.error('Login error:', axiosError);
-
-
-        let errorMessage = t('auth.generic-error');
-
-        if (axiosError.response?.data) {
-          const errorData = axiosError.response.data;
-
-          if (typeof errorData === 'object' && errorData !== null) {
-
-            if ('message' in errorData) {
-              errorMessage = (errorData as { message: string }).message;
-            }
-          } else if (typeof errorData === 'string') {
-            errorMessage = errorData;
-          }
-        }
-
-      Alert.alert(t('common.error'), errorMessage, [
-        {
-          text: t('common.ok'),
-          onPress: () => setLoading(false), // Set loading to false after the user presses OK
-        },
-      ]);
+    } catch (error) {
+      console.error('Auth error:', error);
+      const message = error instanceof Error && error.message ? error.message : t('auth.generic-error');
+      Alert.alert(t('common.error'), message);
     } finally {
       setLoading(false);
     }
