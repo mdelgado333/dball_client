@@ -1,6 +1,6 @@
 // Día — entrenamiento (Figma V0 · Programa + Día), dark Design System palette.
 import React from 'react';
-import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { BackButton, CtaBar, ExerciseRow, VideoHero } from '../../components/ui';
@@ -11,7 +11,7 @@ import { colors, fonts } from '../../constants/theme';
 export default function DayScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t } = useTranslation();
-  const { completed, completeDay } = useMockSession();
+  const { completed } = useMockSession();
   const found = findDay(id);
 
   if (!found) {
@@ -25,11 +25,7 @@ export default function DayScreen() {
   const { program, week, day } = found;
   const isDone = completed.has(day.id);
 
-  // The exercise player is still pending design, so the CTA just marks the day done for now.
-  const finish = () => {
-    completeDay(day.id);
-    Alert.alert(t('day.completed'), undefined, [{ text: t('common.ok'), onPress: () => router.back() }]);
-  };
+  const openPlayer = (exercise = 0) => router.push({ pathname: '/workout/[dayId]', params: { dayId: day.id, exercise } });
 
   return (
     <View style={styles.screen}>
@@ -50,13 +46,13 @@ export default function DayScreen() {
             <Text style={styles.sectionTitle}>{t('day.exercises')}</Text>
             <Text style={styles.sectionCount}>{day.exercises.length}</Text>
           </View>
-          {day.exercises.map((e) => (
-            <ExerciseRow key={e.id} title={e.title} meta={e.dosage} />
+          {day.exercises.map((e, i) => (
+            <ExerciseRow key={e.id} title={e.title} meta={e.dosage} onPress={() => openPlayer(i)} />
           ))}
         </View>
       </ScrollView>
       <BackButton />
-      {!isDone && <CtaBar label={t('day.cta-start')} onPress={finish} />}
+      {!isDone && <CtaBar label={t('day.cta-start')} onPress={() => openPlayer()} />}
     </View>
   );
 }

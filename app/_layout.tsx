@@ -34,6 +34,8 @@ export default function Layout() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="program/[id]" />
         <Stack.Screen name="day/[id]" />
+        <Stack.Screen name="workout/[dayId]" options={{ gestureEnabled: false }} />
+        <Stack.Screen name="tutorial/[exerciseId]" options={{ presentation: 'fullScreenModal' }} />
         <Stack.Screen name="modal" options={{ presentation: 'transparentModal', animation: 'fade' }} />
         <Stack.Screen name="+not-found" options={{ headerShown: true }} />
       </Stack>
