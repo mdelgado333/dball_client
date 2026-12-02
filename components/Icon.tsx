@@ -26,6 +26,10 @@ const icons = {
   'radio-on': `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"> <circle id="Radio" cx="10" cy="10" r="7" fill="{C2}" stroke-width="6" stroke="{C1}"/> </svg>`,
   'radio-off': `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"> <circle id="Radio" cx="10" cy="10" r="9.25" stroke-width="1.5" stroke="{C1}"/> </svg>`,
   'close': `<svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg"> <g id="Icon - close"> <path id="Vector" d="M3 3L11 11M11 3L3 11" stroke-width="1.6" stroke-linecap="round" stroke="{C1}"/> </g> </svg>`,
+  'play-12': `<svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"> <g id="icon/play"> <path id="Vector" d="M3.5 2L10 6L3.5 10V2Z" fill="{C1}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="{C1}"/> </g> </svg>`,
+  'play-22': `<svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg"> <g id="icon/play"> <path id="Vector" d="M6.41667 3.66667L18.3333 11L6.41667 18.3333V3.66667Z" fill="{C1}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="{C1}"/> </g> </svg>`,
+  'play-28': `<svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg"> <g id="icon/play"> <path id="Vector" d="M8.16667 4.66667L23.3333 14L8.16667 23.3333V4.66667Z" fill="{C1}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="{C1}"/> </g> </svg>`,
+  'chevron-left-22': `<svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg"> <g id="icon/chevron-left"> <path id="Vector" d="M13.75 16.5L8.25 11L13.75 5.5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="{C1}"/> </g> </svg>`,
 } as const;
 
 export type IconName = keyof typeof icons;
