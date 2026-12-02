@@ -126,8 +126,7 @@
     "meta": "{{minutes}} min · {{exercises}} ejercicios · {{equipment}}",
     "exercises": "Ejercicios",
     "cta-start": "Empezar entrenamiento",
-    "cta-done": "Marcar como completado",
-    "completed": "¡Entrenamiento completado!"
+    "cta-done": "Marcar como completado"
   },
   "profile": {
     "title": "Perfil",
@@ -143,5 +142,37 @@
     "error": "Error",
     "not-found": "¡No encontrado!",
     "go-home": "Volver a la pantalla principal"
+  },
+  "workout": {
+    "exercise-of": "Ejercicio {{current}} de {{total}}",
+    "demo-label": "Demo · en bucle · sin sonido",
+    "watch-tutorial": "Ver tutorial · {{length}}",
+    "summary": "{{sets}} series × {{reps}}",
+    "summary-rest": "{{sets}} series × {{reps}} · {{rest}} s descanso",
+    "set": "Serie {{n}}",
+    "set-done": "Hecha",
+    "set-now": "Ahora",
+    "cues": "Claves",
+    "cta-set-done": "Serie {{n}} hecha",
+    "rest": "Descanso",
+    "rest-of": "de {{total}}",
+    "rest-add": "+15 s",
+    "rest-skip": "Saltar descanso",
+    "up-next": "A continuación",
+    "up-next-title": "Serie {{n}} de {{total}} · {{exercise}}",
+    "rest-hint": "Vibra al terminar el descanso",
+    "tutorial-tag": "Tutorial · con sonido",
+    "completed-title": "¡Día {{n}} completado!",
+    "completed-subtitle": "{{program}} · Semana {{week}} · {{day}}",
+    "stat-time": "Tiempo",
+    "stat-time-value": "{{minutes}} min",
+    "stat-exercises": "Ejercicios",
+    "stat-sets": "Series",
+    "week": "Semana {{n}}",
+    "program-progress": "{{before}} % → {{after}} % del programa",
+    "next": "Siguiente",
+    "next-day": "Día {{n}} · {{title}} · {{minutes}} min",
+    "back-to-program": "Volver al programa",
+    "next-exercise": "Siguiente ejercicio"
   }
 }
