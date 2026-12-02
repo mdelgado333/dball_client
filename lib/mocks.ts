@@ -11,7 +11,13 @@ export const TAGS: Tag[] = ['salto vertical', 'painkillers', 'sin material', 'gy
 export interface MockExercise {
   id: string;
   title: string;
-  dosage: string; // "4 × 6 · 90 s descanso"
+  sets: number;
+  reps: string; // per set: "20 reps", "8 reps por pierna", "60 s por lado"
+  restSeconds: number; // between sets; 0 = no rest screen
+  dosage: string; // derived: "3 × 20 reps · 60 s descanso"
+  cues: string[]; // "Claves" in the player
+  tutorialLength: string; // "2:40"
+  tutorialSummary: string;
 }
 
 export interface MockDay {
@@ -54,35 +60,91 @@ export interface MockProgram {
 
 // ---- Exercise + day templates ------------------------------------------------
 
+// ex(id, title, sets, reps, rest, cues, [tutorial length, tutorial summary])
+function ex(
+  id: string,
+  title: string,
+  sets: number,
+  reps: string,
+  restSeconds: number,
+  cues: string[],
+  [tutorialLength, tutorialSummary]: [string, string]
+): MockExercise {
+  const dosage = `${sets} × ${reps}` + (restSeconds ? ` · ${restSeconds} s descanso` : '');
+  return { id, title, sets, reps, restSeconds, dosage, cues, tutorialLength, tutorialSummary };
+}
+
 const EXERCISES: Record<string, MockExercise[]> = {
   reactive: [
-    { id: 'box-jumps', title: 'Saltos al cajón', dosage: '4 × 6 · 90 s descanso' },
-    { id: 'pogo-jumps', title: 'Pogo jumps', dosage: '3 × 20 · 60 s descanso' },
-    { id: 'bulgarian-squat', title: 'Sentadilla búlgara', dosage: '3 × 8 por pierna · 90 s descanso' },
-    { id: 'calf-raises', title: 'Elevación de gemelos', dosage: '3 × 15 · 45 s descanso' },
-    { id: 'nordic-curl', title: 'Nordic curl', dosage: '3 × 5 · 120 s descanso' },
+    ex('box-jumps', 'Saltos al cajón', 4, '6 reps', 90,
+      ['Aterriza en silencio, con las rodillas alineadas', 'Baja del cajón andando, no saltando'],
+      ['3:05', 'Altura del cajón y cómo aterrizar sin impacto']),
+    ex('pogo-jumps', 'Pogo jumps', 3, '20 reps', 60,
+      ['Rodillas casi rectas, rebota desde el tobillo', 'Contacto con el suelo lo más corto posible'],
+      ['2:40', 'Cómo rebotar desde el tobillo sin doblar las rodillas']),
+    ex('bulgarian-squat', 'Sentadilla búlgara', 3, '8 reps por pierna', 90,
+      ['Rodilla delantera por encima del pie', 'Baja controlado en 3 segundos'],
+      ['3:30', 'Colocación del pie trasero y profundidad']),
+    ex('calf-raises', 'Elevación de gemelos', 3, '15 reps', 45,
+      ['Pausa de 1 s arriba', 'Baja hasta estirar el gemelo del todo'],
+      ['1:50', 'Rango completo y tempo en cada repetición']),
+    ex('nordic-curl', 'Nordic curl', 3, '5 reps', 120,
+      ['Cadera recta durante toda la bajada', 'Frena la caída todo lo que puedas'],
+      ['2:55', 'Progresiones si aún no llegas al suelo']),
   ],
   plyo: [
-    { id: 'depth-jumps', title: 'Depth jumps', dosage: '4 × 5 · 120 s descanso' },
-    { id: 'broad-jumps', title: 'Salto horizontal', dosage: '4 × 4 · 90 s descanso' },
-    { id: 'skater-hops', title: 'Skater hops', dosage: '3 × 10 por lado · 60 s descanso' },
-    { id: 'tuck-jumps', title: 'Tuck jumps', dosage: '3 × 8 · 75 s descanso' },
-    { id: 'single-leg-hops', title: 'Saltos a una pierna', dosage: '3 × 6 por pierna · 90 s descanso' },
-    { id: 'lateral-bounds', title: 'Bounds laterales', dosage: '3 × 8 · 60 s descanso' },
+    ex('depth-jumps', 'Depth jumps', 4, '5 reps', 120,
+      ['Déjate caer, no saltes del cajón', 'Rebota al instante hacia arriba'],
+      ['3:10', 'Altura de caída y tiempo de contacto']),
+    ex('broad-jumps', 'Salto horizontal', 4, '4 reps', 90,
+      ['Brazos atrás y lanza hacia delante', 'Aguanta el aterrizaje 2 s'],
+      ['2:20', 'Carga, despegue y aterrizaje estable']),
+    ex('skater-hops', 'Skater hops', 3, '10 reps por lado', 60,
+      ['Empuja con la pierna de fuera', 'Aterriza sobre una pierna y estabiliza'],
+      ['2:05', 'Trabajo lateral para cambios de dirección']),
+    ex('tuck-jumps', 'Tuck jumps', 3, '8 reps', 75,
+      ['Rodillas al pecho, no los pies al culo', 'Aterriza suave y repite'],
+      ['1:45', 'Cómo encoger sin perder la postura']),
+    ex('single-leg-hops', 'Saltos a una pierna', 3, '6 reps por pierna', 90,
+      ['Rodilla alineada con el pie', 'Mira al frente, no al suelo'],
+      ['2:30', 'Equilibrio y fuerza en cada pierna']),
+    ex('lateral-bounds', 'Bounds laterales', 3, '8 reps', 60,
+      ['Busca distancia, no velocidad', 'Pausa en cada aterrizaje'],
+      ['2:10', 'Desplazamiento lateral explosivo']),
   ],
   mobility: [
-    { id: 'ankle-rocks', title: 'Rocking de tobillo', dosage: '3 × 12 por lado · 30 s descanso' },
-    { id: 'couch-stretch', title: 'Couch stretch', dosage: '2 × 60 s por lado' },
-    { id: 'tibialis-raises', title: 'Elevación de tibial', dosage: '3 × 20 · 45 s descanso' },
-    { id: 'hip-cars', title: 'CARs de cadera', dosage: '2 × 5 por lado' },
+    ex('ankle-rocks', 'Rocking de tobillo', 3, '12 reps por lado', 30,
+      ['El talón no se despega del suelo', 'Lleva la rodilla por encima del dedo pequeño'],
+      ['1:40', 'Gana dorsiflexión para aterrizar mejor']),
+    ex('couch-stretch', 'Couch stretch', 2, '60 s por lado', 0,
+      ['Aprieta el glúteo de la pierna de atrás', 'Respira lento y profundo'],
+      ['1:55', 'Estiramiento de cuádriceps y flexor de cadera']),
+    ex('tibialis-raises', 'Elevación de tibial', 3, '20 reps', 45,
+      ['Espalda apoyada en la pared', 'Sube las puntas todo lo que puedas'],
+      ['1:30', 'Protege la rodilla fortaleciendo el tibial']),
+    ex('hip-cars', 'CARs de cadera', 2, '5 reps por lado', 0,
+      ['Movimiento lento y circular', 'Solo se mueve la cadera'],
+      ['2:15', 'Rotaciones controladas de cadera']),
   ],
   power: [
-    { id: 'trap-bar-jumps', title: 'Saltos con trap bar', dosage: '5 × 3 · 120 s descanso' },
-    { id: 'split-squat-jumps', title: 'Split squat jumps', dosage: '4 × 6 por pierna · 90 s descanso' },
-    { id: 'med-ball-throw', title: 'Lanzamiento de balón medicinal', dosage: '4 × 5 · 90 s descanso' },
-    { id: 'approach-jumps', title: 'Saltos con carrera', dosage: '5 × 3 · 120 s descanso' },
-    { id: 'hip-thrust', title: 'Hip thrust', dosage: '3 × 8 · 90 s descanso' },
-    { id: 'sprints', title: 'Sprints de 10 m', dosage: '6 × 1 · 60 s descanso' },
+    ex('trap-bar-jumps', 'Saltos con trap bar', 5, '3 reps', 120,
+      ['Carga ligera, máxima velocidad', 'Resetea entre cada salto'],
+      ['2:50', 'Peso, agarre y cómo aterrizar con carga']),
+    ex('split-squat-jumps', 'Split squat jumps', 4, '6 reps por pierna', 90,
+      ['Cambia de pierna en el aire', 'Torso vertical'],
+      ['2:25', 'Coordinación y potencia a una pierna']),
+    ex('med-ball-throw', 'Lanzamiento de balón medicinal', 4, '5 reps', 90,
+      ['Extiende cadera, rodillas y tobillos a la vez', 'Lanza lo más alto posible'],
+      ['2:00', 'Triple extensión con balón medicinal']),
+    ex('approach-jumps', 'Saltos con carrera', 5, '3 reps', 120,
+      ['Dos últimos pasos rápidos', 'Brazos fuertes en el despegue'],
+      ['3:20', 'Carrera de aproximación y paso final']),
+    ex('hip-thrust', 'Hip thrust', 3, '8 reps', 90,
+      ['Barbilla al pecho', 'Pausa de 1 s arriba'],
+      ['2:05', 'Posición en el banco y bloqueo de cadera']),
+    ex('sprints', 'Sprints de 10 m', 6, '1 sprint', 60,
+      ['Inclínate hacia delante al salir', 'Máxima intensidad en cada uno'],
+      ['1:45', 'Salida y aceleración en los primeros metros']),
   ],
 };
 
@@ -272,6 +334,14 @@ export function findDay(dayId: string) {
 }
 
 export const allDays = (p: MockProgram) => p.months.flatMap((m) => m.weeks.flatMap((w) => w.days));
+
+export function findExercise(exerciseId: string) {
+  for (const list of Object.values(EXERCISES)) {
+    const found = list.find((e) => e.id === exerciseId);
+    if (found) return found;
+  }
+  return undefined;
+}
 
 // ---- Paywall plans -----------------------------------------------------------
 
