@@ -20,7 +20,7 @@ export default function ProfileScreen() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const account = useAccount();
-  const { isSubscriber, completed } = useMockSession();
+  const { isSubscriber, hasAccess, completed } = useMockSession();
   const [unlocking, setUnlocking] = useState<MockProgram | null>(null);
 
   const stats = totals(completed);
@@ -84,7 +84,7 @@ export default function ProfileScreen() {
           <>
             <SectionTitle title={t('profile.my-programs')} />
             {active.map((p) =>
-              isSubscriber ? (
+              hasAccess(p.program.id) ? (
                 <ActiveProgramCard key={p.program.id} progress={p} />
               ) : (
                 <FreeProgramCard key={p.program.id} progress={p} onUnlock={() => setUnlocking(p.program)} />

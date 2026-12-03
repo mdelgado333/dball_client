@@ -67,7 +67,12 @@
     "subscribe": "Suscribirse",
     "not-interested": "No me interesa",
     "restore-purchase": "Restaurar compra",
-    "terms": "Términos y condiciones"
+    "terms": "Términos y condiciones",
+    "plan-monthly-price-store": "{{price}}/mes",
+    "plan-quarterly-price-store": "{{price}} cada 3 meses",
+    "plan-annual-price-store": "{{price}} al año",
+    "error-title": "No se pudo completar la compra",
+    "error-text": "Inténtalo de nuevo en unos minutos."
   },
   "program": {
     "eyebrow": "Programa · {{category}}",
@@ -216,7 +221,8 @@
     "purchased": "Programas comprados",
     "purchase-meta": "Pago único · {{price}} · {{date}}",
     "owned-tag": "Tuyo",
-    "footnote": "Si cancelas, sigues teniendo acceso hasta el {{date}}. Los programas comprados son tuyos para siempre."
+    "footnote": "Si cancelas, sigues teniendo acceso hasta el {{date}}. Los programas comprados son tuyos para siempre.",
+    "restored": "Compras restauradas"
   },
   "settings": {
     "title": "Ajustes",

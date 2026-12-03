@@ -1,12 +1,14 @@
 // Paywall — modal (Figma V1 · Paywall). Bottom sheet over a dimmed backdrop.
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { Icon } from '../components/Icon';
 import { Button } from '../components/ui';
 import { PLANS, PlanId } from '../lib/mocks';
+import { useMockSession } from '../context/MockSession';
+import { usePurchases } from '../context/Purchases';
 import { colors, fonts } from '../constants/theme';
 
 const PLAN_KEYS: Record<PlanId, string> = { monthly: 'monthly', quarterly: 'quarterly', annual: 'annual' };
@@ -15,7 +17,29 @@ export default function PaywallModal() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const [plan, setPlan] = useState<PlanId>('monthly');
+  const [busy, setBusy] = useState(false);
+  const { subscribe, restore } = useMockSession();
+  const { priceFor } = usePurchases();
   const close = () => router.back();
+
+  // Store price when RevenueCat has loaded offerings, else the Figma copy.
+  const priceLabel = (id: PlanId) => {
+    const price = priceFor(id);
+    return price ? t(`paywall.plan-${id}-price-store`, { price }) : t(`paywall.plan-${PLAN_KEYS[id]}-price`);
+  };
+
+  const run = async (action: () => Promise<unknown>) => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const result = await action();
+      if (result !== 'cancelled') close();
+    } catch {
+      Alert.alert(t('paywall.error-title'), t('paywall.error-text'));
+    } finally {
+      setBusy(false);
+    }
+  };
 
   return (
     <View style={styles.root}>
@@ -49,18 +73,24 @@ export default function PaywallModal() {
                       </View>
                     )}
                   </View>
-                  <Text style={styles.planPrice}>{t(`paywall.plan-${key}-price`)}</Text>
+                  <Text style={styles.planPrice}>{priceLabel(p.id)}</Text>
                 </Pressable>
               );
             })}
           </View>
 
-          <Button label={t('paywall.subscribe')} onPress={close} style={{ alignSelf: 'stretch', borderRadius: 12 }} />
+          <Button
+            label={busy ? t('common.loading') : t('paywall.subscribe')}
+            onPress={() => run(() => subscribe(plan))}
+            style={{ alignSelf: 'stretch', borderRadius: 12 }}
+          />
           <Pressable onPress={close} hitSlop={8}>
             <Text style={styles.link}>{t('paywall.not-interested')}</Text>
           </Pressable>
           <View style={styles.footer}>
-            <Text style={styles.footerLink}>{t('paywall.restore-purchase')}</Text>
+            <Pressable onPress={() => run(restore)} hitSlop={8}>
+              <Text style={styles.footerLink}>{t('paywall.restore-purchase')}</Text>
+            </Pressable>
             <Text style={styles.footerDot}>·</Text>
             <Text style={styles.footerLink}>{t('paywall.terms')}</Text>
           </View>

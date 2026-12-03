@@ -1,13 +1,15 @@
 // Suscripción (Figma "V1 · Perfil · Color"). Reached from Perfil when subscribed.
-// Purchases are mocked until store billing is wired, so "Gestionar o cancelar" opens
-// the store's subscription page and "Restaurar compras" is a no-op for now.
+// Plan and renewal come from RevenueCat when configured, else the mock account.
+// Cancelling happens in the store (Apple / Google require it), so we link there.
 import React from 'react';
-import { Linking, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Linking, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../components/ui';
 import { ListGroup, ListRow, Pill, ScreenHeader, SectionTitle } from '../components/profile';
 import { MOCK_ACCOUNT, findProgram } from '../lib/mocks';
+import { useMockSession } from '../context/MockSession';
+import { usePurchases } from '../context/Purchases';
 import { colors, fonts } from '../constants/theme';
 
 const MANAGE_URL = Platform.select({
@@ -17,7 +19,24 @@ const MANAGE_URL = Platform.select({
 
 export default function SubscriptionScreen() {
   const { t } = useTranslation();
+  const { restore } = useMockSession();
+  const { activePlan, configured } = usePurchases();
   const sub = MOCK_ACCOUNT.subscription;
+  const planId = activePlan?.planId ?? sub.planId;
+  const fmt = (d: Date, opts: Intl.DateTimeFormatOptions) => d.toLocaleDateString('es-ES', opts);
+  const renewsOn = activePlan?.expiresAt ? fmt(activePlan.expiresAt, { day: 'numeric', month: 'long', year: 'numeric' }) : sub.renewsOn;
+  const accessUntil = activePlan?.expiresAt ? fmt(activePlan.expiresAt, { day: 'numeric', month: 'long' }) : sub.accessUntil;
+  // Real purchases replace the mock list once RevenueCat is on.
+  const purchases = configured ? [] : MOCK_ACCOUNT.purchases;
+
+  const onRestore = async () => {
+    try {
+      await restore();
+      Alert.alert(t('subscription.restored'));
+    } catch {
+      Alert.alert(t('paywall.error-title'), t('paywall.error-text'));
+    }
+  };
 
   return (
     <View style={styles.screen}>
@@ -25,9 +44,9 @@ export default function SubscriptionScreen() {
       <ScrollView contentContainerStyle={styles.body}>
         <View style={styles.plan}>
           <Text style={styles.eyebrow}>{t('subscription.current-plan').toUpperCase()}</Text>
-          <Text style={styles.planName}>{t('subscription.plan-name', { plan: t(`paywall.plan-${sub.planId}`) })}</Text>
-          <Text style={styles.price}>{t(`paywall.plan-${sub.planId}-price`)}</Text>
-          <Text style={styles.muted}>{t('subscription.renews', { date: sub.renewsOn })}</Text>
+          <Text style={styles.planName}>{t('subscription.plan-name', { plan: t(`paywall.plan-${planId}`) })}</Text>
+          <Text style={styles.price}>{t(`paywall.plan-${planId}-price`)}</Text>
+          <Text style={styles.muted}>{t('subscription.renews', { date: renewsOn })}</Text>
           <Button variant="secondary" label={t('subscription.change-plan')} onPress={() => router.push('/modal')} style={{ marginTop: 8 }} />
         </View>
 
@@ -38,14 +57,14 @@ export default function SubscriptionScreen() {
             subtitle={t('subscription.manage-hint')}
             onPress={() => Linking.openURL(MANAGE_URL)}
           />
-          <ListRow icon="restore" title={t('subscription.restore')} subtitle={t('subscription.restore-hint')} />
+          <ListRow icon="restore" title={t('subscription.restore')} subtitle={t('subscription.restore-hint')} onPress={onRestore} />
         </ListGroup>
 
-        {MOCK_ACCOUNT.purchases.length > 0 && (
+        {purchases.length > 0 && (
           <>
             <SectionTitle title={t('subscription.purchased')} />
             <ListGroup>
-              {MOCK_ACCOUNT.purchases.map((p) => (
+              {purchases.map((p) => (
                 <ListRow
                   key={p.programId}
                   icon="purchase"
@@ -59,7 +78,7 @@ export default function SubscriptionScreen() {
           </>
         )}
 
-        <Text style={[styles.muted, { fontSize: 12 }]}>{t('subscription.footnote', { date: sub.accessUntil })}</Text>
+        <Text style={[styles.muted, { fontSize: 12 }]}>{t('subscription.footnote', { date: accessUntil })}</Text>
       </ScrollView>
     </View>
   );

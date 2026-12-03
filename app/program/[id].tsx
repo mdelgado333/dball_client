@@ -26,8 +26,10 @@ export default function ProgramScreen() {
 
 function ProgramDetail({ program }: { program: MockProgram }) {
   const { t } = useTranslation();
-  const { isSubscriber, completed } = useMockSession();
+  const { hasAccess, completed } = useMockSession();
   const [sheetOpen, setSheetOpen] = useState(false);
+  // Subscribers and buyers of this program see the full plan; everyone else gets Día 1.
+  const isSubscriber = hasAccess(program.id);
 
   const days = useMemo(() => allDays(program), [program]);
   const doneCount = days.filter((d) => completed.has(d.id)).length;

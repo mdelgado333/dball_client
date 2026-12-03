@@ -1,6 +1,6 @@
 // Modal — desbloquear programa (Figma V0, built in the dark Design System palette).
 import React, { useState } from 'react';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -8,6 +8,7 @@ import { Icon } from './Icon';
 import { Button } from './ui';
 import { colors, fonts } from '../constants/theme';
 import type { MockProgram } from '../lib/mocks';
+import { useMockSession } from '../context/MockSession';
 
 type Option = 'program' | 'full';
 
@@ -15,11 +16,25 @@ export function UnlockSheet({ program, visible, onClose }: { program: MockProgra
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const [option, setOption] = useState<Option>('program');
+  const [busy, setBusy] = useState(false);
+  const { buyProgram } = useMockSession();
 
-  // "Comprar por 19,90 €" for the one-off purchase; the subscription goes to the plans paywall.
-  const onConfirm = () => {
-    onClose();
-    if (option === 'full') router.push('/modal');
+  // "Comprar por 19,90 €" buys this program once; the subscription goes to the plans paywall.
+  const onConfirm = async () => {
+    if (option === 'full') {
+      onClose();
+      router.push('/modal');
+      return;
+    }
+    if (busy) return;
+    setBusy(true);
+    try {
+      if ((await buyProgram(program.id)) === 'purchased') onClose();
+    } catch {
+      Alert.alert(t('paywall.error-title'), t('paywall.error-text'));
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -54,7 +69,7 @@ export function UnlockSheet({ program, visible, onClose }: { program: MockProgra
           />
 
           <Button
-            label={option === 'program' ? t('unlock.cta-buy', { price: program.priceOnce }) : t('unlock.cta-plans')}
+            label={busy ? t('common.loading') : option === 'program' ? t('unlock.cta-buy', { price: program.priceOnce }) : t('unlock.cta-plans')}
             onPress={onConfirm}
             style={{ borderRadius: 12 }}
           />

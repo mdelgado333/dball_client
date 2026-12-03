@@ -41,7 +41,7 @@ export default function WorkoutScreen() {
 
 function Player({ found, startAt }: { found: NonNullable<ReturnType<typeof findDay>>; startAt: number }) {
   const { t } = useTranslation();
-  const { completed, completeDay, isSubscriber } = useMockSession();
+  const { completed, completeDay, hasAccess } = useMockSession();
   const { program, week, day } = found;
   const exercises = day.exercises;
   const last = exercises.length - 1;
@@ -119,7 +119,7 @@ function Player({ found, startAt }: { found: NonNullable<ReturnType<typeof findD
   const close = () => router.back();
 
   if (phase === 'done' && summary) {
-    return <Completed found={found} summary={summary} isSubscriber={isSubscriber} />;
+    return <Completed found={found} summary={summary} isSubscriber={hasAccess(program.id)} />;
   }
 
   if (phase === 'rest') {
@@ -306,7 +306,7 @@ function Completed({ found, summary, isSubscriber }: {
   const insets = useSafeAreaInsets();
   const { program, week, day } = found;
 
-  // Free users only have Día 1, so "Siguiente" only shows for subscribers.
+  // Free users only have Día 1, so "Siguiente" only shows with full access to the program.
   const nextDay = useMemo(() => {
     const days = allDays(program);
     return days[days.findIndex((d) => d.id === day.id) + 1];
