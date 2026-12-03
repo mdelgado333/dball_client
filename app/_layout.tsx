@@ -13,6 +13,7 @@ import {
   Inter_800ExtraBold,
 } from '@expo-google-fonts/inter';
 import { MockSessionProvider } from '../context/MockSession';
+import { PurchasesProvider } from '../context/Purchases';
 import { colors } from '../constants/theme';
 
 SplashScreen.preventAutoHideAsync();
@@ -27,20 +28,22 @@ export default function Layout() {
   if (!fontsLoaded) return null;
 
   return (
-    <MockSessionProvider>
-      <StatusBar style="light" />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
-        <Stack.Screen name="index" />
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="program/[id]" />
-        <Stack.Screen name="day/[id]" />
-        <Stack.Screen name="workout/[dayId]" options={{ gestureEnabled: false }} />
-        <Stack.Screen name="tutorial/[exerciseId]" options={{ presentation: 'fullScreenModal' }} />
-        <Stack.Screen name="subscription" />
-        <Stack.Screen name="settings" />
-        <Stack.Screen name="modal" options={{ presentation: 'transparentModal', animation: 'fade' }} />
-        <Stack.Screen name="+not-found" options={{ headerShown: true }} />
-      </Stack>
-    </MockSessionProvider>
+    <PurchasesProvider>
+      <MockSessionProvider>
+        <StatusBar style="light" />
+        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
+          <Stack.Screen name="index" />
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="program/[id]" />
+          <Stack.Screen name="day/[id]" />
+          <Stack.Screen name="workout/[dayId]" options={{ gestureEnabled: false }} />
+          <Stack.Screen name="tutorial/[exerciseId]" options={{ presentation: 'fullScreenModal' }} />
+          <Stack.Screen name="subscription" />
+          <Stack.Screen name="settings" />
+          <Stack.Screen name="modal" options={{ presentation: 'transparentModal', animation: 'fade' }} />
+          <Stack.Screen name="+not-found" options={{ headerShown: true }} />
+        </Stack>
+      </MockSessionProvider>
+    </PurchasesProvider>
   );
 }
