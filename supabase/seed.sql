@@ -1,5 +1,5 @@
 -- DBALL — demo content so the app has something to render.
--- Run after 0001_init.sql (SQL Editor executes as postgres, so RLS is bypassed).
+-- Run after the migrations (SQL Editor executes as postgres, so RLS is bypassed).
 -- Safe to delete once real content is loaded.
 
 with
@@ -20,7 +20,3 @@ select wk.id, 3, w2.id from wk, w2;
 
 insert into public.programs (title, subtitle, description, type_of_content)
 values ('Tren Superior I', '4 semanas', 'Hipertrofia de tren superior para aguantar el contacto.', 'UPPER');
-
--- dballvert ships exactly one course.
-insert into public.courses (title, subtitle, description, type_of_content)
-values ('DBALL Vert', 'Curso principal', 'El curso principal de DBALL Vert.', 'LOWER');

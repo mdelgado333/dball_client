@@ -11,7 +11,6 @@ class ProgramService {
     const { data, error } = await supabase
       .from('programs')
       .select('*')
-      .eq('vertical', 'VERT')
       .eq('type_of_content', category)
       .order('created_at', { ascending: false });
     if (error) throw error;

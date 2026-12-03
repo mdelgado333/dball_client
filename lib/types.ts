@@ -1,6 +1,5 @@
-// Row shapes for supabase/migrations/0001_init.sql.
+// Row shapes for supabase/migrations (0001_init, minus what 0003 drops).
 
-export type Vertical = 'ACADEMY' | 'VERT';
 export type ContentCategory = 'LOWER' | 'UPPER';
 export type UserRole = 'free' | 'paid' | 'admin';
 
@@ -17,7 +16,6 @@ interface ContentBase {
   title: string;
   subtitle: string;
   description: string;
-  vertical: Vertical;
   type_of_content: ContentCategory;
   image_url: string | null;
 }
