@@ -17,6 +17,8 @@ export const colors = {
   accent: '#FF6A1A',
   accentTint: 'rgba(255,106,26,0.12)',
   onAccent: '#0E0E0F',
+  success: '#3DDC84',
+  successTint: 'rgba(61,220,132,0.14)',
   scrim: 'rgba(0,0,0,0.6)',
 } as const;
 

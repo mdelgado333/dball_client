@@ -352,3 +352,23 @@ export const PLANS: { id: PlanId; badgeKey?: string }[] = [
   { id: 'quarterly', badgeKey: 'paywall.badge-popular' },
   { id: 'annual', badgeKey: 'paywall.badge-best' },
 ];
+
+// ---- Account (Perfil, Suscripción) -------------------------------------------
+// Used until purchases (store / RevenueCat) and stats tables exist. The name and
+// email come from the Supabase profile when signed in; these are the fallbacks.
+
+export const MOCK_ACCOUNT = {
+  name: 'Mike Delgado',
+  email: 'tu@email.com',
+  memberSince: 'febrero de 2025',
+  streakDays: { subscriber: 12, free: 1 },
+  subscription: {
+    planId: 'quarterly' as PlanId,
+    renewsOn: '12 de marzo de 2027',
+    renewsOnShort: '12 mar',
+    accessUntil: '12 de marzo',
+  },
+  finishedPrograms: [{ programId: 'knee-proof', finishedOn: '14 nov 2026', days: 48 }],
+  purchases: [{ programId: 'knee-proof', price: '19,90 €', date: '3 oct 2026' }],
+  reminderTime: '19:00',
+};
