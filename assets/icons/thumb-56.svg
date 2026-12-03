@@ -1,0 +1,14 @@
+<svg width="56" height="56" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Imagen">
+<g clip-path="url(#clip0_0_32)">
+<rect width="56" height="56" rx="8" fill="#232326"/>
+<line id="Line" x1="0.353553" y1="-0.353553" x2="56.3536" y2="55.6465" stroke="#3A3A3F"/>
+<line id="Line_2" x1="-0.353553" y1="55.6464" x2="55.6465" y2="-0.353558" stroke="#3A3A3F"/>
+</g>
+</g>
+<defs>
+<clipPath id="clip0_0_32">
+<rect width="56" height="56" rx="8" fill="white"/>
+</clipPath>
+</defs>
+</svg>
