@@ -1,0 +1,105 @@
+// Ajustes (Figma "V1 · Perfil · Color"). Toggles flip on tap (local state until
+// notifications exist). Dev builds also get the demo switches that used to live
+// on Perfil, to reach the free / subscriber states.
+import React, { useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { router } from 'expo-router';
+import Constants from 'expo-constants';
+import { useTranslation } from 'react-i18next';
+import AuthService from '../services/auth.service';
+import { Button } from '../components/ui';
+import { ListGroup, ListRow, ScreenHeader, SectionTitle, Toggle } from '../components/profile';
+import { useMockSession } from '../context/MockSession';
+import { MOCK_ACCOUNT } from '../lib/mocks';
+import { useAccount } from '../lib/useAccount';
+import { colors, fonts } from '../constants/theme';
+
+export default function SettingsScreen() {
+  const { t } = useTranslation();
+  const account = useAccount();
+  const [reminder, setReminder] = useState(true);
+  const [newPrograms, setNewPrograms] = useState(true);
+  const [offers, setOffers] = useState(false);
+
+  const logout = async () => {
+    await AuthService.logout().catch(() => {});
+    router.replace('/');
+  };
+
+  return (
+    <View style={styles.screen}>
+      <ScreenHeader title={t('settings.title')} />
+      <ScrollView contentContainerStyle={styles.body}>
+        <SectionTitle eyebrow title={t('settings.account')} />
+        <ListGroup>
+          <ListRow icon="user" title={t('settings.name')} value={account.name} />
+          <ListRow icon="mail" title={t('settings.email')} value={account.email} />
+          <ListRow icon="lock-20" title={t('settings.password')} value={t('settings.password-change')} />
+        </ListGroup>
+
+        <SectionTitle eyebrow title={t('settings.training')} />
+        <ListGroup>
+          <ListRow
+            icon="bell"
+            title={t('settings.reminder')}
+            subtitle={t('settings.reminder-hint')}
+            right={<Toggle value={reminder} onChange={setReminder} />}
+          />
+          <ListRow icon="clock-20" title={t('settings.reminder-time')} value={MOCK_ACCOUNT.reminderTime} />
+        </ListGroup>
+
+        <SectionTitle eyebrow title={t('settings.notifications')} />
+        <ListGroup>
+          <ListRow icon="star" title={t('settings.new-programs')} right={<Toggle value={newPrograms} onChange={setNewPrograms} />} />
+          <ListRow icon="tag" title={t('settings.offers')} right={<Toggle value={offers} onChange={setOffers} />} />
+        </ListGroup>
+
+        <SectionTitle eyebrow title={t('settings.app')} />
+        <ListGroup>
+          <ListRow icon="globe" title={t('settings.language')} value={t('settings.language-value')} />
+          <ListRow icon="file" title={t('settings.terms')} />
+          <ListRow icon="shield" title={t('settings.privacy')} />
+        </ListGroup>
+
+        <Button variant="secondary" label={t('settings.logout')} onPress={logout} />
+        {/* TODO: Apple requires in-app account deletion; needs a Supabase function. */}
+        <Text style={styles.delete}>{t('settings.delete-account')}</Text>
+        <Text style={styles.version}>{t('settings.version', { version: Constants.expoConfig?.version ?? '1.0.0' })}</Text>
+
+        {__DEV__ && <DemoSwitches />}
+      </ScrollView>
+    </View>
+  );
+}
+
+function DemoSwitches() {
+  const { t } = useTranslation();
+  const { isSubscriber, setSubscriber, resetProgress } = useMockSession();
+  return (
+    <View style={{ gap: 12, marginTop: 12 }}>
+      <SectionTitle eyebrow title={t('settings.mock-section')} />
+      <View style={styles.demo}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <View style={{ flex: 1, gap: 4 }}>
+            <Text style={styles.demoTitle}>{t('settings.mock-subscriber')}</Text>
+            <Text style={styles.version}>{t('settings.mock-subscriber-hint')}</Text>
+          </View>
+          <Toggle value={isSubscriber} onChange={setSubscriber} />
+        </View>
+        <Pressable onPress={resetProgress} hitSlop={8} style={{ alignSelf: 'flex-start' }}>
+          <Text style={styles.demoReset}>{t('settings.mock-reset')}</Text>
+        </Pressable>
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.bg },
+  body: { paddingHorizontal: 20, paddingBottom: 48, gap: 20 },
+  delete: { fontFamily: fonts.semibold, fontSize: 14, color: colors.textMuted, textAlign: 'center' },
+  version: { fontFamily: fonts.regular, fontSize: 12, color: colors.textMuted, textAlign: 'center' },
+  demo: { backgroundColor: colors.surface, borderRadius: 14, padding: 16, gap: 12 },
+  demoTitle: { fontFamily: fonts.semibold, fontSize: 15, color: colors.text },
+  demoReset: { fontFamily: fonts.semibold, fontSize: 14, color: colors.accent },
+});

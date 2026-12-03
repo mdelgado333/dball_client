@@ -2,7 +2,7 @@
 //   * free user                 -> Programa "usuario gratis"
 //   * free user, Día 1 finished -> Programa "gratis, Día 1 completado"
 //   * subscriber                -> Programa "suscriptor (Mes 2 en curso)"
-// Toggle the subscription from the Perfil tab. Replace with real auth/purchases later.
+// Toggle the subscription from Ajustes (dev builds). Replace with real auth/purchases later.
 
 import React, { createContext, useContext, useMemo, useState } from 'react';
 import { PROGRAMS, allDays } from '../lib/mocks';
