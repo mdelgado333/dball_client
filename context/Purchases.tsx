@@ -1,9 +1,11 @@
 // Apple / Google in-app purchases through RevenueCat.
 //
 // App Store Connect / RevenueCat setup this code expects:
-//   * Entitlement  "dball_full"  -> unlocks every program (DBALL completo).
+//   * Entitlement  "vert"  -> unlocks every program (DBALL Vert). The bundle products
+//     are attached to both "vert" and "academy". See lib/entitlements.ts.
 //   * Offering "default" with packages $rc_monthly, $rc_three_month, $rc_annual
-//     (products dball_monthly, dball_quarterly, dball_annual in one subscription group).
+//     (products dball_vert_monthly, dball_vert_quarterly, dball_vert_annual, in the
+//     single "DBALL" subscription group shared with Academy and the bundle).
 //   * One non-consumable per program: dball_program_<program id with _ for ->
 //     e.g. dball_program_painkillers, dball_program_2_foot_intermediate.
 //

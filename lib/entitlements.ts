@@ -1,8 +1,20 @@
 // Pure mapping from RevenueCat customer info to what the app unlocks.
 // Kept free of the SDK runtime so it can be unit tested.
+//
+// Product lines: DBALL Vert (workout programs, v1), DBALL Academy (courses, later)
+// and a bundle of both. Each line has its own entitlement; bundle products are
+// attached to both entitlements in RevenueCat, so checking "vert" covers Vert and
+// bundle subscribers alike. All subscriptions live in ONE App Store subscription
+// group (bundle ranked highest) so nobody can pay for Vert and the bundle at once.
+// Store product ids can never be reused, so they are namespaced by line now:
+//   dball_<line>_<monthly|quarterly|annual>   e.g. dball_vert_monthly, dball_bundle_annual
 import { PROGRAMS, PlanId } from './mocks';
 
-export const ENTITLEMENT = 'dball_full';
+export type ProductLine = 'vert' | 'academy' | 'bundle';
+
+export const ENTITLEMENTS = { vert: 'vert', academy: 'academy' } as const;
+/** v1 ships DBALL Vert: its entitlement unlocks every workout program. */
+export const ENTITLEMENT = ENTITLEMENTS.vert;
 
 /** Store product id of a program's one-time purchase: dball_program_<id with - as _>. */
 export const programProductId = (programId: string) => `dball_program_${programId.replace(/-/g, '_')}`;
@@ -13,13 +25,17 @@ export const PACKAGE_FOR_PLAN: Record<PlanId, string> = {
   annual: '$rc_annual',
 };
 
-export const PLAN_FOR_PRODUCT: Record<string, PlanId> = {
-  dball_monthly: 'monthly',
-  dball_quarterly: 'quarterly',
-  dball_annual: 'annual',
-};
+export const subscriptionProductId = (line: ProductLine, plan: PlanId) => `dball_${line}_${plan}`;
+
+/** "dball_bundle_annual" -> { line: 'bundle', planId: 'annual' }; undefined for anything else. */
+export function parseSubscriptionProduct(productId: string): { line: ProductLine; planId: PlanId } | undefined {
+  const m = productId.match(/^dball_(vert|academy|bundle)_(monthly|quarterly|annual)$/);
+  return m ? { line: m[1] as ProductLine, planId: m[2] as PlanId } : undefined;
+}
 
 export interface ActivePlan {
+  /** Which subscription grants access: Vert itself or the bundle. */
+  line?: ProductLine;
   planId?: PlanId;
   expiresAt?: Date;
   willRenew: boolean;
@@ -48,7 +64,7 @@ export function deriveAccess(info: CustomerInfoLike | null | undefined): Access 
     ownedPrograms,
     activePlan: entitlement
       ? {
-          planId: PLAN_FOR_PRODUCT[entitlement.productIdentifier],
+          ...parseSubscriptionProduct(entitlement.productIdentifier),
           expiresAt: entitlement.expirationDate ? new Date(entitlement.expirationDate) : undefined,
           willRenew: entitlement.willRenew,
         }
