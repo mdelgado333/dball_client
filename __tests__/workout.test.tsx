@@ -1,0 +1,139 @@
+// Workout player: exercise -> rest -> next set -> ... -> Día completado.
+import React from 'react';
+import { Vibration } from 'react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { router, useLocalSearchParams } from 'expo-router';
+import '../i18n';
+import WorkoutScreen from '../app/workout/[dayId]';
+import { useMockSession } from '../context/MockSession';
+import { findDay } from '../lib/mocks';
+import { formatClock } from '../components/workout';
+
+jest.mock('expo-router', () => ({
+  router: { back: jest.fn(), push: jest.fn(), replace: jest.fn(), dismissTo: jest.fn() },
+  useLocalSearchParams: jest.fn(),
+}));
+jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
+jest.mock('../context/MockSession', () => ({ useMockSession: jest.fn() }));
+
+const DAY_ID = 'painkillers-w1-d1';
+const { day } = findDay(DAY_ID)!;
+const first = day.exercises[0];
+const totalSets = day.exercises.reduce((n, e) => n + e.sets, 0);
+
+const completeDay = jest.fn();
+function setup({ access = true, exercise }: { access?: boolean; exercise?: string } = {}) {
+  (useLocalSearchParams as jest.Mock).mockReturnValue({ dayId: DAY_ID, exercise });
+  (useMockSession as jest.Mock).mockReturnValue({ completed: new Set(), completeDay, hasAccess: () => access });
+  render(<WorkoutScreen />);
+}
+
+/** Finish every set of every exercise, skipping rests. */
+function finishWorkout() {
+  for (let guard = 0; guard < 200 && !screen.queryByText(/completado/); guard++) {
+    const skip = screen.queryByText('Saltar descanso');
+    fireEvent.press(skip ?? screen.getByText(/^Serie \d+ hecha$|^Siguiente ejercicio$/));
+  }
+}
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  jest.useFakeTimers();
+  jest.spyOn(Vibration, 'vibrate').mockImplementation(() => {});
+});
+afterEach(() => jest.useRealTimers());
+
+it('starts on the first exercise, set 1', () => {
+  setup();
+  expect(screen.getByText(first.title)).toBeOnTheScreen();
+  expect(screen.getByText(`EJERCICIO 1 DE ${day.exercises.length}`)).toBeOnTheScreen();
+  expect(screen.getByText('Serie 1 hecha')).toBeOnTheScreen();
+});
+
+it('opens at the exercise passed in the route', () => {
+  setup({ exercise: '1' });
+  expect(screen.getByText(day.exercises[1].title)).toBeOnTheScreen();
+});
+
+describe('rest between sets', () => {
+  const restSeconds = first.restSeconds;
+  if (!restSeconds) throw new Error('Test data: first exercise needs a rest');
+
+  it('counts down, vibrates at zero and returns to the next set', () => {
+    setup();
+    fireEvent.press(screen.getByText('Serie 1 hecha'));
+    expect(screen.getByText('DESCANSO')).toBeOnTheScreen();
+    expect(screen.getByText(formatClock(restSeconds))).toBeOnTheScreen();
+
+    act(() => jest.advanceTimersByTime(1000));
+    expect(screen.getByText(formatClock(restSeconds - 1))).toBeOnTheScreen();
+    expect(Vibration.vibrate).not.toHaveBeenCalled();
+
+    for (let i = 0; i < restSeconds; i++) act(() => jest.advanceTimersByTime(1000));
+    expect(Vibration.vibrate).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('Serie 2 hecha')).toBeOnTheScreen();
+  });
+
+  it('adds 15 s with "+15 s"', () => {
+    setup();
+    fireEvent.press(screen.getByText('Serie 1 hecha'));
+    fireEvent.press(screen.getByText('+15 s'));
+    expect(screen.getByText(formatClock(restSeconds + 15))).toBeOnTheScreen();
+  });
+
+  it('can be skipped', () => {
+    setup();
+    fireEvent.press(screen.getByText('Serie 1 hecha'));
+    fireEvent.press(screen.getByText('Saltar descanso'));
+    expect(screen.getByText('Serie 2 hecha')).toBeOnTheScreen();
+    expect(Vibration.vibrate).not.toHaveBeenCalled();
+  });
+});
+
+it('moves to the next exercise after its last set', () => {
+  setup();
+  for (let s = 1; s <= first.sets; s++) {
+    fireEvent.press(screen.getByText(`Serie ${s} hecha`));
+    const skip = screen.queryByText('Saltar descanso');
+    if (skip) fireEvent.press(skip);
+  }
+  expect(screen.getByText(day.exercises[1].title)).toBeOnTheScreen();
+  expect(screen.getByText('Serie 1 hecha')).toBeOnTheScreen();
+});
+
+describe('Día completado', () => {
+  it('saves the day and shows the summary', () => {
+    setup();
+    finishWorkout();
+    expect(screen.getByText(`¡Día ${day.dayNumber} completado!`)).toBeOnTheScreen();
+    expect(completeDay).toHaveBeenCalledWith(DAY_ID);
+    expect(completeDay).toHaveBeenCalledTimes(1);
+    expect(screen.getByText(String(totalSets))).toBeOnTheScreen();
+  });
+
+  it('offers the next day to users with access', () => {
+    setup({ access: true });
+    finishWorkout();
+    expect(screen.getByText('SIGUIENTE')).toBeOnTheScreen();
+  });
+
+  it('hides the next day from free users', () => {
+    setup({ access: false });
+    finishWorkout();
+    expect(screen.queryByText('SIGUIENTE')).not.toBeOnTheScreen();
+  });
+
+  it('goes back to the program', () => {
+    setup();
+    finishWorkout();
+    fireEvent.press(screen.getByText('Volver al programa'));
+    expect(router.dismissTo).toHaveBeenCalledWith('/program/painkillers');
+  });
+});
+
+it('shows not found for an unknown day', () => {
+  (useLocalSearchParams as jest.Mock).mockReturnValue({ dayId: 'nope' });
+  (useMockSession as jest.Mock).mockReturnValue({ completed: new Set(), completeDay, hasAccess: () => true });
+  render(<WorkoutScreen />);
+  expect(screen.getByText('¡No encontrado!')).toBeOnTheScreen();
+});
