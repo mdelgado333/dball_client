@@ -15,21 +15,11 @@ import { Platform } from 'react-native';
 import Constants, { ExecutionEnvironment } from 'expo-constants';
 import Purchases, { CustomerInfo, PRODUCT_CATEGORY, PurchasesPackage } from 'react-native-purchases';
 import { supabase } from '../lib/supabase';
-import { PROGRAMS, PlanId } from '../lib/mocks';
+import { PlanId } from '../lib/mocks';
+import { ActivePlan, PACKAGE_FOR_PLAN, deriveAccess, programProductId } from '../lib/entitlements';
 
-export const ENTITLEMENT = 'dball_full';
-export const programProductId = (programId: string) => `dball_program_${programId.replace(/-/g, '_')}`;
-
-const PACKAGE_FOR_PLAN: Record<PlanId, string> = {
-  monthly: '$rc_monthly',
-  quarterly: '$rc_three_month',
-  annual: '$rc_annual',
-};
-const PLAN_FOR_PRODUCT: Record<string, PlanId> = {
-  dball_monthly: 'monthly',
-  dball_quarterly: 'quarterly',
-  dball_annual: 'annual',
-};
+export { ENTITLEMENT, programProductId } from '../lib/entitlements';
+export type { ActivePlan } from '../lib/entitlements';
 
 // Expo Go has no StoreKit, so purchases only run in development / store builds.
 const IN_EXPO_GO = Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
@@ -41,12 +31,6 @@ const API_KEY = IN_EXPO_GO
     });
 
 export type PurchaseResult = 'purchased' | 'cancelled';
-
-export interface ActivePlan {
-  planId?: PlanId;
-  expiresAt?: Date;
-  willRenew: boolean;
-}
 
 interface PurchasesState {
   configured: boolean;
@@ -92,22 +76,11 @@ export function PurchasesProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const value = useMemo<PurchasesState>(() => {
-    const entitlement = info?.entitlements.active[ENTITLEMENT];
-    const purchased = new Set(info?.allPurchasedProductIdentifiers ?? []);
-    const ownedPrograms = new Set(PROGRAMS.filter((p) => purchased.has(programProductId(p.id))).map((p) => p.id));
     const pkg = (plan: PlanId) => packages.find((p) => p.identifier === PACKAGE_FOR_PLAN[plan]);
 
     return {
       configured,
-      isSubscriber: !!entitlement,
-      ownedPrograms,
-      activePlan: entitlement
-        ? {
-            planId: PLAN_FOR_PRODUCT[entitlement.productIdentifier],
-            expiresAt: entitlement.expirationDate ? new Date(entitlement.expirationDate) : undefined,
-            willRenew: entitlement.willRenew,
-          }
-        : undefined,
+      ...deriveAccess(info),
       priceFor: (plan) => pkg(plan)?.product.priceString,
       purchasePlan: async (plan) => {
         const p = pkg(plan);

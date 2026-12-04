@@ -7,6 +7,7 @@
 import React, { createContext, useContext, useMemo, useState } from 'react';
 import { PROGRAMS, PlanId, allDays } from '../lib/mocks';
 import { PurchaseResult, usePurchases } from './Purchases';
+import { canAccess } from '../lib/entitlements';
 
 interface MockSession {
   /** Real entitlement when RevenueCat is configured, otherwise the demo switch. */
@@ -51,7 +52,7 @@ export function MockSessionProvider({ children }: { children: React.ReactNode })
     return {
       isSubscriber,
       setSubscriber,
-      hasAccess: (id) => isSubscriber || owned.has(id),
+      hasAccess: (id) => canAccess({ isSubscriber, ownedPrograms: owned }, id),
       subscribe: async (plan) => {
         if (real) return purchases.purchasePlan(plan);
         setMockSubscriber(true);
