@@ -17,6 +17,8 @@ program: replace or delete them.
 | description | the longer text on the program page |
 | equipment | e.g. `Sin material`, `Gimnasio` |
 | days_per_week | 2 to 5 |
+| suggested_days | the days you'd recommend, separated by `\|`: `L\|M\|J\|V` (L M X J V S D) |
+| min_rest_hours | minimum rest between two sessions of this program, e.g. `24` or `48` (optional) |
 | months | how long the program is |
 | price_eur | one-time price, e.g. `19,90` |
 | tags | filter chips, separated by `\|` |
@@ -46,5 +48,6 @@ program: replace or delete them.
 | sets | number of sets |
 | reps | free text: `6 reps`, `8 reps por pierna`, `30 s` |
 | rest_seconds | rest between sets in seconds, `0` for none |
+| load | optional weight guidance: `70%` (of the 1RM), `RPE 8` (effort 1–10), `RIR 2` (reps in reserve), `20 kg`, or empty for bodyweight |
 
 Weeks are numbered through the whole program (a 3-month program has weeks 1–12).
