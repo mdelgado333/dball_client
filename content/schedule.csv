@@ -1,0 +1,3 @@
+program_id,weeks,day,day_title,day_subtitle,day_description,minutes,order,exercise_id,sets,reps,rest_seconds
+painkillers,1-4,1,Fuerza reactiva,Rebote y aterrizaje,"Saltos cortos y fuerza excéntrica para que tus rodillas aguanten cada aterrizaje.",40,1,box-jumps,4,6 reps,90
+painkillers,1-4,1,Fuerza reactiva,Rebote y aterrizaje,"Saltos cortos y fuerza excéntrica para que tus rodillas aguanten cada aterrizaje.",40,2,pogo-jumps,3,20 reps,60

@@ -1,0 +1,3 @@
+id,title,cues,demo_video,tutorial_video,tutorial_summary
+box-jumps,Saltos al cajón,"Aterriza en silencio, con las rodillas alineadas|Baja del cajón andando, no saltando",box-jumps-demo.mp4,box-jumps-tutorial.mp4,Altura del cajón y cómo aterrizar sin impacto
+pogo-jumps,Pogo jumps,"Rodillas casi rectas, rebota desde el tobillo|Contacto con el suelo lo más corto posible",pogo-jumps-demo.mp4,pogo-jumps-tutorial.mp4,Cómo rebotar desde el tobillo sin doblar las rodillas

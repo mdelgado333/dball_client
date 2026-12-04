@@ -1,0 +1,50 @@
+# Program content
+
+Fill these three sheets and I load them into Supabase with a script. Open each CSV in
+Google Sheets or Numbers, keep the header row exactly as it is, and export back to CSV
+with the same file name. The first rows are examples taken from the demo "Painkillers"
+program: replace or delete them.
+
+## programs.csv — one row per program
+
+| column | what to write |
+|---|---|
+| id | short name, lowercase with dashes, never changes: `painkillers`, `upper-armor` |
+| title / subtitle | as shown on the program card |
+| category | `LOWER` or `UPPER` |
+| label | the small caps tag on the card, e.g. `SALTO VERTICAL`, `FUERZA` |
+| summary | one or two sentences for the card |
+| description | the longer text on the program page |
+| equipment | e.g. `Sin material`, `Gimnasio` |
+| days_per_week | 2 to 5 |
+| months | how long the program is |
+| price_eur | one-time price, e.g. `19,90` |
+| tags | filter chips, separated by `\|` |
+| featured | `yes` to show it first |
+
+## exercises.csv — one row per movement, written once and reused
+
+| column | what to write |
+|---|---|
+| id | short name, lowercase with dashes: `box-jumps` |
+| title | as shown in the workout |
+| cues | the "Claves", separated by `\|` |
+| demo_video / tutorial_video | the video file names (leave empty if you don't have them yet) |
+| tutorial_summary | one line describing the tutorial |
+
+## schedule.csv — one row per exercise per training day
+
+| column | what to write |
+|---|---|
+| program_id | the `id` from programs.csv |
+| weeks | one week (`5`) or a range (`1-4`) when those weeks repeat the same session |
+| day | training day in the week: 1, 2, 3… |
+| day_title / day_subtitle / day_description | the day's texts (repeat them on each row of that day) |
+| minutes | approximate session length |
+| order | exercise position in the session: 1, 2, 3… |
+| exercise_id | the `id` from exercises.csv |
+| sets | number of sets |
+| reps | free text: `6 reps`, `8 reps por pierna`, `30 s` |
+| rest_seconds | rest between sets in seconds, `0` for none |
+
+Weeks are numbered through the whole program (a 3-month program has weeks 1–12).
