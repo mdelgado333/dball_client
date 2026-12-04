@@ -9,6 +9,8 @@ export interface Account {
   email: string;
   initials: string;
   memberSince: string;
+  /** False when showing the mock account (no Supabase session). */
+  signedIn: boolean;
 }
 
 const initialsOf = (name: string) =>
@@ -24,6 +26,7 @@ const fallback: Account = {
   email: MOCK_ACCOUNT.email,
   initials: initialsOf(MOCK_ACCOUNT.name),
   memberSince: MOCK_ACCOUNT.memberSince,
+  signedIn: false,
 };
 
 export function useAccount(): Account {
@@ -44,6 +47,7 @@ export function useAccount(): Account {
           email,
           initials: initialsOf(name),
           memberSince: new Date(created).toLocaleDateString('es-ES', { month: 'long', year: 'numeric' }),
+          signedIn: true,
         });
     })();
     return () => {

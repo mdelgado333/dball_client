@@ -249,6 +249,12 @@
     "mock-section": "Modo demo (datos de prueba)",
     "mock-subscriber": "Usuario suscriptor",
     "mock-subscriber-hint": "Activa para ver el programa con progreso (Mes 2 en curso).",
-    "mock-reset": "Reiniciar progreso"
+    "mock-reset": "Reiniciar progreso",
+    "delete-confirm-title": "¿Eliminar tu cuenta?",
+    "delete-confirm-text": "Se borrarán tu cuenta y tu progreso para siempre. Si tienes una suscripción, cancélala antes en los ajustes de tu iPhone: eliminar la cuenta no la cancela.",
+    "delete-confirm-cta": "Eliminar",
+    "cancel": "Cancelar",
+    "delete-error": "No se pudo eliminar la cuenta. Inténtalo de nuevo en unos minutos.",
+    "deleted": "Tu cuenta se ha eliminado."
   }
 }

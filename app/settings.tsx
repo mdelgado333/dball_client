@@ -2,7 +2,7 @@
 // notifications exist). Dev builds also get the demo switches that used to live
 // on Perfil, to reach the free / subscriber states.
 import React, { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import Constants from 'expo-constants';
 import { useTranslation } from 'react-i18next';
@@ -21,10 +21,31 @@ export default function SettingsScreen() {
   const [newPrograms, setNewPrograms] = useState(true);
   const [offers, setOffers] = useState(false);
 
+  const [deleting, setDeleting] = useState(false);
+
   const logout = async () => {
     await AuthService.logout().catch(() => {});
     router.replace('/');
   };
+
+  const deleteAccount = async () => {
+    setDeleting(true);
+    try {
+      await AuthService.deleteAccount();
+      Alert.alert(t('settings.deleted'));
+      router.replace('/');
+    } catch {
+      Alert.alert(t('settings.delete-error'));
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  const confirmDelete = () =>
+    Alert.alert(t('settings.delete-confirm-title'), t('settings.delete-confirm-text'), [
+      { text: t('settings.cancel'), style: 'cancel' },
+      { text: t('settings.delete-confirm-cta'), style: 'destructive', onPress: deleteAccount },
+    ]);
 
   return (
     <View style={styles.screen}>
@@ -62,8 +83,12 @@ export default function SettingsScreen() {
         </ListGroup>
 
         <Button variant="secondary" label={t('settings.logout')} onPress={logout} />
-        {/* TODO: Apple requires in-app account deletion; needs a Supabase function. */}
-        <Text style={styles.delete}>{t('settings.delete-account')}</Text>
+        {/* Apple requires in-app account deletion (guideline 5.1.1(v)). */}
+        {account.signedIn && (
+          <Pressable onPress={confirmDelete} disabled={deleting} hitSlop={8}>
+            <Text style={styles.delete}>{deleting ? t('common.loading') : t('settings.delete-account')}</Text>
+          </Pressable>
+        )}
         <Text style={styles.version}>{t('settings.version', { version: Constants.expoConfig?.version ?? '1.0.0' })}</Text>
 
         {__DEV__ && <DemoSwitches />}

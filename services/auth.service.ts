@@ -26,6 +26,13 @@ class AuthService {
     if (error) throw error;
   };
 
+  /** Deletes the signed-in user and their data (see migration 0004), then signs out locally. */
+  deleteAccount = async () => {
+    const { error } = await supabase.rpc('delete_my_account');
+    if (error) throw error;
+    await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
+  };
+
   getSession = async () => {
     const { data } = await supabase.auth.getSession();
     return data.session;
