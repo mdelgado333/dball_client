@@ -39,6 +39,15 @@
     },
     "splash": {
       "image": "./assets/images/dball-logo.png"
-    }
+    },
+    "extra": {
+      "router": {
+        "origin": false
+      },
+      "eas": {
+        "projectId": "aa18284e-8cbe-4290-9871-87d44e650381"
+      }
+    },
+    "owner": "dball"
   }
 }
