@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "DBALL",
-    "slug": "dball_client",
+    "slug": "dball",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/dball-logo.png",
