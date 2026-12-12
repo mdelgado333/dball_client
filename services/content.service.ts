@@ -1,6 +1,7 @@
 import { supabase } from '../lib/supabase';
 import { buildCatalog, type CatalogRows, type Program } from '../lib/content';
 import { currentLanguage, getLocale } from '../i18n';
+import { captureHandled } from '../lib/sentry';
 
 // PostgREST caps a response at 1000 rows by default; page until a short page.
 async function selectAll<T>(table: string, columns: string): Promise<T[]> {
@@ -8,7 +9,7 @@ async function selectAll<T>(table: string, columns: string): Promise<T[]> {
   const out: T[] = [];
   for (let from = 0; ; from += PAGE) {
     const { data, error } = await supabase.from(table).select(columns).range(from, from + PAGE - 1);
-    if (error) throw error;
+    if (error) throw captureHandled(error, `content.${table}`);
     out.push(...(data as T[]));
     if (data.length < PAGE) return out;
   }

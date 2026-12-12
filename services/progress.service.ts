@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabase';
+import { captureHandled } from '../lib/sentry';
 
 export interface Completion {
   dayId: string;
@@ -10,7 +11,7 @@ export interface Completion {
 class ProgressService {
   list = async (): Promise<Completion[]> => {
     const { data, error } = await supabase.from('completed_days').select('program_day_id, completed_at, duration_seconds');
-    if (error) throw error;
+    if (error) throw captureHandled(error, 'progress.list');
     return data.map((r) => ({
       dayId: r.program_day_id,
       completedAt: r.completed_at,
@@ -29,14 +30,14 @@ class ProgressService {
     const { error } = await supabase
       .from('completed_days')
       .upsert(rows, { onConflict: 'user_id,program_day_id', ignoreDuplicates: true });
-    if (error) throw error;
+    if (error) throw captureHandled(error, 'progress.save');
   };
 
   clear = async () => {
     const { data } = await supabase.auth.getUser();
     if (!data.user) return;
     const { error } = await supabase.from('completed_days').delete().eq('user_id', data.user.id);
-    if (error) throw error;
+    if (error) throw captureHandled(error, 'progress.clear');
   };
 }
 
