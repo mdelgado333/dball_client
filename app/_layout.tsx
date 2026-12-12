@@ -16,10 +16,13 @@ import { ContentProvider } from '../context/Content';
 import { SessionProvider } from '../context/Session';
 import { PurchasesProvider } from '../context/Purchases';
 import { colors } from '../constants/theme';
+import { Sentry, initSentry } from '../lib/sentry';
+
+initSentry();
 
 SplashScreen.preventAutoHideAsync();
 
-export default function Layout() {
+function Layout() {
   const [fontsLoaded] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, Inter_800ExtraBold });
 
   useEffect(() => {
@@ -50,3 +53,5 @@ export default function Layout() {
     </PurchasesProvider>
   );
 }
+
+export default Sentry.wrap(Layout);
