@@ -8,7 +8,7 @@ import PaywallModal from '../app/modal';
 import { useSession } from '../context/Session';
 import { usePurchases } from '../context/Purchases';
 
-jest.mock('expo-router', () => ({ router: { back: jest.fn() } }));
+jest.mock('expo-router', () => ({ router: { back: jest.fn() }, useLocalSearchParams: () => ({}) }));
 jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
 jest.mock('../context/Session', () => ({ useSession: jest.fn() }));
 jest.mock('../context/Purchases', () => ({ usePurchases: jest.fn() }));
