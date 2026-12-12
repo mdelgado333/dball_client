@@ -1,5 +1,6 @@
 import { supabase } from '../lib/supabase';
 import type { Profile } from '../lib/types';
+import { track } from '../lib/analytics';
 
 interface Credentials {
   email: string;
@@ -22,6 +23,8 @@ class AuthService {
   };
 
   logout = async () => {
+    // Before signOut: the SIGNED_OUT listener resets the PostHog identity.
+    track('logout');
     const { error } = await supabase.auth.signOut();
     if (error) throw error;
   };
@@ -30,6 +33,7 @@ class AuthService {
   deleteAccount = async () => {
     const { error } = await supabase.rpc('delete_my_account');
     if (error) throw error;
+    track('account-deleted');
     await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
   };
 
