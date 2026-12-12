@@ -1,5 +1,5 @@
 // Día — entrenamiento (Figma V0 · Programa + Día), dark Design System palette.
-import React from 'react';
+import React, { useEffect } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -7,6 +7,7 @@ import { BackButton, CtaBar, ExerciseRow, VideoHero } from '../../components/ui'
 import { useSession } from '../../context/Session';
 import { useContent } from '../../context/Content';
 import { colors, fonts } from '../../constants/theme';
+import { track } from '../../lib/analytics';
 
 export default function DayScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -14,6 +15,8 @@ export default function DayScreen() {
   const { completed } = useSession();
   const { findDay, status } = useContent();
   const found = findDay(id);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { if (found) track('day-opened', { program_id: found.program.id, day_id: found.day.id, week: found.week.number, day_number: found.day.dayNumber, completed: completed.has(found.day.id) }); }, [found?.day.id]);
 
   if (!found) {
     return (

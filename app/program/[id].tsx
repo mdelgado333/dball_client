@@ -1,6 +1,6 @@
 // Programa — usuario gratis / gratis, Día 1 completado / suscriptor (Figma V0 · Programa + Día),
 // built with the dark Design System components.
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -10,6 +10,7 @@ import { useSession } from '../../context/Session';
 import { useContent } from '../../context/Content';
 import { Day, Program, Week, allDays } from '../../lib/content';
 import { colors, fonts } from '../../constants/theme';
+import { track } from '../../lib/analytics';
 
 export default function ProgramScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -41,6 +42,8 @@ function ProgramDetail({ program }: { program: Program }) {
   const doneCount = days.filter((d) => completed.has(d.id)).length;
   const nextDay = days.find((d) => !completed.has(d.id));
   const firstDay = days[0];
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => track('program-viewed', { program_id: program.id, has_access: isSubscriber, completed_days: doneCount, total_days: days.length }), [program.id]);
 
   const openDay = (day: Day) => router.push({ pathname: '/day/[id]', params: { id: day.id } });
   const unlock = () => setSheetOpen(true);

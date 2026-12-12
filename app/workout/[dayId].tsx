@@ -13,6 +13,7 @@ import { useSession } from '../../context/Session';
 import { useContent } from '../../context/Content';
 import { DayLocation, Exercise as ExerciseItem, allDays } from '../../lib/content';
 import { colors, fonts } from '../../constants/theme';
+import { track } from '../../lib/analytics';
 
 type Phase = 'exercise' | 'rest' | 'done';
 
@@ -59,6 +60,8 @@ function Player({ found, startAt }: { found: DayLocation; startAt: number }) {
   const [rest, setRest] = useState({ left: 0, total: 0 });
   const [summary, setSummary] = useState<Summary | null>(null);
   const startedAt = useRef(Date.now());
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => track('workout-started', { program_id: program.id, day_id: day.id, start_exercise: startAt, exercises: exercises.length }), []);
 
   const current = exercises[index];
   const segments: SegmentState[] = exercises.map((e, i) =>
@@ -81,7 +84,9 @@ function Player({ found, startAt }: { found: DayLocation; startAt: number }) {
       before: pct(alreadyDone ? doneBefore - 1 : doneBefore),
       after: pct(alreadyDone ? doneBefore : doneBefore + 1),
     });
-    completeDay(day.id, Math.round((Date.now() - startedAt.current) / 1000));
+    const durationSeconds = Math.round((Date.now() - startedAt.current) / 1000);
+    track('workout-completed', { program_id: program.id, day_id: day.id, duration_seconds: durationSeconds, sets: sets.reduce((a, b) => a + b, 0), repeat: alreadyDone });
+    completeDay(day.id, durationSeconds);
     setPhase('done');
   };
 
@@ -100,6 +105,7 @@ function Player({ found, startAt }: { found: DayLocation; startAt: number }) {
     }
     const next = doneSets.map((n, i) => (i === index ? n + 1 : n));
     setDoneSets(next);
+    if (next[index] >= current.sets) track('exercise-completed', { program_id: program.id, day_id: day.id, exercise_id: current.id, exercise_index: index, sets: next[index] });
     if (index === last && next[index] >= current.sets) return finish(next);
     if (current.restSeconds > 0) {
       setRest({ left: current.restSeconds, total: current.restSeconds });
