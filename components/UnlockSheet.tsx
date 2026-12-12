@@ -1,5 +1,5 @@
 // Modal — desbloquear programa (Figma V0, built in the dark Design System palette).
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Alert, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -9,6 +9,8 @@ import { Button } from './ui';
 import { colors, fonts } from '../constants/theme';
 import type { Program } from '../lib/content';
 import { useSession } from '../context/Session';
+import { usePurchases } from '../context/Purchases';
+import { track, trackPurchase } from '../lib/analytics';
 
 type Option = 'program' | 'full';
 
@@ -18,18 +20,20 @@ export function UnlockSheet({ program, visible, onClose }: { program: Program; v
   const [option, setOption] = useState<Option>('program');
   const [busy, setBusy] = useState(false);
   const { buyProgram } = useSession();
+  const { configured } = usePurchases();
+  useEffect(() => { if (visible) track('paywall-viewed', { source: 'program-unlock', program_id: program.id }); }, [visible, program.id]);
 
   // "Comprar por 19,90 €" buys this program once; the subscription goes to the plans paywall.
   const onConfirm = async () => {
     if (option === 'full') {
       onClose();
-      router.push('/modal');
+      router.push({ pathname: '/modal', params: { source: 'program-unlock' } });
       return;
     }
     if (busy) return;
     setBusy(true);
     try {
-      if ((await buyProgram(program.id)) === 'purchased') onClose();
+      if ((await trackPurchase({ product: 'program', line: 'vert', program_id: program.id, source: 'program-unlock', mock: !configured }, () => buyProgram(program.id))) === 'purchased') onClose();
     } catch {
       Alert.alert(t('paywall.error-title'), t('paywall.error-text'));
     } finally {

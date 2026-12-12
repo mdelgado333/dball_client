@@ -14,14 +14,13 @@
 // GeoIP. Users are identified by their Supabase user id, the same id RevenueCat's
 // logIn uses, and reset when Supabase signs out (logout or account deletion).
 import PostHog from 'posthog-react-native';
-import type { PlanId } from './mocks';
+import type { PlanId } from './plans';
 import type { ProductLine } from './entitlements';
 
 export const POSTHOG_HOST = 'https://eu.i.posthog.com';
 
 type AuthMethod = 'signup' | 'login';
 export type PaywallSource =
-  | 'explore-banner'
   | 'profile-upsell'
   | 'program-upsell'
   | 'program-unlock'
@@ -33,7 +32,7 @@ interface PurchaseProps {
   line: ProductLine;
   plan?: PlanId;
   program_id?: string;
-  source?: PaywallSource;
+  source?: PaywallSource | 'unknown';
   /** True when RevenueCat isn't configured and the purchase is the demo mock. */
   mock: boolean;
 }
@@ -144,4 +143,15 @@ export function errorCode(e: unknown): string {
     if (typeof name === 'string' && name !== 'Error') return name;
   }
   return 'unknown';
+}
+
+/** Wraps "Restaurar compra" so we see how often it's used and whether it works. Re-throws. */
+export async function trackRestore(source: AnalyticsEvents['purchase-restored']['source'], restore: () => Promise<void>) {
+  try {
+    await restore();
+    track('purchase-restored', { success: true, source });
+  } catch (e) {
+    track('purchase-restored', { success: false, source });
+    throw e;
+  }
 }

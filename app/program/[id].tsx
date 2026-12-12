@@ -143,7 +143,7 @@ function FreePlan(props: {
       <View style={styles.upsell}>
         <Text style={styles.upsellTitle}>{t('program.upsell-title', { title: program.title })}</Text>
         <Text style={styles.upsellSubtitle}>{t('program.upsell-subtitle')}</Text>
-        <Button size="sm" label={t('program.upsell-subscribe')} onPress={() => router.push('/modal')} style={styles.upsellButton} />
+        <Button size="sm" label={t('program.upsell-subscribe')} onPress={() => router.push({ pathname: '/modal', params: { source: 'program-upsell' } })} style={styles.upsellButton} />
         <Button
           variant="secondary"
           size="sm"

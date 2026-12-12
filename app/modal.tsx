@@ -1,7 +1,7 @@
 // Paywall — modal (Figma V1 · Paywall). Bottom sheet over a dimmed backdrop.
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { Icon } from '../components/Icon';
@@ -10,6 +10,7 @@ import { PLANS, PlanId } from '../lib/plans';
 import { useSession } from '../context/Session';
 import { usePurchases } from '../context/Purchases';
 import { colors, fonts } from '../constants/theme';
+import { PaywallSource, track, trackPurchase, trackRestore } from '../lib/analytics';
 
 const PLAN_KEYS: Record<PlanId, string> = { monthly: 'monthly', quarterly: 'quarterly', annual: 'annual' };
 
@@ -19,7 +20,9 @@ export default function PaywallModal() {
   const [plan, setPlan] = useState<PlanId>('monthly');
   const [busy, setBusy] = useState(false);
   const { subscribe, restore } = useSession();
-  const { priceFor } = usePurchases();
+  const { priceFor, configured } = usePurchases();
+  const source: PaywallSource | 'unknown' = useLocalSearchParams<{ source?: PaywallSource }>().source ?? 'unknown';
+  useEffect(() => track('paywall-viewed', { source }), [source]);
   const close = () => router.back();
 
   // Store price when RevenueCat has loaded offerings, else the Figma copy.
@@ -64,7 +67,7 @@ export default function PaywallModal() {
               const active = p.id === plan;
               const key = PLAN_KEYS[p.id];
               return (
-                <Pressable key={p.id} onPress={() => setPlan(p.id)} style={[styles.plan, active && styles.planActive]}>
+                <Pressable key={p.id} onPress={() => (setPlan(p.id), track('paywall-plan-selected', { plan: p.id, source }))} style={[styles.plan, active && styles.planActive]}>
                   <View style={styles.planTop}>
                     <Text style={styles.planName}>{t(`paywall.plan-${key}`)}</Text>
                     {p.badgeKey && (
@@ -81,14 +84,14 @@ export default function PaywallModal() {
 
           <Button
             label={busy ? t('common.loading') : t('paywall.subscribe')}
-            onPress={() => run(() => subscribe(plan))}
+            onPress={() => run(() => trackPurchase({ product: 'subscription', line: 'vert', plan, source, mock: !configured }, () => subscribe(plan)))}
             style={{ alignSelf: 'stretch', borderRadius: 12 }}
           />
           <Pressable onPress={close} hitSlop={8}>
             <Text style={styles.link}>{t('paywall.not-interested')}</Text>
           </Pressable>
           <View style={styles.footer}>
-            <Pressable onPress={() => run(restore)} hitSlop={8}>
+            <Pressable onPress={() => run(() => trackRestore(source, restore))} hitSlop={8}>
               <Text style={styles.footerLink}>{t('paywall.restore-purchase')}</Text>
             </Pressable>
             <Text style={styles.footerDot}>·</Text>

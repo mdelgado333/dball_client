@@ -11,6 +11,7 @@ import { useContent } from '../context/Content';
 import { useSession } from '../context/Session';
 import { usePurchases } from '../context/Purchases';
 import { colors, fonts } from '../constants/theme';
+import { trackRestore } from '../lib/analytics';
 
 const MANAGE_URL = Platform.select({
   ios: 'https://apps.apple.com/account/subscriptions',
@@ -31,7 +32,7 @@ export default function SubscriptionScreen() {
 
   const onRestore = async () => {
     try {
-      await restore();
+      await trackRestore('subscription-screen', restore);
       Alert.alert(t('subscription.restored'));
     } catch {
       Alert.alert(t('paywall.error-title'), t('paywall.error-text'));
@@ -47,7 +48,7 @@ export default function SubscriptionScreen() {
           <Text style={styles.planName}>{t('subscription.plan-name', { plan: t(`paywall.plan-${planId}`) })}</Text>
           <Text style={styles.price}>{t(`paywall.plan-${planId}-price`)}</Text>
           <Text style={styles.muted}>{t('subscription.renews', { date: renewsOn })}</Text>
-          <Button variant="secondary" label={t('subscription.change-plan')} onPress={() => router.push('/modal')} style={{ marginTop: 8 }} />
+          <Button variant="secondary" label={t('subscription.change-plan')} onPress={() => router.push({ pathname: '/modal', params: { source: 'subscription-change-plan' } })} style={{ marginTop: 8 }} />
         </View>
 
         <ListGroup>

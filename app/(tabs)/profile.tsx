@@ -50,7 +50,7 @@ export default function ProfileScreen() {
   };
 
   const finished = finishedPrograms(programs, completions);
-  const openPaywall = () => router.push('/modal');
+  const openPaywall = () => router.push({ pathname: '/modal', params: { source: 'profile-upsell' } });
 
   return (
     <View style={styles.screen}>
