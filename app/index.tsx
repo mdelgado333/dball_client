@@ -1,5 +1,5 @@
 // Onboarding (V3 · Intro v4 — "tres pistas, un fondo") + auth as page 4 of the pager.
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -21,6 +21,7 @@ import { useTranslation } from 'react-i18next';
 import AuthService from '../services/auth.service';
 import { Icon } from '../components/Icon';
 import { fonts, intro } from '../constants/theme';
+import { errorCode, track } from '../lib/analytics';
 
 const SLIDES = [
   { key: 'trainings', color: intro.trainings, items: 5 },
@@ -42,6 +43,7 @@ export default function IndexScreen() {
   const goTo = (i: number) => pager.current?.scrollTo({ x: i * width, animated: true });
 
   const onAuthPage = page === PAGES - 1;
+  useEffect(() => track('onboarding-slide-viewed', { index: page, slide: SLIDES[page]?.key ?? 'auth' }), [page]);
 
   return (
     <View style={[styles.screen, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
@@ -120,9 +122,12 @@ function AuthForm() {
     if (isRegistering && password !== repeatedPassword) return Alert.alert(t('common.error'), t('auth.password-mismatch'));
 
     setLoading(true);
+    const method = isRegistering ? 'signup' : 'login';
+    track('auth-started', { method });
     try {
       const credentials = { email, password };
       const session = isRegistering ? await AuthService.register(credentials) : await AuthService.login(credentials);
+      track('auth-succeeded', { method, needs_email_confirmation: !session });
       if (session) {
         router.replace('/(tabs)/(explore)');
       } else {
@@ -131,6 +136,7 @@ function AuthForm() {
         setIsRegistering(false);
       }
     } catch (error) {
+      track('auth-failed', { method, error_code: errorCode(error) });
       const message = error instanceof Error && error.message ? error.message : t('auth.generic-error');
       Alert.alert(t('common.error'), message);
     } finally {
