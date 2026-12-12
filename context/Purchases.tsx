@@ -15,8 +15,9 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { Platform } from 'react-native';
 import Constants, { ExecutionEnvironment } from 'expo-constants';
-import Purchases, { CustomerInfo, PRODUCT_CATEGORY, PurchasesPackage } from 'react-native-purchases';
+import Purchases, { CustomerInfo, PRODUCT_CATEGORY, PURCHASES_ERROR_CODE, PurchasesPackage } from 'react-native-purchases';
 import { supabase } from '../lib/supabase';
+import { captureHandled } from '../lib/sentry';
 import { PlanId } from '../lib/plans';
 import { ActivePlan, PACKAGE_FOR_PLAN, deriveAccess, programProductId } from '../lib/entitlements';
 
@@ -49,6 +50,14 @@ interface PurchasesState {
 const Ctx = createContext<PurchasesState | null>(null);
 
 const isCancel = (e: unknown) => !!(e && typeof e === 'object' && 'userCancelled' in e && (e as { userCancelled?: boolean }).userCancelled);
+// Ask to Buy / deferred payments: waiting on a parent, not a failure.
+const isPending = (e: unknown) =>
+  !!(e && typeof e === 'object' && 'code' in e && (e as { code?: string }).code === PURCHASES_ERROR_CODE.PAYMENT_PENDING_ERROR);
+
+/** Reports store errors except the user backing out of the purchase sheet. */
+const report = (e: unknown, area: string) => {
+  if (!isCancel(e) && !isPending(e)) captureHandled(e, `purchases.${area}`);
+};
 
 export function PurchasesProvider({ children }: { children: React.ReactNode }) {
   const [configured, setConfigured] = useState(false);
@@ -61,14 +70,15 @@ export function PurchasesProvider({ children }: { children: React.ReactNode }) {
     setConfigured(true);
 
     Purchases.addCustomerInfoUpdateListener(setInfo);
-    Purchases.getCustomerInfo().then(setInfo).catch(() => {});
+    Purchases.getCustomerInfo().then(setInfo).catch((e) => report(e, 'customer-info'));
     Purchases.getOfferings()
       .then((o) => setPackages(o.current?.availablePackages ?? []))
-      .catch(() => {});
+      .catch((e) => report(e, 'offerings'));
 
     // Tie purchases to the Supabase user so they follow the account across devices.
     const { data } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (session?.user) Purchases.logIn(session.user.id).then((r) => setInfo(r.customerInfo)).catch(() => {});
+      if (session?.user) Purchases.logIn(session.user.id).then((r) => setInfo(r.customerInfo)).catch((e) => report(e, 'log-in'));
+      // logOut rejects when the RevenueCat user is already anonymous; nothing to report.
       else Purchases.logOut().then(setInfo).catch(() => {});
     });
     return () => {
@@ -86,30 +96,41 @@ export function PurchasesProvider({ children }: { children: React.ReactNode }) {
       priceFor: (plan) => pkg(plan)?.product.priceString,
       purchasePlan: async (plan) => {
         const p = pkg(plan);
-        if (!p) throw new Error(`No package for plan ${plan}`);
+        if (!p) throw captureHandled(new Error(`No package for plan ${plan}`), 'purchases.plan');
         try {
           const { customerInfo } = await Purchases.purchasePackage(p);
           setInfo(customerInfo);
           return 'purchased';
         } catch (e) {
           if (isCancel(e)) return 'cancelled';
+          report(e, 'plan');
           throw e;
         }
       },
       purchaseProgram: async (programId) => {
-        const [product] = await Purchases.getProducts([programProductId(programId)], PRODUCT_CATEGORY.NON_SUBSCRIPTION);
-        if (!product) throw new Error(`No product for program ${programId}`);
+        const [product] = await Purchases.getProducts([programProductId(programId)], PRODUCT_CATEGORY.NON_SUBSCRIPTION).catch(
+          (e) => {
+            throw captureHandled(e, 'purchases.program-products');
+          }
+        );
+        if (!product) throw captureHandled(new Error(`No product for program ${programId}`), 'purchases.program');
         try {
           const { customerInfo } = await Purchases.purchaseStoreProduct(product);
           setInfo(customerInfo);
           return 'purchased';
         } catch (e) {
           if (isCancel(e)) return 'cancelled';
+          report(e, 'program');
           throw e;
         }
       },
       restore: async () => {
-        setInfo(await Purchases.restorePurchases());
+        try {
+          setInfo(await Purchases.restorePurchases());
+        } catch (e) {
+          report(e, 'restore');
+          throw e;
+        }
       },
     };
   }, [configured, info, packages]);
