@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabase';
+import { AUTH_CALLBACK_PATH, RESET_PASSWORD_PATH, authRedirectUrl } from '../lib/authLinks';
 import type { Profile } from '../lib/types';
 import { track } from '../lib/analytics';
 import { captureHandled, setSentryUser } from '../lib/sentry';
@@ -12,7 +13,12 @@ class AuthService {
   // Returns the session, or null when the project requires email confirmation
   // (the user must click the link before they can sign in).
   register = async ({ email, password }: Credentials) => {
-    const { data, error } = await supabase.auth.signUp({ email, password });
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      // The confirmation link opens the app (app/auth/callback.tsx) instead of the Site URL.
+      options: { emailRedirectTo: authRedirectUrl(AUTH_CALLBACK_PATH) },
+    });
     if (error) throw captureHandled(error, 'auth.register');
     if (data.session) setSentryUser(data.session.user.id);
     return data.session;
@@ -23,6 +29,20 @@ class AuthService {
     if (error) throw captureHandled(error, 'auth.login');
     setSentryUser(data.session.user.id);
     return data.session;
+  };
+
+  /** Emails a reset link that opens app/reset-password.tsx. Supabase answers OK for unknown emails too. */
+  requestPasswordReset = async (email: string) => {
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+      redirectTo: authRedirectUrl(RESET_PASSWORD_PATH),
+    });
+    if (error) throw error;
+  };
+
+  /** Sets a new password for the signed-in user (the reset link signs them in first). */
+  updatePassword = async (password: string) => {
+    const { error } = await supabase.auth.updateUser({ password });
+    if (error) throw error;
   };
 
   logout = async () => {

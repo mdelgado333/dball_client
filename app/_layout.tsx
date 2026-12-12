@@ -19,12 +19,15 @@ import { colors } from '../constants/theme';
 import { useAnalyticsIdentity } from '../lib/useAnalyticsIdentity';
 import { useAnalyticsLanguage } from '../lib/useAnalyticsLanguage';
 import { Sentry, initSentry } from '../lib/sentry';
+import { listenForAuthLinks } from '../lib/authLinks';
 
 initSentry();
 
 export { ErrorBoundary } from '../components/ErrorFallback';
 
 SplashScreen.preventAutoHideAsync();
+// Before any screen mounts, so links from auth emails are never missed.
+listenForAuthLinks();
 
 function Layout() {
   useAnalyticsIdentity();
@@ -51,6 +54,9 @@ function Layout() {
             <Stack.Screen name="tutorial/[exerciseId]" options={{ presentation: 'fullScreenModal' }} />
             <Stack.Screen name="subscription" />
             <Stack.Screen name="settings" />
+            <Stack.Screen name="forgot-password" />
+            <Stack.Screen name="reset-password" options={{ gestureEnabled: false }} />
+            <Stack.Screen name="auth/callback" options={{ gestureEnabled: false }} />
             <Stack.Screen name="modal" options={{ presentation: 'transparentModal', animation: 'fade' }} />
             <Stack.Screen name="+not-found" options={{ headerShown: true }} />
           </Stack>
