@@ -180,6 +180,11 @@
     "not-found": "¡No encontrado!",
     "go-home": "Volver a la pantalla principal"
   },
+  "error-boundary": {
+    "title": "Algo ha fallado",
+    "message": "Ha ocurrido un error inesperado. Inténtalo de nuevo.",
+    "retry": "Reintentar"
+  },
   "workout": {
     "exercise-of": "Ejercicio {{current}} de {{total}}",
     "demo-label": "Demo · en bucle · sin sonido",
