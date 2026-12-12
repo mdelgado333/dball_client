@@ -18,10 +18,13 @@ import { PurchasesProvider } from '../context/Purchases';
 import { colors } from '../constants/theme';
 import { useAnalyticsIdentity } from '../lib/useAnalyticsIdentity';
 import { useAnalyticsLanguage } from '../lib/useAnalyticsLanguage';
+import { Sentry, initSentry } from '../lib/sentry';
+
+initSentry();
 
 SplashScreen.preventAutoHideAsync();
 
-export default function Layout() {
+function Layout() {
   useAnalyticsIdentity();
   useAnalyticsLanguage();
   const [fontsLoaded] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, Inter_800ExtraBold });
@@ -54,3 +57,5 @@ export default function Layout() {
     </PurchasesProvider>
   );
 }
+
+export default Sentry.wrap(Layout);
