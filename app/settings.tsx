@@ -57,7 +57,7 @@ export default function SettingsScreen() {
         <ListGroup>
           <ListRow icon="user" title={t('settings.name')} value={account.name} />
           <ListRow icon="mail" title={t('settings.email')} value={account.email} />
-          <ListRow icon="lock-20" title={t('settings.password')} value={t('settings.password-change')} />
+          <ListRow icon="lock-20" title={t('settings.password')} value={t('settings.password-change')} onPress={account.signedIn ? () => router.push({ pathname: '/forgot-password', params: { email: account.email } }) : undefined} />
         </ListGroup>
 
         <SectionTitle eyebrow title={t('settings.training')} />

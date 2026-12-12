@@ -177,6 +177,11 @@ function AuthForm() {
       <Pressable onPress={() => setIsRegistering((v) => !v)} hitSlop={8}>
         <Text style={styles.switchText}>{isRegistering ? t('auth.has-account') : t('auth.no-account')}</Text>
       </Pressable>
+      {!isRegistering && (
+        <Pressable onPress={() => router.push({ pathname: '/forgot-password', params: { email } })} hitSlop={8}>
+          <Text style={styles.forgotText}>{t('auth.forgot-link')}</Text>
+        </Pressable>
+      )}
     </View>
   );
 }
@@ -262,5 +267,6 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   submitText: { fontFamily: fonts.bold, fontSize: 16, color: intro.onBrand },
+  forgotText: { fontFamily: fonts.medium, fontSize: 14, color: intro.textMuted },
   switchText: { fontFamily: fonts.semibold, fontSize: 14, color: intro.textSecondary, textDecorationLine: 'underline', marginTop: 4 },
 });
