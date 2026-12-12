@@ -10,6 +10,7 @@ import { PLANS, PlanId } from '../lib/plans';
 import { useSession } from '../context/Session';
 import { usePurchases } from '../context/Purchases';
 import { colors, fonts } from '../constants/theme';
+import { APPLE_EULA_URL, PRIVACY_URL, TERMS_URL, openLegal } from '../lib/legal';
 
 const PLAN_KEYS: Record<PlanId, string> = { monthly: 'monthly', quarterly: 'quarterly', annual: 'annual' };
 
@@ -87,12 +88,24 @@ export default function PaywallModal() {
           <Pressable onPress={close} hitSlop={8}>
             <Text style={styles.link}>{t('paywall.not-interested')}</Text>
           </Pressable>
+          {/* Apple guideline 3.1.2: auto-renewal terms plus links to the terms of use (EULA) and privacy policy. */}
+          <Text style={styles.disclosure}>{t('paywall.auto-renew-disclosure')}</Text>
           <View style={styles.footer}>
             <Pressable onPress={() => run(restore)} hitSlop={8}>
               <Text style={styles.footerLink}>{t('paywall.restore-purchase')}</Text>
             </Pressable>
             <Text style={styles.footerDot}>·</Text>
-            <Text style={styles.footerLink}>{t('paywall.terms')}</Text>
+            <Pressable onPress={() => openLegal(TERMS_URL)} hitSlop={8}>
+              <Text style={styles.footerLink}>{t('paywall.terms')}</Text>
+            </Pressable>
+            <Text style={styles.footerDot}>·</Text>
+            <Pressable onPress={() => openLegal(PRIVACY_URL)} hitSlop={8}>
+              <Text style={styles.footerLink}>{t('paywall.privacy')}</Text>
+            </Pressable>
+            <Text style={styles.footerDot}>·</Text>
+            <Pressable onPress={() => openLegal(APPLE_EULA_URL)} hitSlop={8}>
+              <Text style={styles.footerLink}>{t('paywall.eula')}</Text>
+            </Pressable>
           </View>
         </View>
       </View>
@@ -129,7 +142,8 @@ const styles = StyleSheet.create({
   badgeText: { fontFamily: fonts.semibold, fontSize: 11, color: colors.accent },
 
   link: { fontFamily: fonts.regular, fontSize: 15, color: colors.textSecondary, textDecorationLine: 'underline' },
-  footer: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  disclosure: { fontFamily: fonts.regular, fontSize: 11, lineHeight: 15, color: colors.textMuted, textAlign: 'center' },
+  footer: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', columnGap: 6, rowGap: 4 },
   footerLink: { fontFamily: fonts.regular, fontSize: 13, color: colors.textSecondary, textDecorationLine: 'underline' },
   footerDot: { fontFamily: fonts.regular, fontSize: 13, color: colors.text },
 });

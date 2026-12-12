@@ -11,6 +11,7 @@ import { Button } from '../components/ui';
 import { ListGroup, ListRow, ScreenHeader, SectionTitle, Toggle } from '../components/profile';
 import { useSession } from '../context/Session';
 import { useAccount } from '../lib/useAccount';
+import { PRIVACY_URL, TERMS_URL, openLegal } from '../lib/legal';
 import { colors, fonts } from '../constants/theme';
 
 // Reminders aren't scheduled yet; this is the time they will default to.
@@ -80,8 +81,8 @@ export default function SettingsScreen() {
         <SectionTitle eyebrow title={t('settings.app')} />
         <ListGroup>
           <ListRow icon="globe" title={t('settings.language')} value={t('settings.language-value')} />
-          <ListRow icon="file" title={t('settings.terms')} />
-          <ListRow icon="shield" title={t('settings.privacy')} />
+          <ListRow icon="file" title={t('settings.terms')} onPress={() => openLegal(TERMS_URL)} />
+          <ListRow icon="shield" title={t('settings.privacy')} onPress={() => openLegal(PRIVACY_URL)} />
         </ListGroup>
 
         <Button variant="secondary" label={t('settings.logout')} onPress={logout} />
