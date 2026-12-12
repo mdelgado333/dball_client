@@ -5,19 +5,19 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import '../i18n';
 import PaywallModal from '../app/modal';
-import { useMockSession } from '../context/MockSession';
+import { useSession } from '../context/Session';
 import { usePurchases } from '../context/Purchases';
 
 jest.mock('expo-router', () => ({ router: { back: jest.fn() } }));
 jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
-jest.mock('../context/MockSession', () => ({ useMockSession: jest.fn() }));
+jest.mock('../context/Session', () => ({ useSession: jest.fn() }));
 jest.mock('../context/Purchases', () => ({ usePurchases: jest.fn() }));
 
 const subscribe = jest.fn();
 const restore = jest.fn();
 
 function setup(prices: Record<string, string> = {}) {
-  (useMockSession as jest.Mock).mockReturnValue({ subscribe, restore });
+  (useSession as jest.Mock).mockReturnValue({ subscribe, restore });
   (usePurchases as jest.Mock).mockReturnValue({ priceFor: (plan: string) => prices[plan] });
   render(<PaywallModal />);
 }

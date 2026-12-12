@@ -12,8 +12,8 @@ jest.mock('expo-router', () => ({ router: { replace: jest.fn(), back: jest.fn() 
 jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
 jest.mock('../services/auth.service', () => ({ __esModule: true, default: { deleteAccount: jest.fn(), logout: jest.fn() } }));
 jest.mock('../lib/useAccount', () => ({ useAccount: jest.fn() }));
-jest.mock('../context/MockSession', () => ({
-  useMockSession: () => ({ isSubscriber: false, setSubscriber: jest.fn(), resetProgress: jest.fn() }),
+jest.mock('../context/Session', () => ({
+  useSession: () => ({ isSubscriber: false, setSubscriber: jest.fn(), resetProgress: jest.fn() }),
 }));
 
 const deleteAccount = AuthService.deleteAccount as jest.Mock;

@@ -1,15 +1,15 @@
-// Who is signed in, for Perfil / Ajustes. Falls back to the mock account when
-// there is no Supabase session (e.g. "Saltar" on onboarding).
+// Who is signed in, for Perfil / Ajustes. Falls back to a guest when there is no
+// Supabase session (e.g. "Saltar" on onboarding).
 import { useEffect, useState } from 'react';
 import AuthService from '../services/auth.service';
-import { MOCK_ACCOUNT } from './mocks';
+import i18n from '../i18n';
 
 export interface Account {
   name: string;
   email: string;
   initials: string;
   memberSince: string;
-  /** False when showing the mock account (no Supabase session). */
+  /** False for the guest (no Supabase session). */
   signedIn: boolean;
 }
 
@@ -21,13 +21,15 @@ const initialsOf = (name: string) =>
     .map((w) => w[0]!.toUpperCase())
     .join('');
 
-const fallback: Account = {
-  name: MOCK_ACCOUNT.name,
-  email: MOCK_ACCOUNT.email,
-  initials: initialsOf(MOCK_ACCOUNT.name),
-  memberSince: MOCK_ACCOUNT.memberSince,
+const guestName = () => i18n.t('profile.guest-name');
+
+const fallback = (): Account => ({
+  name: guestName(),
+  email: '',
+  initials: initialsOf(guestName()),
+  memberSince: new Date().toLocaleDateString('es-ES', { month: 'long', year: 'numeric' }),
   signedIn: false,
-};
+});
 
 export function useAccount(): Account {
   const [account, setAccount] = useState<Account>(fallback);
@@ -38,7 +40,7 @@ export function useAccount(): Account {
       const session = await AuthService.getSession().catch(() => null);
       if (!session) return;
       const profile = await AuthService.getProfile().catch(() => null);
-      const email = session.user.email ?? fallback.email;
+      const email = session.user.email ?? '';
       const name = profile?.username || email.split('@')[0];
       const created = profile?.created_at ?? session.user.created_at;
       if (alive)

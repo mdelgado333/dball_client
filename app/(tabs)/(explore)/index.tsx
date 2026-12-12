@@ -1,12 +1,13 @@
 // Explore — top / search focused / chip selected / 2 chips selected (Figma V1 · Explore).
 import React, { useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { Icon } from '../../../components/Icon';
 import { Chip, Fade, ProgramGridCard, ProgramListCard } from '../../../components/ui';
-import { PROGRAMS, TAGS, Tag } from '../../../lib/mocks';
+import { useContent } from '../../../context/Content';
+import type { Tag } from '../../../lib/content';
 import { colors, fonts } from '../../../constants/theme';
 
 const HEADER_HEIGHT = 117; // search row 70 + chips 47
@@ -18,6 +19,7 @@ export default function ExploreScreen() {
   const [query, setQuery] = useState('');
   const [focused, setFocused] = useState(false);
   const [selected, setSelected] = useState<Tag[]>([]);
+  const { programs: catalog, tags, status, reload } = useContent();
 
   const searching = focused || query.length > 0;
   const filtering = selected.length > 0;
@@ -25,17 +27,17 @@ export default function ExploreScreen() {
 
   const programs = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return PROGRAMS.filter(
+    return catalog.filter(
       (p) =>
         selected.every((tag) => p.tags.includes(tag)) &&
         (!q || p.title.toLowerCase().includes(q) || p.summary.toLowerCase().includes(q))
     );
-  }, [query, selected]);
+  }, [catalog, query, selected]);
 
   // Once a filter is active, hide the chips that would leave no results.
   const visibleChips = filtering
-    ? TAGS.filter((tag) => selected.includes(tag) || programs.some((p) => p.tags.includes(tag)))
-    : TAGS;
+    ? tags.filter((tag) => selected.includes(tag) || programs.some((p) => p.tags.includes(tag)))
+    : tags;
   const orderedChips = [...selected, ...visibleChips.filter((tag) => !selected.includes(tag))];
 
   const toggle = (tag: Tag) =>
@@ -64,7 +66,13 @@ export default function ExploreScreen() {
 
         <Text style={styles.sectionTitle}>{sectionTitle}</Text>
 
-        {programs.length === 0 && <Text style={styles.empty}>{t('explore.no-results')}</Text>}
+        {status === 'loading' && <ActivityIndicator color={colors.accent} style={{ marginTop: 24 }} />}
+        {status === 'error' && (
+          <Pressable onPress={reload} hitSlop={8}>
+            <Text style={styles.empty}>{t('explore.load-error')}</Text>
+          </Pressable>
+        )}
+        {status === 'ready' && programs.length === 0 && <Text style={styles.empty}>{t('explore.no-results')}</Text>}
 
         {gridMode ? (
           <View style={styles.grid}>

@@ -1,32 +1,38 @@
 // Programa — usuario gratis / gratis, Día 1 completado / suscriptor (Figma V0 · Programa + Día),
 // built with the dark Design System components.
 import React, { useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { BackButton, Button, CtaBar, DayRow, DayState, PlanRow, VideoHero } from '../../components/ui';
 import { UnlockSheet } from '../../components/UnlockSheet';
-import { useMockSession } from '../../context/MockSession';
-import { MockDay, MockProgram, MockWeek, allDays, findProgram } from '../../lib/mocks';
+import { useSession } from '../../context/Session';
+import { useContent } from '../../context/Content';
+import { Day, Program, Week, allDays } from '../../lib/content';
 import { colors, fonts } from '../../constants/theme';
 
 export default function ProgramScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const { findProgram, status } = useContent();
   const program = findProgram(id);
   const { t } = useTranslation();
   if (!program) {
     return (
       <View style={[styles.screen, styles.center]}>
-        <Text style={styles.subtitle}>{t('common.not-found')}</Text>
+        {status === 'loading' ? (
+          <ActivityIndicator color={colors.accent} />
+        ) : (
+          <Text style={styles.subtitle}>{t('common.not-found')}</Text>
+        )}
       </View>
     );
   }
   return <ProgramDetail program={program} />;
 }
 
-function ProgramDetail({ program }: { program: MockProgram }) {
+function ProgramDetail({ program }: { program: Program }) {
   const { t } = useTranslation();
-  const { hasAccess, completed } = useMockSession();
+  const { hasAccess, completed } = useSession();
   const [sheetOpen, setSheetOpen] = useState(false);
   // Subscribers and buyers of this program see the full plan; everyone else gets Día 1.
   const isSubscriber = hasAccess(program.id);
@@ -36,11 +42,11 @@ function ProgramDetail({ program }: { program: MockProgram }) {
   const nextDay = days.find((d) => !completed.has(d.id));
   const firstDay = days[0];
 
-  const openDay = (day: MockDay) => router.push({ pathname: '/day/[id]', params: { id: day.id } });
+  const openDay = (day: Day) => router.push({ pathname: '/day/[id]', params: { id: day.id } });
   const unlock = () => setSheetOpen(true);
 
-  const dayTitle = (d: MockDay) => t('program.day-title', { n: d.dayNumber, title: d.title });
-  const dayMeta = (d: MockDay) => t('program.day-meta', { minutes: d.minutes, exercises: d.exercises.length });
+  const dayTitle = (d: Day) => t('program.day-title', { n: d.dayNumber, title: d.title });
+  const dayMeta = (d: Day) => t('program.day-meta', { minutes: d.minutes, exercises: d.exercises.length });
 
   const metaKey = program.months.length === 1 ? 'program.meta-one-month' : 'program.meta';
   const meta = t(metaKey, { months: program.months.length, days: program.daysPerWeek, equipment: program.equipment });
@@ -64,7 +70,11 @@ function ProgramDetail({ program }: { program: MockProgram }) {
     <View style={styles.screen}>
       <ScrollView contentContainerStyle={{ paddingBottom: 150 }}>
         <VideoHero
-          label={t(isSubscriber ? 'program.intro-video' : 'program.intro-video-free', { length: program.introVideoLength })}
+          label={
+            program.introVideoLength
+              ? t(isSubscriber ? 'program.intro-video' : 'program.intro-video-free', { length: program.introVideoLength })
+              : t('program.intro-video-soon')
+          }
         />
         <View style={styles.body}>
           <Text style={styles.eyebrow}>{t('program.eyebrow', { category: program.category }).toUpperCase()}</Text>
@@ -101,12 +111,12 @@ function ProgramDetail({ program }: { program: MockProgram }) {
 // ---- Free user: Mes 1 open, Semana 1 Día 1 free, everything else locked ------------------
 
 function FreePlan(props: {
-  program: MockProgram;
+  program: Program;
   day1Done: boolean;
-  openDay: (d: MockDay) => void;
+  openDay: (d: Day) => void;
   unlock: () => void;
-  dayTitle: (d: MockDay) => string;
-  dayMeta: (d: MockDay) => string;
+  dayTitle: (d: Day) => string;
+  dayMeta: (d: Day) => string;
 }) {
   const { t } = useTranslation();
   const { program, day1Done, openDay, unlock, dayTitle, dayMeta } = props;
@@ -157,12 +167,12 @@ function FreePlan(props: {
 // ---- Subscriber: past collapsed, current month open, current week expanded --------------
 
 function SubscriberPlan(props: {
-  program: MockProgram;
+  program: Program;
   completed: Set<string>;
-  nextDay?: MockDay;
-  openDay: (d: MockDay) => void;
-  dayTitle: (d: MockDay) => string;
-  dayMeta: (d: MockDay) => string;
+  nextDay?: Day;
+  openDay: (d: Day) => void;
+  dayTitle: (d: Day) => string;
+  dayMeta: (d: Day) => string;
 }) {
   const { t } = useTranslation();
   const { program, completed, nextDay, openDay, dayTitle, dayMeta } = props;
@@ -177,7 +187,7 @@ function SubscriberPlan(props: {
       return next;
     });
 
-  const weekDone = (w: MockWeek) => w.days.filter((d) => completed.has(d.id)).length;
+  const weekDone = (w: Week) => w.days.filter((d) => completed.has(d.id)).length;
   const weeksLeft = currentWeek ? currentMonth.weeks.length - currentMonth.weeks.indexOf(currentWeek) : 0;
 
   return (
@@ -245,7 +255,7 @@ function SubscriberPlan(props: {
 
 // ---- Bits -----------------------------------------------------------------------------
 
-function WeekLabel({ week, right, onPress }: { week: MockWeek; right: string; onPress?: () => void }) {
+function WeekLabel({ week, right, onPress }: { week: Week; right: string; onPress?: () => void }) {
   const { t } = useTranslation();
   return (
     <View style={styles.weekLabelRow}>
@@ -255,7 +265,7 @@ function WeekLabel({ week, right, onPress }: { week: MockWeek; right: string; on
   );
 }
 
-function ProgressCard({ program, done, total, nextDay }: { program: MockProgram; done: number; total: number; nextDay?: MockDay }) {
+function ProgressCard({ program, done, total, nextDay }: { program: Program; done: number; total: number; nextDay?: Day }) {
   const { t } = useTranslation();
   const month = program.months.find((m) => m.weeks.some((w) => nextDay && w.days.includes(nextDay))) ?? program.months[program.months.length - 1];
   const week = month.weeks.find((w) => nextDay && w.days.includes(nextDay)) ?? month.weeks[month.weeks.length - 1];

@@ -6,8 +6,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { Icon } from '../components/Icon';
 import { Button } from '../components/ui';
-import { PLANS, PlanId } from '../lib/mocks';
-import { useMockSession } from '../context/MockSession';
+import { PLANS, PlanId } from '../lib/plans';
+import { useSession } from '../context/Session';
 import { usePurchases } from '../context/Purchases';
 import { colors, fonts } from '../constants/theme';
 
@@ -18,7 +18,7 @@ export default function PaywallModal() {
   const insets = useSafeAreaInsets();
   const [plan, setPlan] = useState<PlanId>('monthly');
   const [busy, setBusy] = useState(false);
-  const { subscribe, restore } = useMockSession();
+  const { subscribe, restore } = useSession();
   const { priceFor } = usePurchases();
   const close = () => router.back();
 

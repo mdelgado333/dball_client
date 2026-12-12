@@ -9,15 +9,16 @@ import { useTranslation } from 'react-i18next';
 import { Fade } from '../../components/ui';
 import { Icon } from '../../components/Icon';
 import { CloseButton, formatClock, parseClock } from '../../components/workout';
-import { findExercise } from '../../lib/mocks';
+import { useContent } from '../../context/Content';
 import { colors, fonts } from '../../constants/theme';
 
 export default function TutorialScreen() {
   const { exerciseId } = useLocalSearchParams<{ exerciseId: string }>();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const { findExercise } = useContent();
   const exercise = findExercise(exerciseId);
-  const length = exercise ? parseClock(exercise.tutorialLength) : 0;
+  const length = exercise?.tutorialLength ? parseClock(exercise.tutorialLength) : 0;
 
   const [playing, setPlaying] = useState(false);
   const [position, setPosition] = useState(0);
@@ -74,7 +75,7 @@ export default function TutorialScreen() {
         </View>
         <View style={styles.times}>
           <Text style={styles.time}>{formatClock(position)}</Text>
-          <Text style={styles.time}>{exercise.tutorialLength}</Text>
+          <Text style={styles.time}>{exercise.tutorialLength ?? formatClock(0)}</Text>
         </View>
       </View>
     </Pressable>

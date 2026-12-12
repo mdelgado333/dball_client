@@ -10,9 +10,20 @@ import { Icon } from '../../components/Icon';
 import { ListGroup, ListRow, Pill, SectionTitle, StatCard } from '../../components/profile';
 import { ProgressBar } from '../../components/workout';
 import { UnlockSheet } from '../../components/UnlockSheet';
-import { useMockSession } from '../../context/MockSession';
-import { MOCK_ACCOUNT, MockProgram, findProgram } from '../../lib/mocks';
-import { ProgramProgress, ThisWeek, activePrograms, formatDuration, thisWeek, totals } from '../../lib/progress';
+import { useSession } from '../../context/Session';
+import { useContent } from '../../context/Content';
+import { usePurchases } from '../../context/Purchases';
+import type { Program } from '../../lib/content';
+import {
+  ProgramProgress,
+  ThisWeek,
+  activePrograms,
+  finishedPrograms,
+  formatDuration,
+  streakDays,
+  thisWeek,
+  totals,
+} from '../../lib/progress';
 import { useAccount } from '../../lib/useAccount';
 import { colors, fonts } from '../../constants/theme';
 
@@ -20,22 +31,25 @@ export default function ProfileScreen() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const account = useAccount();
-  const { isSubscriber, hasAccess, completed } = useMockSession();
-  const [unlocking, setUnlocking] = useState<MockProgram | null>(null);
+  const { isSubscriber, hasAccess, completed, completions } = useSession();
+  const { programs } = useContent();
+  const { activePlan } = usePurchases();
+  const [unlocking, setUnlocking] = useState<Program | null>(null);
 
-  const stats = totals(completed);
-  const active = activePrograms(completed);
+  const stats = totals(programs, completions);
+  const active = activePrograms(programs, completed);
   const week = isSubscriber && active[0] ? thisWeek(active[0], completed) : undefined;
-  const sub = MOCK_ACCOUNT.subscription;
-  const planName = t(`paywall.plan-${sub.planId}`);
-  const streak = stats.workouts ? MOCK_ACCOUNT.streakDays[isSubscriber ? 'subscriber' : 'free'] : 0;
+  // activePlan is missing only with the development-build switch (no RevenueCat).
+  const planName = t(`paywall.plan-${activePlan?.planId ?? 'monthly'}`);
+  const renewsOn = activePlan?.expiresAt?.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' }) ?? '—';
+  const streak = streakDays(completions);
 
   const duration = (minutes: number) => {
     const d = formatDuration(minutes);
     return d.hours ? t('profile.hours-minutes', d) : t('profile.minutes', { minutes: d.minutes });
   };
 
-  const finished = isSubscriber ? MOCK_ACCOUNT.finishedPrograms : [];
+  const finished = finishedPrograms(programs, completions);
   const openPaywall = () => router.push('/modal');
 
   return (
@@ -90,16 +104,15 @@ export default function ProfileScreen() {
                 <FreeProgramCard key={p.program.id} progress={p} onUnlock={() => setUnlocking(p.program)} />
               )
             )}
-            {finished.map((f) => {
-              const program = findProgram(f.programId);
-              if (!program) return null;
+            {finished.map(({ program, finishedAt, days }) => {
+              const date = finishedAt.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
               return (
-                <View key={f.programId} style={styles.card}>
+                <View key={program.id} style={styles.card}>
                   <View style={styles.cardTop}>
                     <Icon name="thumb-56" size={56} color={colors.borderStrong} color2={colors.surface2} />
                     <View style={{ flex: 1, gap: 3 }}>
                       <Text style={styles.cardTitle}>{program.title}</Text>
-                      <Text style={styles.muted}>{t('profile.program-finished', { date: f.finishedOn, days: f.days })}</Text>
+                      <Text style={styles.muted}>{t('profile.program-finished', { date, days })}</Text>
                     </View>
                     <Pill tone="success" label={t('profile.done-tag')} />
                   </View>
@@ -116,7 +129,7 @@ export default function ProfileScreen() {
             title={t('profile.subscription')}
             subtitle={
               isSubscriber
-                ? t('profile.subscription-active', { plan: planName, date: sub.renewsOnShort })
+                ? t('profile.subscription-active', { plan: planName, date: renewsOn })
                 : t('profile.subscription-none')
             }
             onPress={isSubscriber ? () => router.push('/subscription') : openPaywall}

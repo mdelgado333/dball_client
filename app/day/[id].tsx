@@ -1,23 +1,28 @@
 // Día — entrenamiento (Figma V0 · Programa + Día), dark Design System palette.
 import React from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { BackButton, CtaBar, ExerciseRow, VideoHero } from '../../components/ui';
-import { useMockSession } from '../../context/MockSession';
-import { findDay } from '../../lib/mocks';
+import { useSession } from '../../context/Session';
+import { useContent } from '../../context/Content';
 import { colors, fonts } from '../../constants/theme';
 
 export default function DayScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t } = useTranslation();
-  const { completed } = useMockSession();
+  const { completed } = useSession();
+  const { findDay, status } = useContent();
   const found = findDay(id);
 
   if (!found) {
     return (
       <View style={[styles.screen, { alignItems: 'center', justifyContent: 'center' }]}>
-        <Text style={styles.subtitle}>{t('common.not-found')}</Text>
+        {status === 'loading' ? (
+          <ActivityIndicator color={colors.accent} />
+        ) : (
+          <Text style={styles.subtitle}>{t('common.not-found')}</Text>
+        )}
       </View>
     );
   }
@@ -30,7 +35,7 @@ export default function DayScreen() {
   return (
     <View style={styles.screen}>
       <ScrollView contentContainerStyle={{ paddingBottom: 150 }}>
-        <VideoHero label={t('day.session-video', { length: day.videoLength })} />
+        <VideoHero label={day.videoLength ? t('day.session-video', { length: day.videoLength }) : t('day.session-video-soon')} />
         <View style={styles.body}>
           <Text style={styles.eyebrow}>
             {t('day.eyebrow', { program: program.title, week: week.number, day: day.dayNumber }).toUpperCase()}
@@ -47,7 +52,7 @@ export default function DayScreen() {
             <Text style={styles.sectionCount}>{day.exercises.length}</Text>
           </View>
           {day.exercises.map((e, i) => (
-            <ExerciseRow key={e.id} title={e.title} meta={e.dosage} onPress={() => openPlayer(i)} />
+            <ExerciseRow key={`${i}-${e.id}`} title={e.title} meta={e.dosage} onPress={() => openPlayer(i)} />
           ))}
         </View>
       </ScrollView>

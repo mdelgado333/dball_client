@@ -1,5 +1,5 @@
 // Suscripción (Figma "V1 · Perfil · Color"). Reached from Perfil when subscribed.
-// Plan and renewal come from RevenueCat when configured, else the mock account.
+// Plan and renewal come from RevenueCat; programs bought once are listed below.
 // Cancelling happens in the store (Apple / Google require it), so we link there.
 import React from 'react';
 import { Alert, Linking, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -7,8 +7,8 @@ import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../components/ui';
 import { ListGroup, ListRow, Pill, ScreenHeader, SectionTitle } from '../components/profile';
-import { MOCK_ACCOUNT, findProgram } from '../lib/mocks';
-import { useMockSession } from '../context/MockSession';
+import { useContent } from '../context/Content';
+import { useSession } from '../context/Session';
 import { usePurchases } from '../context/Purchases';
 import { colors, fonts } from '../constants/theme';
 
@@ -19,15 +19,15 @@ const MANAGE_URL = Platform.select({
 
 export default function SubscriptionScreen() {
   const { t } = useTranslation();
-  const { restore } = useMockSession();
-  const { activePlan, configured } = usePurchases();
-  const sub = MOCK_ACCOUNT.subscription;
-  const planId = activePlan?.planId ?? sub.planId;
-  const fmt = (d: Date, opts: Intl.DateTimeFormatOptions) => d.toLocaleDateString('es-ES', opts);
-  const renewsOn = activePlan?.expiresAt ? fmt(activePlan.expiresAt, { day: 'numeric', month: 'long', year: 'numeric' }) : sub.renewsOn;
-  const accessUntil = activePlan?.expiresAt ? fmt(activePlan.expiresAt, { day: 'numeric', month: 'long' }) : sub.accessUntil;
-  // Real purchases replace the mock list once RevenueCat is on.
-  const purchases = configured ? [] : MOCK_ACCOUNT.purchases;
+  const { restore } = useSession();
+  const { activePlan, ownedPrograms } = usePurchases();
+  const { findProgram } = useContent();
+  // activePlan is missing only with the development-build switch (no RevenueCat).
+  const planId = activePlan?.planId ?? 'monthly';
+  const fmt = (d: Date | undefined, opts: Intl.DateTimeFormatOptions) => d?.toLocaleDateString('es-ES', opts) ?? '—';
+  const renewsOn = fmt(activePlan?.expiresAt, { day: 'numeric', month: 'long', year: 'numeric' });
+  const accessUntil = fmt(activePlan?.expiresAt, { day: 'numeric', month: 'long' });
+  const purchases = [...ownedPrograms].map((id) => ({ programId: id, program: findProgram(id) }));
 
   const onRestore = async () => {
     try {
@@ -68,8 +68,8 @@ export default function SubscriptionScreen() {
                 <ListRow
                   key={p.programId}
                   icon="purchase"
-                  title={findProgram(p.programId)?.title ?? p.programId}
-                  subtitle={t('subscription.purchase-meta', { price: p.price, date: p.date })}
+                  title={p.program?.title ?? p.programId}
+                  subtitle={t('subscription.purchase-meta-short')}
                   right={<Pill tone="tint" label={t('subscription.owned-tag')} />}
                   onPress={() => router.push(`/program/${p.programId}`)}
                 />

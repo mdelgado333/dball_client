@@ -1,62 +1,9 @@
-// Mock content for the Figma screens (Explore, Programa, Día).
-//
-// Shapes follow the Supabase model (program -> months -> weeks -> days, one day =
-// one workout, exercises with per-workout dosage) so swapping these for real
-// queries later only touches the data source, not the screens.
+// Test fixture: the catalog the screens were designed against (Figma), in the
+// app's content shapes. Real content comes from Supabase (context/Content.tsx).
+import type { Exercise, Month, Program } from '../content';
+import { allDays } from '../content';
 
-export type Tag = 'salto vertical' | 'painkillers' | 'sin material' | 'gym only';
-
-export const TAGS: Tag[] = ['salto vertical', 'painkillers', 'sin material', 'gym only'];
-
-export interface MockExercise {
-  id: string;
-  title: string;
-  sets: number;
-  reps: string; // per set: "20 reps", "8 reps por pierna", "60 s por lado"
-  restSeconds: number; // between sets; 0 = no rest screen
-  dosage: string; // derived: "3 × 20 reps · 60 s descanso"
-  cues: string[]; // "Claves" in the player
-  tutorialLength: string; // "2:40"
-  tutorialSummary: string;
-}
-
-export interface MockDay {
-  id: string;
-  dayNumber: number; // 1-4 within its week
-  title: string;
-  subtitle: string;
-  description: string;
-  minutes: number;
-  videoLength: string;
-  exercises: MockExercise[];
-}
-
-export interface MockWeek {
-  id: string;
-  number: number; // global within the program: Semana 1..12
-  days: MockDay[];
-}
-
-export interface MockMonth {
-  id: string;
-  number: number;
-  weeks: MockWeek[];
-}
-
-export interface MockProgram {
-  id: string;
-  title: string;
-  subtitle: string;
-  category: string; // eyebrow: "SALTO VERTICAL"
-  summary: string; // card text in Explore
-  description: string;
-  equipment: string; // "Sin material"
-  daysPerWeek: number;
-  introVideoLength: string;
-  priceOnce: string;
-  tags: Tag[];
-  months: MockMonth[];
-}
+export { allDays };
 
 // ---- Exercise + day templates ------------------------------------------------
 
@@ -69,12 +16,12 @@ function ex(
   restSeconds: number,
   cues: string[],
   [tutorialLength, tutorialSummary]: [string, string]
-): MockExercise {
+): Exercise {
   const dosage = `${sets} × ${reps}` + (restSeconds ? ` · ${restSeconds} s descanso` : '');
   return { id, title, sets, reps, restSeconds, dosage, cues, tutorialLength, tutorialSummary };
 }
 
-const EXERCISES: Record<string, MockExercise[]> = {
+const EXERCISES: Record<string, Exercise[]> = {
   reactive: [
     ex('box-jumps', 'Saltos al cajón', 4, '6 reps', 90,
       ['Aterriza en silencio, con las rodillas alineadas', 'Baja del cajón andando, no saltando'],
@@ -154,7 +101,7 @@ interface DayTemplate {
   description: string;
   minutes: number;
   videoLength: string;
-  exercises: MockExercise[];
+  exercises: Exercise[];
 }
 
 const DAY_TEMPLATES: DayTemplate[] = [
@@ -199,7 +146,7 @@ const DAY_TEMPLATES: DayTemplate[] = [
 // Progression suffix by month, so Semana 6 reads "Fuerza reactiva II".
 const ROMAN = ['', ' II', ' III'];
 
-function buildMonths(programId: string, monthCount: number): MockMonth[] {
+function buildMonths(programId: string, monthCount: number): Month[] {
   return Array.from({ length: monthCount }, (_, m) => ({
     id: `${programId}-m${m + 1}`,
     number: m + 1,
@@ -225,12 +172,12 @@ function buildMonths(programId: string, monthCount: number): MockMonth[] {
 
 // ---- Programs ----------------------------------------------------------------
 
-function program(p: Omit<MockProgram, 'months'> & { monthCount: number }): MockProgram {
+function program(p: Omit<Program, 'months' | 'featured'> & { monthCount: number }): Program {
   const { monthCount, ...rest } = p;
-  return { ...rest, months: buildMonths(p.id, monthCount) };
+  return { ...rest, featured: false, months: buildMonths(p.id, monthCount) };
 }
 
-export const PROGRAMS: MockProgram[] = [
+export const PROGRAMS: Program[] = [
   program({
     id: 'painkillers',
     title: 'Painkillers',
@@ -333,8 +280,6 @@ export function findDay(dayId: string) {
   return undefined;
 }
 
-export const allDays = (p: MockProgram) => p.months.flatMap((m) => m.weeks.flatMap((w) => w.days));
-
 export function findExercise(exerciseId: string) {
   for (const list of Object.values(EXERCISES)) {
     const found = list.find((e) => e.id === exerciseId);
@@ -342,33 +287,3 @@ export function findExercise(exerciseId: string) {
   }
   return undefined;
 }
-
-// ---- Paywall plans -----------------------------------------------------------
-
-export type PlanId = 'monthly' | 'quarterly' | 'annual';
-
-export const PLANS: { id: PlanId; badgeKey?: string }[] = [
-  { id: 'monthly' },
-  { id: 'quarterly', badgeKey: 'paywall.badge-popular' },
-  { id: 'annual', badgeKey: 'paywall.badge-best' },
-];
-
-// ---- Account (Perfil, Suscripción) -------------------------------------------
-// Used until purchases (store / RevenueCat) and stats tables exist. The name and
-// email come from the Supabase profile when signed in; these are the fallbacks.
-
-export const MOCK_ACCOUNT = {
-  name: 'Mike Delgado',
-  email: 'tu@email.com',
-  memberSince: 'febrero de 2025',
-  streakDays: { subscriber: 12, free: 1 },
-  subscription: {
-    planId: 'quarterly' as PlanId,
-    renewsOn: '12 de marzo de 2027',
-    renewsOnShort: '12 mar',
-    accessUntil: '12 de marzo',
-  },
-  finishedPrograms: [{ programId: 'knee-proof', finishedOn: '14 nov 2026', days: 48 }],
-  purchases: [{ programId: 'knee-proof', price: '19,90 €', date: '3 oct 2026' }],
-  reminderTime: '19:00',
-};

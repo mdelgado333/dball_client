@@ -9,10 +9,12 @@ import { useTranslation } from 'react-i18next';
 import AuthService from '../services/auth.service';
 import { Button } from '../components/ui';
 import { ListGroup, ListRow, ScreenHeader, SectionTitle, Toggle } from '../components/profile';
-import { useMockSession } from '../context/MockSession';
-import { MOCK_ACCOUNT } from '../lib/mocks';
+import { useSession } from '../context/Session';
 import { useAccount } from '../lib/useAccount';
 import { colors, fonts } from '../constants/theme';
+
+// Reminders aren't scheduled yet; this is the time they will default to.
+const DEFAULT_REMINDER_TIME = '19:00';
 
 export default function SettingsScreen() {
   const { t } = useTranslation();
@@ -66,7 +68,7 @@ export default function SettingsScreen() {
             subtitle={t('settings.reminder-hint')}
             right={<Toggle value={reminder} onChange={setReminder} />}
           />
-          <ListRow icon="clock-20" title={t('settings.reminder-time')} value={MOCK_ACCOUNT.reminderTime} />
+          <ListRow icon="clock-20" title={t('settings.reminder-time')} value={DEFAULT_REMINDER_TIME} />
         </ListGroup>
 
         <SectionTitle eyebrow title={t('settings.notifications')} />
@@ -99,7 +101,7 @@ export default function SettingsScreen() {
 
 function DemoSwitches() {
   const { t } = useTranslation();
-  const { isSubscriber, setSubscriber, resetProgress } = useMockSession();
+  const { isSubscriber, setSubscriber, resetProgress } = useSession();
   return (
     <View style={{ gap: 12, marginTop: 12 }}>
       <SectionTitle eyebrow title={t('settings.mock-section')} />

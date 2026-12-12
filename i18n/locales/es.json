@@ -49,7 +49,8 @@
     "full-access": "Acceso completo a DBALL",
     "most-popular": "Programas más populares",
     "programs-of": "Programas de {{filters}}",
-    "no-results": "No hay programas que coincidan"
+    "no-results": "No hay programas que coincidan",
+    "load-error": "No se han podido cargar los programas. Toca para reintentar."
   },
   "paywall": {
     "title": "Acceso completo a DBALL",
@@ -80,6 +81,7 @@
     "meta-one-month": "1 mes · {{days}} días por semana · {{equipment}}",
     "intro-video": "Vídeo intro · {{length}}",
     "intro-video-free": "Vídeo intro · {{length}} · Gratis",
+    "intro-video-soon": "Vídeo intro · Próximamente",
     "plan": "Plan del programa",
     "month": "Mes {{n}}",
     "week": "Semana {{n}}",
@@ -128,6 +130,7 @@
   "day": {
     "eyebrow": "{{program}} · Semana {{week}} · Día {{day}}",
     "session-video": "Vídeo de la sesión · {{length}}",
+    "session-video-soon": "Vídeo de la sesión · Próximamente",
     "meta": "{{minutes}} min · {{exercises}} ejercicios · {{equipment}}",
     "exercises": "Ejercicios",
     "cta-start": "Empezar entrenamiento",
@@ -136,6 +139,7 @@
   "profile": {
     "title": "Perfil",
     "member-since": "Miembro desde {{date}}",
+    "guest-name": "Invitado",
     "plan-subscriber": "DBALL · {{plan}}",
     "plan-free": "Plan gratis",
     "upsell-title": "Hazte DBALL completo",
@@ -219,7 +223,7 @@
     "restore": "Restaurar compras",
     "restore-hint": "Si cambiaste de móvil",
     "purchased": "Programas comprados",
-    "purchase-meta": "Pago único · {{price}} · {{date}}",
+    "purchase-meta-short": "Pago único",
     "owned-tag": "Tuyo",
     "footnote": "Si cancelas, sigues teniendo acceso hasta el {{date}}. Los programas comprados son tuyos para siempre.",
     "restored": "Compras restauradas"

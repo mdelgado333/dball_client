@@ -2,15 +2,16 @@
 //   Ejercicio (serie en curso) -> Descanso -> next set / exercise -> Día completado.
 // Opened from Día with "Empezar entrenamiento" (exercise 1) or by tapping an exercise.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, Vibration, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, Vibration, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { Button, Fade } from '../../components/ui';
 import { Icon } from '../../components/Icon';
 import { PlayerHeader, ProgressBar, RestRing, SegmentState, SetRow, StatTile, formatClock } from '../../components/workout';
-import { useMockSession } from '../../context/MockSession';
-import { MockExercise, allDays, findDay } from '../../lib/mocks';
+import { useSession } from '../../context/Session';
+import { useContent } from '../../context/Content';
+import { DayLocation, Exercise as ExerciseItem, allDays } from '../../lib/content';
 import { colors, fonts } from '../../constants/theme';
 
 type Phase = 'exercise' | 'rest' | 'done';
@@ -28,20 +29,25 @@ const REST_BONUS = 15;
 export default function WorkoutScreen() {
   const { dayId, exercise } = useLocalSearchParams<{ dayId: string; exercise?: string }>();
   const { t } = useTranslation();
+  const { findDay, status } = useContent();
   const found = findDay(dayId);
   if (!found) {
     return (
       <View style={[styles.screen, styles.center]}>
-        <Text style={styles.muted}>{t('common.not-found')}</Text>
+        {status === 'loading' ? (
+          <ActivityIndicator color={colors.accent} />
+        ) : (
+          <Text style={styles.muted}>{t('common.not-found')}</Text>
+        )}
       </View>
     );
   }
   return <Player found={found} startAt={Number(exercise) || 0} />;
 }
 
-function Player({ found, startAt }: { found: NonNullable<ReturnType<typeof findDay>>; startAt: number }) {
+function Player({ found, startAt }: { found: DayLocation; startAt: number }) {
   const { t } = useTranslation();
-  const { completed, completeDay, hasAccess } = useMockSession();
+  const { completed, completeDay, hasAccess } = useSession();
   const { program, week, day } = found;
   const exercises = day.exercises;
   const last = exercises.length - 1;
@@ -75,7 +81,7 @@ function Player({ found, startAt }: { found: NonNullable<ReturnType<typeof findD
       before: pct(alreadyDone ? doneBefore - 1 : doneBefore),
       after: pct(alreadyDone ? doneBefore : doneBefore + 1),
     });
-    completeDay(day.id);
+    completeDay(day.id, Math.round((Date.now() - startedAt.current) / 1000));
     setPhase('done');
   };
 
@@ -160,7 +166,7 @@ function Player({ found, startAt }: { found: NonNullable<ReturnType<typeof findD
 // ---- Ejercicio — serie en curso ---------------------------------------------------------
 
 function Exercise({ exercise, position, total, segments, headerLabel, setsDone, onDone, onPrev, onNext, onClose }: {
-  exercise: MockExercise;
+  exercise: ExerciseItem;
   position: number;
   total: number;
   segments: SegmentState[];
@@ -192,12 +198,14 @@ function Exercise({ exercise, position, total, segments, headerLabel, setsDone, 
             <View style={styles.pill}>
               <Text style={styles.pillText}>{t('workout.demo-label')}</Text>
             </View>
-            <Pressable onPress={() => router.push(`/tutorial/${exercise.id}`)} style={[styles.pill, styles.pillAccent]} hitSlop={6}>
-              <Icon name="play-12" size={12} color={colors.onAccent} />
-              <Text style={[styles.pillText, styles.pillAccentText]}>
-                {t('workout.watch-tutorial', { length: exercise.tutorialLength })}
-              </Text>
-            </Pressable>
+            {exercise.tutorialLength && (
+              <Pressable onPress={() => router.push(`/tutorial/${exercise.id}`)} style={[styles.pill, styles.pillAccent]} hitSlop={6}>
+                <Icon name="play-12" size={12} color={colors.onAccent} />
+                <Text style={[styles.pillText, styles.pillAccentText]}>
+                  {t('workout.watch-tutorial', { length: exercise.tutorialLength })}
+                </Text>
+              </Pressable>
+            )}
           </View>
         </Pressable>
 
@@ -257,7 +265,7 @@ function Rest({ segments, headerLabel, left, total, upNext, upNextSet, onAdd, on
   headerLabel: string;
   left: number;
   total: number;
-  upNext: MockExercise;
+  upNext: ExerciseItem;
   upNextSet: number;
   onAdd: () => void;
   onSkip: () => void;
@@ -298,7 +306,7 @@ function Rest({ segments, headerLabel, left, total, upNext, upNextSet, onAdd, on
 // ---- Día completado ---------------------------------------------------------------------------
 
 function Completed({ found, summary, isSubscriber }: {
-  found: NonNullable<ReturnType<typeof findDay>>;
+  found: DayLocation;
   summary: Summary;
   isSubscriber: boolean;
 }) {

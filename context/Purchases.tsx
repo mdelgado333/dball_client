@@ -10,14 +10,14 @@
 //     e.g. dball_program_painkillers, dball_program_2_foot_intermediate.
 //
 // Without EXPO_PUBLIC_REVENUECAT_IOS_KEY (or in Expo Go) `configured` is false and
-// MockSession falls back to the demo switches, so the app keeps working until the
-// store is set up and a development build exists.
+// context/Session falls back to dev-only switches, so development builds keep
+// working until the store is set up.
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { Platform } from 'react-native';
 import Constants, { ExecutionEnvironment } from 'expo-constants';
 import Purchases, { CustomerInfo, PRODUCT_CATEGORY, PurchasesPackage } from 'react-native-purchases';
 import { supabase } from '../lib/supabase';
-import { PlanId } from '../lib/mocks';
+import { PlanId } from '../lib/plans';
 import { ActivePlan, PACKAGE_FOR_PLAN, deriveAccess, programProductId } from '../lib/entitlements';
 
 export { ENTITLEMENT, programProductId } from '../lib/entitlements';

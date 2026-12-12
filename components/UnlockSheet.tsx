@@ -7,17 +7,17 @@ import { useTranslation } from 'react-i18next';
 import { Icon } from './Icon';
 import { Button } from './ui';
 import { colors, fonts } from '../constants/theme';
-import type { MockProgram } from '../lib/mocks';
-import { useMockSession } from '../context/MockSession';
+import type { Program } from '../lib/content';
+import { useSession } from '../context/Session';
 
 type Option = 'program' | 'full';
 
-export function UnlockSheet({ program, visible, onClose }: { program: MockProgram; visible: boolean; onClose: () => void }) {
+export function UnlockSheet({ program, visible, onClose }: { program: Program; visible: boolean; onClose: () => void }) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const [option, setOption] = useState<Option>('program');
   const [busy, setBusy] = useState(false);
-  const { buyProgram } = useMockSession();
+  const { buyProgram } = useSession();
 
   // "Comprar por 19,90 €" buys this program once; the subscription goes to the plans paywall.
   const onConfirm = async () => {

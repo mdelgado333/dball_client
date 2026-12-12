@@ -1,14 +1,15 @@
-// Derived progress for Perfil, computed from the completed day ids in the mock
-// session. When progress moves to Supabase this becomes a query; the shapes stay.
-import { MockDay, MockMonth, MockProgram, MockWeek, PROGRAMS, allDays } from './mocks';
+// Derived progress for Perfil and Programa, computed from the catalog and the
+// user's completions (context/Session). Pure, so it is unit tested.
+import { Day, Month, Program, Week, allDays } from './content';
+import type { Completion } from '../services/progress.service';
 
 export interface ProgramProgress {
-  program: MockProgram;
+  program: Program;
   done: number;
   total: number;
   fraction: number;
   /** First day not done, with its month/week; undefined once the program is finished. */
-  next?: { day: MockDay; week: MockWeek; month: MockMonth };
+  next?: { day: Day; week: Week; month: Month };
 }
 
 export interface WeekDot {
@@ -17,8 +18,8 @@ export interface WeekDot {
 }
 
 export interface ThisWeek {
-  program: MockProgram;
-  week: MockWeek;
+  program: Program;
+  week: Week;
   done: number;
   total: number;
   dots: WeekDot[];
@@ -28,13 +29,16 @@ const WEEKDAYS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 
 // Which weekday each program day falls on, by training days per week.
 const SCHEDULE: Record<number, number[]> = {
+  1: [0],
   2: [0, 3],
   3: [0, 2, 4],
   4: [0, 1, 3, 4],
   5: [0, 1, 2, 3, 4],
+  6: [0, 1, 2, 3, 4, 5],
+  7: [0, 1, 2, 3, 4, 5, 6],
 };
 
-export function programProgress(program: MockProgram, completed: Set<string>): ProgramProgress {
+export function programProgress(program: Program, completed: Set<string>): ProgramProgress {
   const days = allDays(program);
   const done = days.filter((d) => completed.has(d.id)).length;
   let next: ProgramProgress['next'];
@@ -48,17 +52,71 @@ export function programProgress(program: MockProgram, completed: Set<string>): P
   return { program, done, total: days.length, fraction: days.length ? done / days.length : 0, next };
 }
 
-/** Programs with at least one completed day, most advanced first. */
-export function activePrograms(completed: Set<string>): ProgramProgress[] {
-  return PROGRAMS.map((p) => programProgress(p, completed))
-    .filter((p) => p.done > 0)
+/** Programs started but not finished, most advanced first. */
+export function activePrograms(programs: Program[], completed: Set<string>): ProgramProgress[] {
+  return programs
+    .map((p) => programProgress(p, completed))
+    .filter((p) => p.done > 0 && p.done < p.total)
     .sort((a, b) => b.fraction - a.fraction);
 }
 
-export function totals(completed: Set<string>) {
-  const days = PROGRAMS.flatMap(allDays).filter((d) => completed.has(d.id));
-  const minutes = days.reduce((sum, d) => sum + d.minutes, 0);
-  return { workouts: days.length, minutes, average: days.length ? Math.round(minutes / days.length) : 0 };
+export interface FinishedProgram {
+  program: Program;
+  finishedAt: Date;
+  /** Calendar days from the first to the last workout, both included. */
+  days: number;
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+
+export function finishedPrograms(programs: Program[], completions: Completion[]): FinishedProgram[] {
+  const at = new Map(completions.map((c) => [c.dayId, new Date(c.completedAt)]));
+  return programs
+    .flatMap((program) => {
+      const dates = allDays(program).map((d) => at.get(d.id));
+      if (!dates.length || dates.some((d) => !d)) return [];
+      const times = (dates as Date[]).map((d) => d.getTime());
+      const first = new Date(Math.min(...times));
+      const last = new Date(Math.max(...times));
+      return [{ program, finishedAt: last, days: Math.round((startOfDay(last) - startOfDay(first)) / DAY_MS) + 1 }];
+    })
+    .sort((a, b) => b.finishedAt.getTime() - a.finishedAt.getTime());
+}
+
+export function totals(programs: Program[], completions: Completion[]) {
+  const byId = new Map(programs.flatMap(allDays).map((d) => [d.id, d]));
+  let workouts = 0;
+  let minutes = 0;
+  for (const c of completions) {
+    const day = byId.get(c.dayId);
+    if (!day) continue;
+    workouts++;
+    // The time actually spent when recorded, else the day's planned length.
+    minutes += c.durationSeconds ? Math.round(c.durationSeconds / 60) : day.minutes;
+  }
+  return { workouts, minutes, average: workouts ? Math.round(minutes / workouts) : 0 };
+}
+
+/** Rest days don't break a streak; more than this many days without training does. */
+export const STREAK_MAX_GAP_DAYS = 2;
+
+/**
+ * Days since the current run of training started, counting rest days in between.
+ * The run ends when more than STREAK_MAX_GAP_DAYS pass without a workout.
+ */
+export function streakDays(completions: Completion[], now = new Date()): number {
+  const days = [...new Set(completions.map((c) => startOfDay(new Date(c.completedAt))))].sort((a, b) => b - a);
+  if (!days.length) return 0;
+  const today = startOfDay(now);
+  // Today isn't over, so it doesn't count as a missed day yet.
+  if ((today - days[0]) / DAY_MS > STREAK_MAX_GAP_DAYS + 1) return 0;
+  let start = days[0];
+  for (const day of days.slice(1)) {
+    if ((start - day) / DAY_MS > STREAK_MAX_GAP_DAYS + 1) break;
+    start = day;
+  }
+  return Math.round((today - start) / DAY_MS) + 1;
 }
 
 /** The week holding the next workout of a program, as weekday dots. */

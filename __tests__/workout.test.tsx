@@ -5,8 +5,9 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import '../i18n';
 import WorkoutScreen from '../app/workout/[dayId]';
-import { useMockSession } from '../context/MockSession';
-import { findDay } from '../lib/mocks';
+import { useSession } from '../context/Session';
+import { useContent } from '../context/Content';
+import { findDay } from '../lib/__fixtures__/catalog';
 import { formatClock } from '../components/workout';
 
 jest.mock('expo-router', () => ({
@@ -14,7 +15,8 @@ jest.mock('expo-router', () => ({
   useLocalSearchParams: jest.fn(),
 }));
 jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
-jest.mock('../context/MockSession', () => ({ useMockSession: jest.fn() }));
+jest.mock('../context/Session', () => ({ useSession: jest.fn() }));
+jest.mock('../context/Content', () => ({ useContent: jest.fn() }));
 
 const DAY_ID = 'painkillers-w1-d1';
 const { day } = findDay(DAY_ID)!;
@@ -24,7 +26,8 @@ const totalSets = day.exercises.reduce((n, e) => n + e.sets, 0);
 const completeDay = jest.fn();
 function setup({ access = true, exercise }: { access?: boolean; exercise?: string } = {}) {
   (useLocalSearchParams as jest.Mock).mockReturnValue({ dayId: DAY_ID, exercise });
-  (useMockSession as jest.Mock).mockReturnValue({ completed: new Set(), completeDay, hasAccess: () => access });
+  (useContent as jest.Mock).mockReturnValue({ findDay, status: 'ready' });
+  (useSession as jest.Mock).mockReturnValue({ completed: new Set(), completeDay, hasAccess: () => access });
   render(<WorkoutScreen />);
 }
 
@@ -106,7 +109,7 @@ describe('Día completado', () => {
     setup();
     finishWorkout();
     expect(screen.getByText(`¡Día ${day.dayNumber} completado!`)).toBeOnTheScreen();
-    expect(completeDay).toHaveBeenCalledWith(DAY_ID);
+    expect(completeDay).toHaveBeenCalledWith(DAY_ID, expect.any(Number));
     expect(completeDay).toHaveBeenCalledTimes(1);
     expect(screen.getByText(String(totalSets))).toBeOnTheScreen();
   });
@@ -133,7 +136,16 @@ describe('Día completado', () => {
 
 it('shows not found for an unknown day', () => {
   (useLocalSearchParams as jest.Mock).mockReturnValue({ dayId: 'nope' });
-  (useMockSession as jest.Mock).mockReturnValue({ completed: new Set(), completeDay, hasAccess: () => true });
+  (useContent as jest.Mock).mockReturnValue({ findDay, status: 'ready' });
+  (useSession as jest.Mock).mockReturnValue({ completed: new Set(), completeDay, hasAccess: () => true });
   render(<WorkoutScreen />);
   expect(screen.getByText('¡No encontrado!')).toBeOnTheScreen();
+});
+
+it('waits for the catalog instead of saying not found while it loads', () => {
+  (useLocalSearchParams as jest.Mock).mockReturnValue({ dayId: DAY_ID });
+  (useContent as jest.Mock).mockReturnValue({ findDay: () => undefined, status: 'loading' });
+  (useSession as jest.Mock).mockReturnValue({ completed: new Set(), completeDay, hasAccess: () => true });
+  render(<WorkoutScreen />);
+  expect(screen.queryByText('¡No encontrado!')).toBeNull();
 });
