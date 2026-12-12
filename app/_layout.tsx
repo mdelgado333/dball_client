@@ -22,6 +22,8 @@ import { Sentry, initSentry } from '../lib/sentry';
 
 initSentry();
 
+export { ErrorBoundary } from '../components/ErrorFallback';
+
 SplashScreen.preventAutoHideAsync();
 
 function Layout() {
