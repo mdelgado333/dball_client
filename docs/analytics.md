@@ -53,6 +53,8 @@ PostHog loads `expo-localization` as an optional `require` inside try/catch. We 
 
 ### Program (`app/program/[id].tsx`, `app/day/[id].tsx`, `app/workout/[dayId].tsx`)
 
+Ids come from the Supabase catalog: `program_id` and `exercise_id` are slugs (`painkillers`), and `day_id` is the `program_days` UUID. To read a day in a dashboard, break down by `program_id` + `week` / `day_number`, not `day_id`.
+
 | Event | Props |
 |---|---|
 | `program-viewed` | `program_id`, `has_access`, `completed_days`, `total_days` |
