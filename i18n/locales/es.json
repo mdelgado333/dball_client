@@ -86,12 +86,15 @@
     "subscribe": "Suscribirse",
     "not-interested": "No me interesa",
     "restore-purchase": "Restaurar compra",
-    "terms": "Términos y condiciones",
+    "terms": "Términos",
     "plan-monthly-price-store": "{{price}}/mes",
     "plan-quarterly-price-store": "{{price}} cada 3 meses",
     "plan-annual-price-store": "{{price}} al año",
     "error-title": "No se pudo completar la compra",
-    "error-text": "Inténtalo de nuevo en unos minutos."
+    "error-text": "Inténtalo de nuevo en unos minutos.",
+    "privacy": "Privacidad",
+    "eula": "EULA",
+    "auto-renew-disclosure": "El pago se carga a tu cuenta de Apple al confirmar la compra. La suscripción se renueva automáticamente al mismo precio y periodo salvo que la canceles al menos 24 horas antes de que acabe el periodo actual. Puedes cancelarla cuando quieras en Ajustes del iPhone › tu nombre › Suscripciones."
   },
   "program": {
     "eyebrow": "Programa · {{category}}",
