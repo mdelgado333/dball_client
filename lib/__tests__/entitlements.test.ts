@@ -70,11 +70,11 @@ describe('deriveAccess', () => {
     expect(a.isSubscriber).toBe(false);
   });
 
-  it('collects programs bought once, ignoring subscriptions and unknown products', () => {
+  it('collects programs bought once, ignoring subscriptions', () => {
     const a = deriveAccess(
       info({ allPurchasedProductIdentifiers: ['dball_program_painkillers', 'dball_program_2_foot_intermediate', 'dball_vert_monthly', 'dball_program_nope'] })
     );
-    expect([...a.ownedPrograms].sort()).toEqual(['2-foot-intermediate', 'painkillers']);
+    expect([...a.ownedPrograms].sort()).toEqual(['2-foot-intermediate', 'nope', 'painkillers']);
     expect(a.isSubscriber).toBe(false);
   });
 });

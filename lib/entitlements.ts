@@ -8,7 +8,7 @@
 // group (bundle ranked highest) so nobody can pay for Vert and the bundle at once.
 // Store product ids can never be reused, so they are namespaced by line now:
 //   dball_<line>_<monthly|quarterly|annual>   e.g. dball_vert_monthly, dball_bundle_annual
-import { PROGRAMS, PlanId } from './mocks';
+import { PlanId } from './plans';
 
 export type ProductLine = 'vert' | 'academy' | 'bundle';
 
@@ -18,6 +18,12 @@ export const ENTITLEMENT = ENTITLEMENTS.vert;
 
 /** Store product id of a program's one-time purchase: dball_program_<id with - as _>. */
 export const programProductId = (programId: string) => `dball_program_${programId.replace(/-/g, '_')}`;
+
+/** Inverse of programProductId. Program ids never contain "_", so this is exact. */
+export const programIdOfProduct = (productId: string) => {
+  const m = productId.match(/^dball_program_([a-z0-9_]+)$/);
+  return m ? m[1].replace(/_/g, '-') : undefined;
+};
 
 export const PACKAGE_FOR_PLAN: Record<PlanId, string> = {
   monthly: '$rc_monthly',
@@ -57,8 +63,9 @@ export interface Access {
 
 export function deriveAccess(info: CustomerInfoLike | null | undefined): Access {
   const entitlement = info?.entitlements.active[ENTITLEMENT];
-  const purchased = new Set(info?.allPurchasedProductIdentifiers ?? []);
-  const ownedPrograms = new Set(PROGRAMS.filter((p) => purchased.has(programProductId(p.id))).map((p) => p.id));
+  const ownedPrograms = new Set(
+    (info?.allPurchasedProductIdentifiers ?? []).map(programIdOfProduct).filter((id): id is string => !!id)
+  );
   return {
     isSubscriber: !!entitlement,
     ownedPrograms,
