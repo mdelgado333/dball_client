@@ -1,5 +1,6 @@
 import { supabase } from '../lib/supabase';
 import type { Profile } from '../lib/types';
+import { captureHandled, setSentryUser } from '../lib/sentry';
 
 interface Credentials {
   email: string;
@@ -11,25 +12,29 @@ class AuthService {
   // (the user must click the link before they can sign in).
   register = async ({ email, password }: Credentials) => {
     const { data, error } = await supabase.auth.signUp({ email, password });
-    if (error) throw error;
+    if (error) throw captureHandled(error, 'auth.register');
+    if (data.session) setSentryUser(data.session.user.id);
     return data.session;
   };
 
   login = async ({ email, password }: Credentials) => {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) throw error;
+    if (error) throw captureHandled(error, 'auth.login');
+    setSentryUser(data.session.user.id);
     return data.session;
   };
 
   logout = async () => {
     const { error } = await supabase.auth.signOut();
-    if (error) throw error;
+    if (error) throw captureHandled(error, 'auth.logout');
+    setSentryUser(null);
   };
 
   /** Deletes the signed-in user and their data (see migration 0004), then signs out locally. */
   deleteAccount = async () => {
     const { error } = await supabase.rpc('delete_my_account');
-    if (error) throw error;
+    if (error) throw captureHandled(error, 'auth.delete-account');
+    setSentryUser(null);
     await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
   };
 
@@ -46,7 +51,7 @@ class AuthService {
       .select('*')
       .eq('id', session.user.id)
       .maybeSingle();
-    if (error) throw error;
+    if (error) throw captureHandled(error, 'auth.get-profile');
     return data;
   };
 }
