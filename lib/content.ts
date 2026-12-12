@@ -1,0 +1,264 @@
+// App-facing program content and the pure join that builds it from Supabase rows.
+//
+// The screens read Program -> months -> weeks -> days -> exercises. The database
+// stores the same tree as flat tables (see supabase/migrations 0001 and 0005);
+// buildCatalog() joins them. Ids the app routes on are stable: a program's and an
+// exercise's id is its slug (also used in store product ids), a day's id is its
+// program_days row id (what progress points at).
+
+export type Tag = string;
+
+export interface Exercise {
+  id: string; // slug
+  title: string;
+  sets: number;
+  reps: string; // per set: "20 reps", "8 reps por pierna", "60 s por lado"
+  restSeconds: number; // between sets; 0 = no rest screen
+  load?: string; // "70%", "RPE 8", "20 kg"
+  dosage: string; // derived: "3 × 20 reps · 60 s descanso"
+  cues: string[]; // "Claves" in the player
+  tutorialLength?: string; // "2:40", undefined until the video exists
+  tutorialSummary: string;
+}
+
+export interface Day {
+  id: string;
+  dayNumber: number; // training day within its week: Día 1, Día 2…
+  title: string;
+  subtitle: string;
+  description: string;
+  minutes: number;
+  videoLength?: string;
+  exercises: Exercise[];
+}
+
+export interface Week {
+  id: string;
+  number: number; // through the whole program: Semana 1..12
+  days: Day[];
+}
+
+export interface Month {
+  id: string;
+  number: number;
+  weeks: Week[];
+}
+
+export interface Program {
+  id: string; // slug
+  title: string;
+  subtitle: string;
+  category: string; // eyebrow: "SALTO VERTICAL"
+  summary: string; // card text in Explore
+  description: string;
+  equipment: string; // "Sin material"
+  daysPerWeek: number;
+  introVideoLength?: string;
+  priceOnce: string; // "19,90 €", fallback until the store price loads
+  tags: Tag[];
+  featured: boolean;
+  imageUrl?: string;
+  months: Month[];
+}
+
+export const WEEKS_PER_MONTH = 4;
+
+// ---- Formatting -------------------------------------------------------------------
+
+/** 150 -> "2:30" */
+export function formatClock(totalSeconds: number): string {
+  const s = Math.max(0, Math.round(totalSeconds));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+
+/** 19.9 -> "19,90 €" */
+export const formatEuros = (amount: number) => `${amount.toFixed(2).replace('.', ',')} €`;
+
+/** "6" -> "6 reps"; free text stays as written. */
+const repsLabel = (reps: string) => (/^\d+$/.test(reps) ? `${reps} reps` : reps);
+
+export function dosageOf(e: Pick<Exercise, 'sets' | 'reps' | 'restSeconds' | 'load'>): string {
+  return [`${e.sets} × ${e.reps}`, e.load, e.restSeconds ? `${e.restSeconds} s descanso` : undefined].filter(Boolean).join(' · ');
+}
+
+// ---- Lookups ----------------------------------------------------------------------
+
+export const allDays = (p: Program) => p.months.flatMap((m) => m.weeks.flatMap((w) => w.days));
+
+export interface DayLocation {
+  program: Program;
+  month: Month;
+  week: Week;
+  day: Day;
+}
+
+export function findDayIn(programs: Program[], dayId: string): DayLocation | undefined {
+  for (const program of programs)
+    for (const month of program.months)
+      for (const week of month.weeks)
+        for (const day of week.days) if (day.id === dayId) return { program, month, week, day };
+  return undefined;
+}
+
+export function findExerciseIn(programs: Program[], exerciseId: string): Exercise | undefined {
+  for (const p of programs) for (const d of allDays(p)) for (const e of d.exercises) if (e.id === exerciseId) return e;
+  return undefined;
+}
+
+/** Every tag in use, in the order programs list them. */
+export const tagsOf = (programs: Program[]): Tag[] => [...new Set(programs.flatMap((p) => p.tags))];
+
+// ---- Rows -> catalog --------------------------------------------------------------
+
+export interface CatalogRows {
+  programs: {
+    id: string;
+    slug: string;
+    title: string;
+    subtitle: string;
+    description: string;
+    label: string | null;
+    summary: string | null;
+    equipment: string | null;
+    days_per_week: number | null;
+    price_eur: number | string | null; // numeric arrives as a string from PostgREST
+    tags: string[] | null;
+    position: number;
+    is_featured: boolean;
+    image_url: string | null;
+    intro_video_id: string | null;
+  }[];
+  months: { id: string; program_id: string; position: number }[];
+  weeks: { id: string; month_id: string; position: number }[];
+  days: { id: string; week_id: string; day_of_week: number; workout_id: string }[];
+  workouts: {
+    id: string;
+    title: string;
+    subtitle: string | null;
+    description: string | null;
+    minutes: number | null;
+    session_video_id: string | null;
+  }[];
+  workoutExercises: {
+    workout_id: string;
+    exercise_id: string;
+    position: number;
+    sets: number | null;
+    reps: string | null;
+    rest_seconds: number | null;
+    load: string | null;
+  }[];
+  exercises: { id: string; slug: string; title: string; cues: string[] | null; tutorial_summary: string | null; tutorial_video_id: string | null }[];
+  videos: { id: string; duration_seconds: number | null }[];
+}
+
+const groupBy = <T, K>(items: T[], key: (t: T) => K) => {
+  const map = new Map<K, T[]>();
+  for (const item of items) {
+    const list = map.get(key(item));
+    if (list) list.push(item);
+    else map.set(key(item), [item]);
+  }
+  return map;
+};
+const byPosition = (a: { position: number }, b: { position: number }) => a.position - b.position;
+
+/** Programs with at least one training day, in Explore order. */
+export function buildCatalog(rows: CatalogRows): Program[] {
+  const videoLength = new Map(
+    rows.videos.filter((v) => v.duration_seconds != null).map((v) => [v.id, formatClock(v.duration_seconds!)])
+  );
+  const lengthOf = (videoId: string | null) => (videoId ? videoLength.get(videoId) : undefined);
+  const exercisesById = new Map(rows.exercises.map((e) => [e.id, e]));
+  const workoutsById = new Map(rows.workouts.map((w) => [w.id, w]));
+  const prescriptions = groupBy(rows.workoutExercises, (we) => we.workout_id);
+  const monthsByProgram = groupBy(rows.months, (m) => m.program_id);
+  const weeksByMonth = groupBy(rows.weeks, (w) => w.month_id);
+  const daysByWeek = groupBy(rows.days, (d) => d.week_id);
+
+  // Workouts repeat across weeks, so build each one's exercise list once.
+  const exerciseCache = new Map<string, Exercise[]>();
+  const exercisesOf = (workoutId: string): Exercise[] => {
+    let list = exerciseCache.get(workoutId);
+    if (!list) {
+      list = [...(prescriptions.get(workoutId) ?? [])].sort(byPosition).flatMap((we) => {
+        const ex = exercisesById.get(we.exercise_id);
+        if (!ex) return [];
+        const base = {
+          sets: we.sets ?? 1,
+          reps: repsLabel(we.reps ?? ''),
+          restSeconds: we.rest_seconds ?? 0,
+          load: we.load ?? undefined,
+        };
+        return [
+          {
+            id: ex.slug,
+            title: ex.title,
+            ...base,
+            dosage: dosageOf(base),
+            cues: ex.cues ?? [],
+            tutorialLength: lengthOf(ex.tutorial_video_id),
+            tutorialSummary: ex.tutorial_summary ?? '',
+          },
+        ];
+      });
+      exerciseCache.set(workoutId, list);
+    }
+    return list;
+  };
+
+  return [...rows.programs]
+    .sort((a, b) => a.position - b.position)
+    .map((p): Program => {
+      const months = [...(monthsByProgram.get(p.id) ?? [])].sort(byPosition).map(
+        (m): Month => ({
+          id: m.id,
+          number: m.position,
+          weeks: [...(weeksByMonth.get(m.id) ?? [])].sort(byPosition).map(
+            (w): Week => ({
+              id: w.id,
+              number: (m.position - 1) * WEEKS_PER_MONTH + w.position,
+              days: [...(daysByWeek.get(w.id) ?? [])]
+                .sort((a, b) => a.day_of_week - b.day_of_week)
+                .flatMap((d): Day[] => {
+                  const workout = workoutsById.get(d.workout_id);
+                  if (!workout) return [];
+                  return [
+                    {
+                      id: d.id,
+                      dayNumber: d.day_of_week,
+                      title: workout.title,
+                      subtitle: workout.subtitle ?? '',
+                      description: workout.description ?? '',
+                      minutes: workout.minutes ?? 0,
+                      videoLength: lengthOf(workout.session_video_id),
+                      exercises: exercisesOf(workout.id),
+                    },
+                  ];
+                }),
+            })
+          ).filter((w) => w.days.length > 0),
+        })
+      ).filter((m) => m.weeks.length > 0);
+
+      const maxDaysInAWeek = Math.max(0, ...months.flatMap((m) => m.weeks.map((w) => w.days.length)));
+      const price = p.price_eur == null ? null : Number(p.price_eur);
+      return {
+        id: p.slug,
+        title: p.title,
+        subtitle: p.subtitle,
+        category: p.label ?? '',
+        summary: p.summary ?? p.subtitle,
+        description: p.description,
+        equipment: p.equipment ?? '',
+        daysPerWeek: p.days_per_week ?? maxDaysInAWeek,
+        introVideoLength: lengthOf(p.intro_video_id),
+        priceOnce: price == null || Number.isNaN(price) ? '' : formatEuros(price),
+        tags: p.tags ?? [],
+        featured: p.is_featured,
+        imageUrl: p.image_url ?? undefined,
+        months,
+      };
+    })
+    .filter((p) => p.months.length > 0);
+}
