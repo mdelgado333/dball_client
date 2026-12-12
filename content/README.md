@@ -51,3 +51,14 @@ program: replace or delete them.
 | load | optional weight guidance: `70%` (of the 1RM), `RPE 8` (effort 1–10), `RIR 2` (reps in reserve), `20 kg`, or empty for bodyweight |
 
 Weeks are numbered through the whole program (a 3-month program has weeks 1–12).
+
+## Loading
+
+```sh
+node scripts/import-content.mjs                                     # check the sheets, uploads nothing
+node --env-file=.env.local scripts/import-content.mjs --apply       # upload
+node --env-file=.env.local scripts/import-content.mjs --apply --prune  # also delete programs not in programs.csv
+```
+
+Re-running after editing a sheet updates rows in place, so users keep their progress.
+Video file names are read but not uploaded yet.

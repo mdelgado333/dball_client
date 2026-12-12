@@ -1,0 +1,393 @@
+#!/usr/bin/env node
+// Loads content/programs.csv, exercises.csv and schedule.csv into Supabase.
+//
+//   node scripts/import-content.mjs                 # validate only, prints a summary
+//   node --env-file=.env.local scripts/import-content.mjs --apply
+//   node --env-file=.env.local scripts/import-content.mjs --apply --prune
+//
+// --apply needs EXPO_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (Dashboard
+// > Project Settings > API). The service role key bypasses RLS: keep it in
+// .env.local, never in an EXPO_PUBLIC_ variable or the app bundle.
+//
+// Rows are upserted on stable keys (slugs, positions), so re-running after
+// editing a sheet updates in place and keeps users' progress. Days, weeks and
+// months a program no longer has are removed. --prune also deletes programs
+// that are not in programs.csv (e.g. the demo seed).
+
+import { readFileSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const CONTENT = process.env.CONTENT_DIR ?? join(ROOT, 'content');
+const WEEKS_PER_MONTH = 4;
+
+// ---- CSV ----------------------------------------------------------------------
+
+/** RFC 4180: quoted fields, "" escapes, commas and newlines inside quotes. */
+export function parseCsv(text) {
+  const rows = [];
+  let row = [];
+  let field = '';
+  let quoted = false;
+  text = text.replace(/^﻿/, '');
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) {
+      if (c === '"' && text[i + 1] === '"') (field += '"'), i++;
+      else if (c === '"') quoted = false;
+      else field += c;
+    } else if (c === '"') quoted = true;
+    else if (c === ',') row.push(field), (field = '');
+    else if (c === '\n' || c === '\r') {
+      if (c === '\r' && text[i + 1] === '\n') i++;
+      row.push(field), rows.push(row), (row = []), (field = '');
+    } else field += c;
+  }
+  if (field !== '' || row.length) row.push(field), rows.push(row);
+  const nonEmpty = rows.filter((r) => r.some((f) => f.trim() !== ''));
+  const [header, ...body] = nonEmpty;
+  if (!header) return [];
+  const keys = header.map((h) => h.trim());
+  // line = spreadsheet row number, for error messages
+  return body.map((r, i) => ({ line: i + 2, ...Object.fromEntries(keys.map((k, j) => [k, (r[j] ?? '').trim()])) }));
+}
+
+const readSheet = (name) => parseCsv(readFileSync(join(CONTENT, name), 'utf8'));
+
+// ---- Validation + shaping -------------------------------------------------------
+
+const list = (s) => s.split('|').map((x) => x.trim()).filter(Boolean);
+const int = (s) => (s === '' ? null : Number.parseInt(s, 10));
+const euros = (s) => (s === '' ? null : Number(s.replace(/\s|€/g, '').replace(',', '.')));
+const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+const WEEKDAYS = new Set(['L', 'M', 'X', 'J', 'V', 'S', 'D']);
+
+export function buildContent({ programs: pRows, exercises: eRows, schedule: sRows }) {
+  const errors = [];
+  const warnings = [];
+  const err = (sheet, line, msg) => errors.push(`${sheet}:${line}  ${msg}`);
+  const warn = (sheet, line, msg) => warnings.push(`${sheet}:${line}  ${msg}`);
+
+  // programs
+  const programs = new Map();
+  pRows.forEach((r, i) => {
+    const at = (m) => err('programs.csv', r.line, m);
+    if (!SLUG.test(r.id)) return at(`id "${r.id}" must be lowercase letters, numbers and dashes`);
+    if (programs.has(r.id)) return at(`id "${r.id}" is repeated`);
+    for (const k of ['title', 'subtitle', 'description']) if (!r[k]) at(`${k} is empty`);
+    if (r.description && r.description.length < 10) at('description must be at least 10 characters');
+    const category = r.category.toUpperCase();
+    if (!['LOWER', 'UPPER'].includes(category)) at(`category must be LOWER or UPPER, not "${r.category}"`);
+    const months = int(r.months);
+    if (!months || months < 1) at('months must be 1 or more');
+    const daysPerWeek = int(r.days_per_week);
+    if (daysPerWeek !== null && !(daysPerWeek >= 1 && daysPerWeek <= 7)) at('days_per_week must be 1 to 7');
+    const suggested = list(r.suggested_days ?? '').map((d) => d.toUpperCase());
+    for (const d of suggested) if (!WEEKDAYS.has(d)) at(`suggested_days: "${d}" is not one of L M X J V S D`);
+    const price = euros(r.price_eur ?? '');
+    if (price !== null && Number.isNaN(price)) at(`price_eur "${r.price_eur}" is not a number`);
+    programs.set(r.id, {
+      slug: r.id,
+      title: r.title,
+      subtitle: r.subtitle,
+      description: r.description,
+      type_of_content: category,
+      label: r.label || null,
+      summary: r.summary || null,
+      equipment: r.equipment || null,
+      days_per_week: daysPerWeek,
+      suggested_days: suggested,
+      min_rest_hours: int(r.min_rest_hours ?? ''),
+      price_eur: price,
+      tags: list(r.tags ?? '').map((t) => t.toLowerCase()),
+      is_featured: /^(yes|si|sí|true|1|x)$/i.test(r.featured ?? ''),
+      position: i + 1,
+      months,
+    });
+  });
+
+  // exercises
+  const exercises = new Map();
+  eRows.forEach((r) => {
+    const at = (m) => err('exercises.csv', r.line, m);
+    if (!SLUG.test(r.id)) return at(`id "${r.id}" must be lowercase letters, numbers and dashes`);
+    if (exercises.has(r.id)) return at(`id "${r.id}" is repeated`);
+    if (!r.title) at('title is empty');
+    exercises.set(r.id, {
+      slug: r.id,
+      title: r.title,
+      cues: list(r.cues ?? ''),
+      tutorial_summary: r.tutorial_summary || null,
+      demo_video: r.demo_video || null,
+      tutorial_video: r.tutorial_video || null,
+    });
+  });
+
+  // schedule: one workout per (program, week range, day)
+  const workouts = new Map(); // slug -> workout
+  const slots = new Map(); // `${program}|${week}|${day}` -> workout slug
+  const exerciseCategory = new Map();
+  for (const r of sRows) {
+    const at = (m) => err('schedule.csv', r.line, m);
+    const program = programs.get(r.program_id);
+    if (!program) {
+      at(`program_id "${r.program_id}" is not in programs.csv`);
+      continue;
+    }
+    const m = r.weeks.match(/^(\d+)(?:\s*-\s*(\d+))?$/);
+    if (!m) {
+      at(`weeks "${r.weeks}" must be a number (5) or a range (1-4)`);
+      continue;
+    }
+    const from = Number(m[1]);
+    const to = Number(m[2] ?? m[1]);
+    const maxWeek = (program.months ?? 0) * WEEKS_PER_MONTH;
+    if (from < 1 || to < from) at(`weeks "${r.weeks}" is not a valid range`);
+    if (to > maxWeek) at(`week ${to} is past the end of a ${program.months}-month program (${maxWeek} weeks)`);
+    const day = int(r.day);
+    if (!day || day < 1 || day > 7) {
+      at(`day "${r.day}" must be 1 to 7`);
+      continue;
+    }
+    const exercise = exercises.get(r.exercise_id);
+    if (!exercise) at(`exercise_id "${r.exercise_id}" is not in exercises.csv`);
+    else if (!exerciseCategory.has(r.exercise_id)) exerciseCategory.set(r.exercise_id, program.type_of_content);
+    const order = int(r.order);
+    if (!order || order < 1) at(`order "${r.order}" must be 1 or more`);
+    const sets = int(r.sets);
+    if (r.sets !== '' && !(sets >= 1)) at(`sets "${r.sets}" must be 1 or more`);
+    const rest = int(r.rest_seconds);
+    if (r.rest_seconds !== '' && !(rest >= 0)) at(`rest_seconds "${r.rest_seconds}" must be 0 or more`);
+
+    const slug = `${program.slug}-w${from}${to > from ? `-${to}` : ''}-d${day}`;
+    let w = workouts.get(slug);
+    if (!w) {
+      if (!r.day_title) at('day_title is empty');
+      w = {
+        slug,
+        program: program.slug,
+        weeks: [from, to],
+        day,
+        title: r.day_title,
+        subtitle: r.day_subtitle ?? '',
+        description: r.day_description || null,
+        minutes: int(r.minutes ?? ''),
+        type_of_content: program.type_of_content,
+        exercises: [],
+        line: r.line,
+      };
+      workouts.set(slug, w);
+      for (let wk = from; wk <= to; wk++) {
+        const key = `${program.slug}|${wk}|${day}`;
+        const taken = slots.get(key);
+        if (taken) at(`week ${wk} day ${day} is already scheduled by another row group (${taken})`);
+        else slots.set(key, slug);
+      }
+    } else if (w.title !== r.day_title) {
+      warn('schedule.csv', r.line, `day_title "${r.day_title}" differs from "${w.title}" on line ${w.line}; using the first`);
+    }
+    if (order && w.exercises.some((e) => e.position === order))
+      at(`order ${order} is repeated in ${program.slug} weeks ${r.weeks} day ${day}`);
+    w.exercises.push({
+      position: order,
+      exercise: r.exercise_id,
+      sets,
+      reps: r.reps || null,
+      rest_seconds: rest,
+      load: r.load || null,
+    });
+  }
+
+  for (const w of workouts.values()) w.exercises.sort((a, b) => a.position - b.position);
+
+  for (const p of programs.values()) {
+    const weeks = new Set([...slots.keys()].filter((k) => k.startsWith(`${p.slug}|`)).map((k) => Number(k.split('|')[1])));
+    if (!weeks.size) warnings.push(`programs.csv  "${p.slug}" has no rows in schedule.csv yet`);
+    else {
+      const missing = [];
+      for (let wk = 1; wk <= p.months * WEEKS_PER_MONTH; wk++) if (!weeks.has(wk)) missing.push(wk);
+      if (missing.length) warnings.push(`schedule.csv  "${p.slug}" has no sessions in week(s) ${missing.join(', ')}`);
+    }
+  }
+  for (const id of exercises.keys())
+    if (!exerciseCategory.has(id)) warnings.push(`exercises.csv  "${id}" is not used in schedule.csv`);
+
+  return { programs, exercises, exerciseCategory, workouts, slots, errors, warnings };
+}
+
+// ---- Upload ---------------------------------------------------------------------
+
+async function apply(content, { prune }) {
+  const { createClient } = await import('@supabase/supabase-js');
+  const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) throw new Error('Set EXPO_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (e.g. in .env.local)');
+  const db = createClient(url, key, { auth: { persistSession: false } });
+  const q = async (promise) => {
+    const { data, error } = await promise;
+    if (error) throw new Error(error.message);
+    return data;
+  };
+
+  // exercises
+  const exerciseRows = [...content.exercises.values()].map((e) => ({
+    slug: e.slug,
+    title: e.title,
+    cues: e.cues,
+    tutorial_summary: e.tutorial_summary,
+    type_of_content: content.exerciseCategory.get(e.slug) ?? 'LOWER',
+  }));
+  const exerciseIds = new Map(
+    (await q(db.from('exercises').upsert(exerciseRows, { onConflict: 'slug' }).select('id, slug'))).map((r) => [r.slug, r.id])
+  );
+
+  // workouts
+  const workoutRows = [...content.workouts.values()].map((w) => ({
+    slug: w.slug,
+    title: w.title,
+    subtitle: w.subtitle,
+    description: w.description,
+    minutes: w.minutes,
+    type_of_content: w.type_of_content,
+  }));
+  const workoutIds = new Map(
+    workoutRows.length
+      ? (await q(db.from('workouts').upsert(workoutRows, { onConflict: 'slug' }).select('id, slug'))).map((r) => [r.slug, r.id])
+      : []
+  );
+
+  // workout_exercises: replaced wholesale per workout (nothing user-owned points at them)
+  if (workoutIds.size) {
+    await q(db.from('workout_exercises').delete().in('workout_id', [...workoutIds.values()]));
+    const rows = [...content.workouts.values()].flatMap((w) =>
+      w.exercises.map((e) => ({
+        workout_id: workoutIds.get(w.slug),
+        exercise_id: exerciseIds.get(e.exercise),
+        position: e.position,
+        sets: e.sets,
+        reps: e.reps,
+        rest_seconds: e.rest_seconds,
+        load: e.load,
+      }))
+    );
+    if (rows.length) await q(db.from('workout_exercises').insert(rows));
+  }
+
+  // programs
+  const programRows = [...content.programs.values()].map(({ months, ...p }) => p);
+  const programIds = new Map(
+    (await q(db.from('programs').upsert(programRows, { onConflict: 'slug' }).select('id, slug'))).map((r) => [r.slug, r.id])
+  );
+
+  // months -> weeks -> days, per program
+  for (const p of content.programs.values()) {
+    const programId = programIds.get(p.slug);
+    const slots = [...content.slots.entries()]
+      .filter(([k]) => k.startsWith(`${p.slug}|`))
+      .map(([k, workout]) => {
+        const [, week, day] = k.split('|').map(Number);
+        return { week, day, workout };
+      });
+
+    const monthPositions = [...new Set(slots.map((s) => Math.ceil(s.week / WEEKS_PER_MONTH)))].sort((a, b) => a - b);
+    const months = monthPositions.length
+      ? await q(
+          db
+            .from('program_months')
+            .upsert(monthPositions.map((position) => ({ program_id: programId, position, title: `Mes ${position}` })), {
+              onConflict: 'program_id,position',
+            })
+            .select('id, position')
+        )
+      : [];
+    const monthId = new Map(months.map((m) => [m.position, m.id]));
+
+    const weekNumbers = [...new Set(slots.map((s) => s.week))].sort((a, b) => a - b);
+    const weekRows = weekNumbers.map((wk) => ({
+      month_id: monthId.get(Math.ceil(wk / WEEKS_PER_MONTH)),
+      position: ((wk - 1) % WEEKS_PER_MONTH) + 1,
+      title: `Semana ${wk}`,
+    }));
+    const weeks = weekRows.length
+      ? await q(db.from('program_weeks').upsert(weekRows, { onConflict: 'month_id,position' }).select('id, month_id, position'))
+      : [];
+    const weekId = new Map(weeks.map((w) => [`${w.month_id}|${w.position}`, w.id]));
+    const weekIdOf = (wk) => weekId.get(`${monthId.get(Math.ceil(wk / WEEKS_PER_MONTH))}|${((wk - 1) % WEEKS_PER_MONTH) + 1}`);
+
+    const dayRows = slots.map((s) => ({ week_id: weekIdOf(s.week), day_of_week: s.day, workout_id: workoutIds.get(s.workout) }));
+    const days = dayRows.length
+      ? await q(db.from('program_days').upsert(dayRows, { onConflict: 'week_id,day_of_week' }).select('id'))
+      : [];
+
+    // Remove structure the sheet no longer has (cascades to their progress rows).
+    const keepDays = new Set(days.map((d) => d.id));
+    const keepWeeks = new Set(weeks.map((w) => w.id));
+    const keepMonths = new Set(months.map((m) => m.id));
+    const existingMonths = await q(db.from('program_months').select('id').eq('program_id', programId));
+    const existingWeeks = existingMonths.length
+      ? await q(db.from('program_weeks').select('id').in('month_id', existingMonths.map((m) => m.id)))
+      : [];
+    const existingDays = existingWeeks.length
+      ? await q(db.from('program_days').select('id').in('week_id', existingWeeks.map((w) => w.id)))
+      : [];
+    const staleDays = existingDays.map((d) => d.id).filter((id) => !keepDays.has(id));
+    const staleWeeks = existingWeeks.map((w) => w.id).filter((id) => !keepWeeks.has(id));
+    const staleMonths = existingMonths.map((m) => m.id).filter((id) => !keepMonths.has(id));
+    if (staleDays.length) await q(db.from('program_days').delete().in('id', staleDays));
+    if (staleWeeks.length) await q(db.from('program_weeks').delete().in('id', staleWeeks));
+    if (staleMonths.length) await q(db.from('program_months').delete().in('id', staleMonths));
+    if (staleDays.length) console.log(`  ${p.slug}: removed ${staleDays.length} day(s) no longer in the sheet`);
+  }
+
+  // Workouts generated for a program but no longer in the sheet.
+  for (const p of content.programs.values()) {
+    const existing = await q(db.from('workouts').select('id, slug').like('slug', `${p.slug}-w%`));
+    const stale = existing.filter((w) => !content.workouts.has(w.slug)).map((w) => w.id);
+    if (stale.length) await q(db.from('workouts').delete().in('id', stale));
+  }
+
+  if (prune) {
+    const all = await q(db.from('programs').select('id, slug, title'));
+    const stale = all.filter((p) => !content.programs.has(p.slug));
+    for (const p of stale) console.log(`  pruning program "${p.title}" (${p.slug})`);
+    if (stale.length) await q(db.from('programs').delete().in('id', stale.map((p) => p.id)));
+  }
+}
+
+// ---- CLI --------------------------------------------------------------------------
+
+async function main() {
+  const args = new Set(process.argv.slice(2));
+  const content = buildContent({
+    programs: readSheet('programs.csv'),
+    exercises: readSheet('exercises.csv'),
+    schedule: readSheet('schedule.csv'),
+  });
+
+  for (const p of content.programs.values()) {
+    const ws = [...content.workouts.values()].filter((w) => w.program === p.slug);
+    const days = [...content.slots.keys()].filter((k) => k.startsWith(`${p.slug}|`)).length;
+    console.log(`${p.slug}: ${p.months} month(s), ${days} training day(s) from ${ws.length} distinct session(s)`);
+  }
+  console.log(`${content.exercises.size} exercise(s)`);
+  for (const w of content.warnings) console.warn(`warning  ${w}`);
+  for (const e of content.errors) console.error(`error    ${e}`);
+  if (content.errors.length) {
+    console.error(`\n${content.errors.length} error(s); nothing was uploaded.`);
+    process.exit(1);
+  }
+  if (!args.has('--apply')) {
+    console.log('\nValid. Run with --apply to upload.');
+    return;
+  }
+  await apply(content, { prune: args.has('--prune') });
+  console.log('\nUploaded.');
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  main().catch((e) => {
+    console.error(e.message ?? e);
+    process.exit(1);
+  });
+}
