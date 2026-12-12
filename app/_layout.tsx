@@ -16,8 +16,11 @@ import { ContentProvider } from '../context/Content';
 import { SessionProvider } from '../context/Session';
 import { PurchasesProvider } from '../context/Purchases';
 import { colors } from '../constants/theme';
+import { listenForAuthLinks } from '../lib/authLinks';
 
 SplashScreen.preventAutoHideAsync();
+// Before any screen mounts, so links from auth emails are never missed.
+listenForAuthLinks();
 
 export default function Layout() {
   const [fontsLoaded] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, Inter_800ExtraBold });
@@ -42,6 +45,9 @@ export default function Layout() {
             <Stack.Screen name="tutorial/[exerciseId]" options={{ presentation: 'fullScreenModal' }} />
             <Stack.Screen name="subscription" />
             <Stack.Screen name="settings" />
+            <Stack.Screen name="forgot-password" />
+            <Stack.Screen name="reset-password" options={{ gestureEnabled: false }} />
+            <Stack.Screen name="auth/callback" options={{ gestureEnabled: false }} />
             <Stack.Screen name="modal" options={{ presentation: 'transparentModal', animation: 'fade' }} />
             <Stack.Screen name="+not-found" options={{ headerShown: true }} />
           </Stack>
