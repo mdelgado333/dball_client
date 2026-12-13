@@ -160,5 +160,6 @@ describe('formatting', () => {
 
   it('builds a dosage without empty parts', () => {
     expect(dosageOf({ sets: 3, reps: '8 reps por pierna', restSeconds: 0 })).toBe('3 × 8 reps por pierna');
+    expect(dosageOf({ sets: 1, reps: '', restSeconds: 0, load: 'Cajón de 20 cm' })).toBe('Cajón de 20 cm');
   });
 });

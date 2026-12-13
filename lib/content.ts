@@ -78,7 +78,7 @@ export const formatEuros = (amount: number) => `${amount.toFixed(2).replace('.',
 const repsLabel = (reps: string) => (/^\d+$/.test(reps) ? `${reps} reps` : reps);
 
 export function dosageOf(e: Pick<Exercise, 'sets' | 'reps' | 'restSeconds' | 'load'>): string {
-  return [`${e.sets} × ${e.reps}`, e.load, e.restSeconds ? `${e.restSeconds} s descanso` : undefined].filter(Boolean).join(' · ');
+  return [e.reps ? `${e.sets} × ${e.reps}` : undefined, e.load, e.restSeconds ? `${e.restSeconds} s descanso` : undefined].filter(Boolean).join(' · ');
 }
 
 // ---- Lookups ----------------------------------------------------------------------
