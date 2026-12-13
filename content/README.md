@@ -48,7 +48,7 @@ program: replace or delete them.
 | sets | number of sets |
 | reps | free text: `6 reps`, `8 reps por pierna`, `30 s` |
 | rest_seconds | rest between sets in seconds, `0` for none |
-| load | optional weight guidance: `70%` (of the 1RM), `RPE 8` (effort 1–10), `RIR 2` (reps in reserve), `20 kg`, or empty for bodyweight |
+| load | optional, free text shown after the reps: weight (`70%` of the 1RM, `RPE 8`, `20 kg`), box height for jumps (`Cajón de 40 cm`), or a progression note. Empty for bodyweight |
 
 Weeks are numbered through the whole program (a 3-month program has weeks 1–12).
 

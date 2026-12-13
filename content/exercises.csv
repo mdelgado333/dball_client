@@ -1,3 +1,18 @@
 id,title,cues,demo_video,tutorial_video,tutorial_summary
-box-jumps,Saltos al cajón,"Aterriza en silencio, con las rodillas alineadas|Baja del cajón andando, no saltando",box-jumps-demo.mp4,box-jumps-tutorial.mp4,Altura del cajón y cómo aterrizar sin impacto
-pogo-jumps,Pogo jumps,"Rodillas casi rectas, rebota desde el tobillo|Contacto con el suelo lo más corto posible",pogo-jumps-demo.mp4,pogo-jumps-tutorial.mp4,Cómo rebotar desde el tobillo sin doblar las rodillas
+sentadilla-cuarta-isometrica,Sentadilla cuarta isométrica,,,,
+split-isometrico,Split isométrico,,,,
+caidas,Caídas,Déjate caer desde el cajón y aterriza con los dos pies,,,
+caidas-1-pie,Caídas a 1 pie,Déjate caer desde el cajón y aterriza sobre un pie,,,
+caida-pausa-salto,Caída + pausa + salto,Pausa hasta perder la energía elástica|Salta a la misma altura desde la que caes,,,
+caida-pausa-salto-1-pie,Caída + pausa + salto a 1 pie,Pausa hasta perder la energía elástica|Salta a la misma altura desde la que caes,,,
+caida-rebote,Caída + rebote,Aprovecha la máxima energía elástica|Salta a la misma altura desde la que caes,,,
+caida-rebote-1-pie,Caída + rebote a 1 pie,Aprovecha la máxima energía elástica|Salta a la misma altura desde la que caes,,,
+caida-salto-explosivo,Caída + salto explosivo,Salta explosivo en cuanto tocas el suelo,,,
+caida-salto-explosivo-1-pie,Caída + salto explosivo a 1 pie,Salta explosivo en cuanto tocas el suelo,,,
+sentadilla-cuarta-pines,Sentadilla cuarta con pines,,,,
+sentadilla-media-pines,Sentadilla media con pines,,,,
+sentadilla-media-explosiva,Sentadilla media explosiva sin pines,,,,
+sentadilla-cuarta-caida,Sentadilla cuarta dejándote caer,,,,
+split-pines,Split con pines,,,,
+split-explosivo,Split explosivo,,,,
+step-up,Step up,,,,

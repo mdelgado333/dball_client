@@ -1,3 +1,161 @@
 program_id,weeks,day,day_title,day_subtitle,day_description,minutes,order,exercise_id,sets,reps,rest_seconds,load
-painkillers,1-4,1,Fuerza reactiva,Rebote y aterrizaje,Saltos cortos y fuerza excéntrica para que tus rodillas aguanten cada aterrizaje.,40,1,box-jumps,4,6 reps,90,
-painkillers,1-4,1,Fuerza reactiva,Rebote y aterrizaje,Saltos cortos y fuerza excéntrica para que tus rodillas aguanten cada aterrizaje.,40,2,pogo-jumps,3,20 reps,60,RPE 7
+painkillers-home,1,1,Bilateral,Isométrico y saltos,,,1,sentadilla-cuarta-isometrica,,,,Progresión: de puntillas
+painkillers-home,1,1,Bilateral,Isométrico y saltos,,,2,caidas,2,20,,Cajón de 20 cm
+painkillers-home,1,2,Unilateral,Isométrico y saltos,,,1,split-isometrico,,,,"Progresión: rodilla por delante de las puntas, luego levanta el talón"
+painkillers-home,1,2,Unilateral,Isométrico y saltos,,,2,caidas-1-pie,2,20,,Cajón de 10 cm
+painkillers-home,2,1,Bilateral,Isométrico y saltos,,,1,sentadilla-cuarta-isometrica,,,,Progresión: de puntillas
+painkillers-home,2,1,Bilateral,Isométrico y saltos,,,2,caidas,3,12,,Cajón de 40 cm
+painkillers-home,2,2,Unilateral,Isométrico y saltos,,,1,split-isometrico,,,,"Progresión: rodilla por delante de las puntas, luego levanta el talón"
+painkillers-home,2,2,Unilateral,Isométrico y saltos,,,2,caidas-1-pie,3,12,,Cajón de 20 cm
+painkillers-home,3,1,Bilateral,Isométrico y saltos,,,1,sentadilla-cuarta-isometrica,,,,Progresión: de puntillas
+painkillers-home,3,1,Bilateral,Isométrico y saltos,,,2,caidas,4,8,,Cajón de 60 cm
+painkillers-home,3,2,Unilateral,Isométrico y saltos,,,1,split-isometrico,,,,"Progresión: rodilla por delante de las puntas, luego levanta el talón"
+painkillers-home,3,2,Unilateral,Isométrico y saltos,,,2,caidas-1-pie,4,8,,Cajón de 30 cm
+painkillers-home,4,1,Bilateral,Isométrico y saltos,,,1,sentadilla-cuarta-isometrica,,,,Progresión: de puntillas
+painkillers-home,4,1,Bilateral,Isométrico y saltos,,,2,caidas,5,5,,Cajón de 80 cm
+painkillers-home,4,2,Unilateral,Isométrico y saltos,,,1,split-isometrico,,,,"Progresión: rodilla por delante de las puntas, luego levanta el talón"
+painkillers-home,4,2,Unilateral,Isométrico y saltos,,,2,caidas-1-pie,5,5,,Cajón de 40 cm
+painkillers-home,5,1,Bilateral,Isométrico y saltos,,,1,sentadilla-cuarta-isometrica,,,,Progresión: de puntillas
+painkillers-home,5,1,Bilateral,Isométrico y saltos,,,2,caida-pausa-salto,2,20,,Cajón de 15 cm
+painkillers-home,5,2,Unilateral,Isométrico y saltos,,,1,split-isometrico,,,,"Progresión: rodilla por delante de las puntas, luego levanta el talón"
+painkillers-home,5,2,Unilateral,Isométrico y saltos,,,2,caida-pausa-salto-1-pie,2,20,,Cajón de 10 cm
+painkillers-home,6,1,Bilateral,Isométrico y saltos,,,1,sentadilla-cuarta-isometrica,,,,Progresión: de puntillas
+painkillers-home,6,1,Bilateral,Isométrico y saltos,,,2,caida-pausa-salto,3,12,,Cajón de 30 cm
+painkillers-home,6,2,Unilateral,Isométrico y saltos,,,1,split-isometrico,,,,"Progresión: rodilla por delante de las puntas, luego levanta el talón"
+painkillers-home,6,2,Unilateral,Isométrico y saltos,,,2,caida-pausa-salto-1-pie,3,12,,Cajón de 20 cm
+painkillers-home,7,1,Bilateral,Isométrico y saltos,,,1,sentadilla-cuarta-isometrica,,,,Progresión: de puntillas
+painkillers-home,7,1,Bilateral,Isométrico y saltos,,,2,caida-pausa-salto,4,8,,Cajón de 45 cm
+painkillers-home,7,2,Unilateral,Isométrico y saltos,,,1,split-isometrico,,,,"Progresión: rodilla por delante de las puntas, luego levanta el talón"
+painkillers-home,7,2,Unilateral,Isométrico y saltos,,,2,caida-pausa-salto-1-pie,4,8,,Cajón de 30 cm
+painkillers-home,8,1,Bilateral,Isométrico y saltos,,,1,sentadilla-cuarta-isometrica,,,,Progresión: de puntillas
+painkillers-home,8,1,Bilateral,Isométrico y saltos,,,2,caida-pausa-salto,5,5,,Cajón de 60 cm
+painkillers-home,8,2,Unilateral,Isométrico y saltos,,,1,split-isometrico,,,,"Progresión: rodilla por delante de las puntas, luego levanta el talón"
+painkillers-home,8,2,Unilateral,Isométrico y saltos,,,2,caida-pausa-salto-1-pie,5,5,,Cajón de 40 cm
+painkillers-home,9,1,Bilateral,Isométrico y saltos,,,1,sentadilla-cuarta-isometrica,,,,Progresión: de puntillas
+painkillers-home,9,1,Bilateral,Isométrico y saltos,,,2,caida-rebote,2,20,,Cajón de 20 cm
+painkillers-home,9,2,Unilateral,Isométrico y saltos,,,1,split-isometrico,,,,"Progresión: rodilla por delante de las puntas, luego levanta el talón"
+painkillers-home,9,2,Unilateral,Isométrico y saltos,,,2,caida-rebote-1-pie,2,20,,Cajón de 10 cm
+painkillers-home,10,1,Bilateral,Isométrico y saltos,,,1,sentadilla-cuarta-isometrica,,,,Progresión: de puntillas
+painkillers-home,10,1,Bilateral,Isométrico y saltos,,,2,caida-rebote,3,12,,Cajón de 40 cm
+painkillers-home,10,2,Unilateral,Isométrico y saltos,,,1,split-isometrico,,,,"Progresión: rodilla por delante de las puntas, luego levanta el talón"
+painkillers-home,10,2,Unilateral,Isométrico y saltos,,,2,caida-rebote-1-pie,3,12,,Cajón de 20 cm
+painkillers-home,11,1,Bilateral,Isométrico y saltos,,,1,sentadilla-cuarta-isometrica,,,,Progresión: de puntillas
+painkillers-home,11,1,Bilateral,Isométrico y saltos,,,2,caida-rebote,4,8,,Cajón de 60 cm
+painkillers-home,11,2,Unilateral,Isométrico y saltos,,,1,split-isometrico,,,,"Progresión: rodilla por delante de las puntas, luego levanta el talón"
+painkillers-home,11,2,Unilateral,Isométrico y saltos,,,2,caida-rebote-1-pie,4,8,,Cajón de 30 cm
+painkillers-home,12,1,Bilateral,Isométrico y saltos,,,1,sentadilla-cuarta-isometrica,,,,Progresión: de puntillas
+painkillers-home,12,1,Bilateral,Isométrico y saltos,,,2,caida-rebote,5,5,,Cajón de 80 cm
+painkillers-home,12,2,Unilateral,Isométrico y saltos,,,1,split-isometrico,,,,"Progresión: rodilla por delante de las puntas, luego levanta el talón"
+painkillers-home,12,2,Unilateral,Isométrico y saltos,,,2,caida-rebote-1-pie,5,5,,Cajón de 40 cm
+painkillers-home,13,1,Bilateral,Isométrico y saltos,,,1,sentadilla-cuarta-isometrica,,,,Progresión: de puntillas
+painkillers-home,13,1,Bilateral,Isométrico y saltos,,,2,caida-salto-explosivo,2,20,,Cajón de 10 cm
+painkillers-home,13,2,Unilateral,Isométrico y saltos,,,1,split-isometrico,,,,"Progresión: rodilla por delante de las puntas, luego levanta el talón"
+painkillers-home,13,2,Unilateral,Isométrico y saltos,,,2,caida-salto-explosivo-1-pie,2,20,,Cajón de 5 cm
+painkillers-home,14,1,Bilateral,Isométrico y saltos,,,1,sentadilla-cuarta-isometrica,,,,Progresión: de puntillas
+painkillers-home,14,1,Bilateral,Isométrico y saltos,,,2,caida-salto-explosivo,3,12,,Cajón de 20 cm
+painkillers-home,14,2,Unilateral,Isométrico y saltos,,,1,split-isometrico,,,,"Progresión: rodilla por delante de las puntas, luego levanta el talón"
+painkillers-home,14,2,Unilateral,Isométrico y saltos,,,2,caida-salto-explosivo-1-pie,3,12,,Cajón de 10 cm
+painkillers-home,15,1,Bilateral,Isométrico y saltos,,,1,sentadilla-cuarta-isometrica,,,,Progresión: de puntillas
+painkillers-home,15,1,Bilateral,Isométrico y saltos,,,2,caida-salto-explosivo,4,8,,Cajón de 30 cm
+painkillers-home,15,2,Unilateral,Isométrico y saltos,,,1,split-isometrico,,,,"Progresión: rodilla por delante de las puntas, luego levanta el talón"
+painkillers-home,15,2,Unilateral,Isométrico y saltos,,,2,caida-salto-explosivo-1-pie,4,8,,Cajón de 15 cm
+painkillers-home,16,1,Bilateral,Isométrico y saltos,,,1,sentadilla-cuarta-isometrica,,,,Progresión: de puntillas
+painkillers-home,16,1,Bilateral,Isométrico y saltos,,,2,caida-salto-explosivo,5,5,,Cajón de 40 cm
+painkillers-home,16,2,Unilateral,Isométrico y saltos,,,1,split-isometrico,,,,"Progresión: rodilla por delante de las puntas, luego levanta el talón"
+painkillers-home,16,2,Unilateral,Isométrico y saltos,,,2,caida-salto-explosivo-1-pie,5,5,,Cajón de 20 cm
+painkillers-gym,1,1,Bilateral,"Isométrico, fuerza y saltos",,,1,sentadilla-cuarta-isometrica,,,,Progresa añadiendo peso
+painkillers-gym,1,1,Bilateral,"Isométrico, fuerza y saltos",,,2,sentadilla-cuarta-pines,2,20,,50% de tu sentadilla máxima
+painkillers-gym,1,1,Bilateral,"Isométrico, fuerza y saltos",,,3,caidas,2,20,,Cajón de 20 cm
+painkillers-gym,1,2,Unilateral,"Isométrico, fuerza y saltos",,,1,split-isometrico,,,,Progresa añadiendo peso
+painkillers-gym,1,2,Unilateral,"Isométrico, fuerza y saltos",,,2,split-pines,2,20,,"37,5% de tu sentadilla máxima"
+painkillers-gym,1,2,Unilateral,"Isométrico, fuerza y saltos",,,3,caidas-1-pie,2,20,,Cajón de 10 cm
+painkillers-gym,2,1,Bilateral,"Isométrico, fuerza y saltos",,,1,sentadilla-cuarta-isometrica,,,,Progresa añadiendo peso
+painkillers-gym,2,1,Bilateral,"Isométrico, fuerza y saltos",,,2,sentadilla-cuarta-pines,3,12,,60% de tu sentadilla máxima
+painkillers-gym,2,1,Bilateral,"Isométrico, fuerza y saltos",,,3,caidas,3,12,,Cajón de 40 cm
+painkillers-gym,2,2,Unilateral,"Isométrico, fuerza y saltos",,,1,split-isometrico,,,,Progresa añadiendo peso
+painkillers-gym,2,2,Unilateral,"Isométrico, fuerza y saltos",,,2,split-pines,3,12,,45% de tu sentadilla máxima
+painkillers-gym,2,2,Unilateral,"Isométrico, fuerza y saltos",,,3,caidas-1-pie,3,12,,Cajón de 20 cm
+painkillers-gym,3,1,Bilateral,"Isométrico, fuerza y saltos",,,1,sentadilla-cuarta-isometrica,,,,Progresa añadiendo peso
+painkillers-gym,3,1,Bilateral,"Isométrico, fuerza y saltos",,,2,sentadilla-cuarta-pines,4,8,,70% de tu sentadilla máxima
+painkillers-gym,3,1,Bilateral,"Isométrico, fuerza y saltos",,,3,caidas,4,8,,Cajón de 60 cm
+painkillers-gym,3,2,Unilateral,"Isométrico, fuerza y saltos",,,1,split-isometrico,,,,Progresa añadiendo peso
+painkillers-gym,3,2,Unilateral,"Isométrico, fuerza y saltos",,,2,split-pines,4,8,,"52,5% de tu sentadilla máxima"
+painkillers-gym,3,2,Unilateral,"Isométrico, fuerza y saltos",,,3,caidas-1-pie,4,8,,Cajón de 30 cm
+painkillers-gym,4,1,Bilateral,"Isométrico, fuerza y saltos",,,1,sentadilla-cuarta-isometrica,,,,Progresa añadiendo peso
+painkillers-gym,4,1,Bilateral,"Isométrico, fuerza y saltos",,,2,sentadilla-cuarta-pines,5,5,,80% de tu sentadilla máxima
+painkillers-gym,4,1,Bilateral,"Isométrico, fuerza y saltos",,,3,caidas,5,5,,Cajón de 80 cm
+painkillers-gym,4,2,Unilateral,"Isométrico, fuerza y saltos",,,1,split-isometrico,,,,Progresa añadiendo peso
+painkillers-gym,4,2,Unilateral,"Isométrico, fuerza y saltos",,,2,split-pines,5,5,,60% de tu sentadilla máxima
+painkillers-gym,4,2,Unilateral,"Isométrico, fuerza y saltos",,,3,caidas-1-pie,5,5,,Cajón de 40 cm
+painkillers-gym,5,1,Bilateral,"Isométrico, fuerza y saltos",,,1,sentadilla-cuarta-isometrica,,,,Progresa añadiendo peso
+painkillers-gym,5,1,Bilateral,"Isométrico, fuerza y saltos",,,2,sentadilla-media-pines,2,20,,50% de tu sentadilla máxima
+painkillers-gym,5,1,Bilateral,"Isométrico, fuerza y saltos",,,3,caida-pausa-salto,2,20,,Cajón de 15 cm
+painkillers-gym,5,2,Unilateral,"Isométrico, fuerza y saltos",,,1,split-isometrico,,,,Progresa añadiendo peso
+painkillers-gym,5,2,Unilateral,"Isométrico, fuerza y saltos",,,2,split-pines,2,20,,"37,5% de tu sentadilla máxima"
+painkillers-gym,5,2,Unilateral,"Isométrico, fuerza y saltos",,,3,caida-pausa-salto-1-pie,2,20,,Cajón de 10 cm
+painkillers-gym,6,1,Bilateral,"Isométrico, fuerza y saltos",,,1,sentadilla-cuarta-isometrica,,,,Progresa añadiendo peso
+painkillers-gym,6,1,Bilateral,"Isométrico, fuerza y saltos",,,2,sentadilla-media-pines,3,12,,60% de tu sentadilla máxima
+painkillers-gym,6,1,Bilateral,"Isométrico, fuerza y saltos",,,3,caida-pausa-salto,3,12,,Cajón de 30 cm
+painkillers-gym,6,2,Unilateral,"Isométrico, fuerza y saltos",,,1,split-isometrico,,,,Progresa añadiendo peso
+painkillers-gym,6,2,Unilateral,"Isométrico, fuerza y saltos",,,2,split-pines,3,12,,45% de tu sentadilla máxima
+painkillers-gym,6,2,Unilateral,"Isométrico, fuerza y saltos",,,3,caida-pausa-salto-1-pie,3,12,,Cajón de 20 cm
+painkillers-gym,7,1,Bilateral,"Isométrico, fuerza y saltos",,,1,sentadilla-cuarta-isometrica,,,,Progresa añadiendo peso
+painkillers-gym,7,1,Bilateral,"Isométrico, fuerza y saltos",,,2,sentadilla-media-pines,4,8,,70% de tu sentadilla máxima
+painkillers-gym,7,1,Bilateral,"Isométrico, fuerza y saltos",,,3,caida-pausa-salto,4,8,,Cajón de 45 cm
+painkillers-gym,7,2,Unilateral,"Isométrico, fuerza y saltos",,,1,split-isometrico,,,,Progresa añadiendo peso
+painkillers-gym,7,2,Unilateral,"Isométrico, fuerza y saltos",,,2,split-pines,4,8,,"52,5% de tu sentadilla máxima"
+painkillers-gym,7,2,Unilateral,"Isométrico, fuerza y saltos",,,3,caida-pausa-salto-1-pie,4,8,,Cajón de 30 cm
+painkillers-gym,8,1,Bilateral,"Isométrico, fuerza y saltos",,,1,sentadilla-cuarta-isometrica,,,,Progresa añadiendo peso
+painkillers-gym,8,1,Bilateral,"Isométrico, fuerza y saltos",,,2,sentadilla-media-pines,5,5,,80% de tu sentadilla máxima
+painkillers-gym,8,1,Bilateral,"Isométrico, fuerza y saltos",,,3,caida-pausa-salto,5,5,,Cajón de 60 cm
+painkillers-gym,8,2,Unilateral,"Isométrico, fuerza y saltos",,,1,split-isometrico,,,,Progresa añadiendo peso
+painkillers-gym,8,2,Unilateral,"Isométrico, fuerza y saltos",,,2,split-pines,5,5,,60% de tu sentadilla máxima
+painkillers-gym,8,2,Unilateral,"Isométrico, fuerza y saltos",,,3,caida-pausa-salto-1-pie,5,5,,Cajón de 40 cm
+painkillers-gym,9,1,Bilateral,"Isométrico, fuerza y saltos",,,1,sentadilla-cuarta-isometrica,,,,Progresa añadiendo peso
+painkillers-gym,9,1,Bilateral,"Isométrico, fuerza y saltos",,,2,sentadilla-media-explosiva,2,20,,50% de tu sentadilla máxima
+painkillers-gym,9,1,Bilateral,"Isométrico, fuerza y saltos",,,3,caida-rebote,2,20,,Cajón de 20 cm
+painkillers-gym,9,2,Unilateral,"Isométrico, fuerza y saltos",,,1,split-isometrico,,,,Progresa añadiendo peso
+painkillers-gym,9,2,Unilateral,"Isométrico, fuerza y saltos",,,2,split-explosivo,2,20,,"37,5% de tu sentadilla máxima"
+painkillers-gym,9,2,Unilateral,"Isométrico, fuerza y saltos",,,3,caida-rebote-1-pie,2,20,,Cajón de 10 cm
+painkillers-gym,10,1,Bilateral,"Isométrico, fuerza y saltos",,,1,sentadilla-cuarta-isometrica,,,,Progresa añadiendo peso
+painkillers-gym,10,1,Bilateral,"Isométrico, fuerza y saltos",,,2,sentadilla-media-explosiva,3,12,,60% de tu sentadilla máxima
+painkillers-gym,10,1,Bilateral,"Isométrico, fuerza y saltos",,,3,caida-rebote,3,12,,Cajón de 40 cm
+painkillers-gym,10,2,Unilateral,"Isométrico, fuerza y saltos",,,1,split-isometrico,,,,Progresa añadiendo peso
+painkillers-gym,10,2,Unilateral,"Isométrico, fuerza y saltos",,,2,split-explosivo,3,12,,45% de tu sentadilla máxima
+painkillers-gym,10,2,Unilateral,"Isométrico, fuerza y saltos",,,3,caida-rebote-1-pie,3,12,,Cajón de 20 cm
+painkillers-gym,11,1,Bilateral,"Isométrico, fuerza y saltos",,,1,sentadilla-cuarta-isometrica,,,,Progresa añadiendo peso
+painkillers-gym,11,1,Bilateral,"Isométrico, fuerza y saltos",,,2,sentadilla-media-explosiva,4,8,,70% de tu sentadilla máxima
+painkillers-gym,11,1,Bilateral,"Isométrico, fuerza y saltos",,,3,caida-rebote,4,8,,Cajón de 60 cm
+painkillers-gym,11,2,Unilateral,"Isométrico, fuerza y saltos",,,1,split-isometrico,,,,Progresa añadiendo peso
+painkillers-gym,11,2,Unilateral,"Isométrico, fuerza y saltos",,,2,split-explosivo,4,8,,"52,5% de tu sentadilla máxima"
+painkillers-gym,11,2,Unilateral,"Isométrico, fuerza y saltos",,,3,caida-rebote-1-pie,4,8,,Cajón de 30 cm
+painkillers-gym,12,1,Bilateral,"Isométrico, fuerza y saltos",,,1,sentadilla-cuarta-isometrica,,,,Progresa añadiendo peso
+painkillers-gym,12,1,Bilateral,"Isométrico, fuerza y saltos",,,2,sentadilla-media-explosiva,5,5,,80% de tu sentadilla máxima
+painkillers-gym,12,1,Bilateral,"Isométrico, fuerza y saltos",,,3,caida-rebote,5,5,,Cajón de 80 cm
+painkillers-gym,12,2,Unilateral,"Isométrico, fuerza y saltos",,,1,split-isometrico,,,,Progresa añadiendo peso
+painkillers-gym,12,2,Unilateral,"Isométrico, fuerza y saltos",,,2,split-explosivo,5,5,,60% de tu sentadilla máxima
+painkillers-gym,12,2,Unilateral,"Isométrico, fuerza y saltos",,,3,caida-rebote-1-pie,5,5,,Cajón de 40 cm
+painkillers-gym,13,1,Bilateral,"Isométrico, fuerza y saltos",,,1,sentadilla-cuarta-isometrica,,,,Progresa añadiendo peso
+painkillers-gym,13,1,Bilateral,"Isométrico, fuerza y saltos",,,2,sentadilla-cuarta-caida,2,20,,50% de tu sentadilla máxima
+painkillers-gym,13,1,Bilateral,"Isométrico, fuerza y saltos",,,3,caida-salto-explosivo,2,20,,Cajón de 10 cm
+painkillers-gym,13,2,Unilateral,"Isométrico, fuerza y saltos",,,1,split-isometrico,,,,Progresa añadiendo peso
+painkillers-gym,13,2,Unilateral,"Isométrico, fuerza y saltos",,,2,step-up,2,20,,"37,5% de tu sentadilla máxima"
+painkillers-gym,13,2,Unilateral,"Isométrico, fuerza y saltos",,,3,caida-salto-explosivo-1-pie,2,20,,Cajón de 5 cm
+painkillers-gym,14,1,Bilateral,"Isométrico, fuerza y saltos",,,1,sentadilla-cuarta-isometrica,,,,Progresa añadiendo peso
+painkillers-gym,14,1,Bilateral,"Isométrico, fuerza y saltos",,,2,sentadilla-cuarta-caida,3,12,,60% de tu sentadilla máxima
+painkillers-gym,14,1,Bilateral,"Isométrico, fuerza y saltos",,,3,caida-salto-explosivo,3,12,,Cajón de 20 cm
+painkillers-gym,14,2,Unilateral,"Isométrico, fuerza y saltos",,,1,split-isometrico,,,,Progresa añadiendo peso
+painkillers-gym,14,2,Unilateral,"Isométrico, fuerza y saltos",,,2,step-up,3,12,,45% de tu sentadilla máxima
+painkillers-gym,14,2,Unilateral,"Isométrico, fuerza y saltos",,,3,caida-salto-explosivo-1-pie,3,12,,Cajón de 10 cm
+painkillers-gym,15,1,Bilateral,"Isométrico, fuerza y saltos",,,1,sentadilla-cuarta-isometrica,,,,Progresa añadiendo peso
+painkillers-gym,15,1,Bilateral,"Isométrico, fuerza y saltos",,,2,sentadilla-cuarta-caida,4,8,,70% de tu sentadilla máxima
+painkillers-gym,15,1,Bilateral,"Isométrico, fuerza y saltos",,,3,caida-salto-explosivo,4,8,,Cajón de 30 cm
+painkillers-gym,15,2,Unilateral,"Isométrico, fuerza y saltos",,,1,split-isometrico,,,,Progresa añadiendo peso
+painkillers-gym,15,2,Unilateral,"Isométrico, fuerza y saltos",,,2,step-up,4,8,,"52,5% de tu sentadilla máxima"
+painkillers-gym,15,2,Unilateral,"Isométrico, fuerza y saltos",,,3,caida-salto-explosivo-1-pie,4,8,,Cajón de 15 cm
+painkillers-gym,16,1,Bilateral,"Isométrico, fuerza y saltos",,,1,sentadilla-cuarta-isometrica,,,,Progresa añadiendo peso
+painkillers-gym,16,1,Bilateral,"Isométrico, fuerza y saltos",,,2,sentadilla-cuarta-caida,5,5,,80% de tu sentadilla máxima
+painkillers-gym,16,1,Bilateral,"Isométrico, fuerza y saltos",,,3,caida-salto-explosivo,5,5,,Cajón de 40 cm
+painkillers-gym,16,2,Unilateral,"Isométrico, fuerza y saltos",,,1,split-isometrico,,,,Progresa añadiendo peso
+painkillers-gym,16,2,Unilateral,"Isométrico, fuerza y saltos",,,2,step-up,5,5,,60% de tu sentadilla máxima
+painkillers-gym,16,2,Unilateral,"Isométrico, fuerza y saltos",,,3,caida-salto-explosivo-1-pie,5,5,,Cajón de 20 cm
