@@ -85,6 +85,13 @@ describe('buildCatalog', () => {
     expect(program.id).toBe('painkillers');
   });
 
+  it('keeps coming-soon programs even without training days', () => {
+    const r = rows();
+    const soon = buildCatalog({ ...r, programs: r.programs.map((p) => (p.slug === 'coming-soon' ? { ...p, status: 'coming-soon' } : p)) }).find((p) => p.id === 'coming-soon');
+    expect(soon).toMatchObject({ id: 'coming-soon', comingSoon: true, months: [] });
+    expect(program.comingSoon).toBe(false);
+  });
+
   it('maps program fields, using the slug as id', () => {
     expect(program).toMatchObject({
       title: 'Painkillers',

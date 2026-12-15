@@ -20,7 +20,7 @@ class ContentService {
     const [programs, months, weeks, days, workouts, workoutExercises, exercises, videos] = await Promise.all([
       selectAll<CatalogRows['programs'][number]>(
         'programs',
-        'id, slug, title, subtitle, description, label, summary, equipment, days_per_week, price_eur, tags, position, is_featured, image_url, intro_video_id'
+        'id, slug, title, subtitle, description, label, summary, equipment, days_per_week, price_eur, tags, position, is_featured, status, image_url, intro_video_id'
       ),
       selectAll<CatalogRows['months'][number]>('program_months', 'id, program_id, position'),
       selectAll<CatalogRows['weeks'][number]>('program_weeks', 'id, month_id, position'),

@@ -57,6 +57,8 @@ export interface Program {
   priceOnce: string; // "19,90 €", fallback until the store price loads
   tags: Tag[];
   featured: boolean;
+  /** Listed in Explore as "Próximamente" but not openable. */
+  comingSoon: boolean;
   imageUrl?: string;
   months: Month[];
 }
@@ -125,6 +127,7 @@ export interface CatalogRows {
     tags: string[] | null;
     position: number;
     is_featured: boolean;
+    status?: string | null; // 'available' | 'coming-soon'
     image_url: string | null;
     intro_video_id: string | null;
   }[];
@@ -163,7 +166,7 @@ const groupBy = <T, K>(items: T[], key: (t: T) => K) => {
 };
 const byPosition = (a: { position: number }, b: { position: number }) => a.position - b.position;
 
-/** Programs with at least one training day, in Explore order. */
+/** Programs with at least one training day, plus coming-soon ones, in Explore order. */
 export function buildCatalog(rows: CatalogRows): Program[] {
   const videoLength = new Map(
     rows.videos.filter((v) => v.duration_seconds != null).map((v) => [v.id, formatClock(v.duration_seconds!)])
@@ -256,9 +259,10 @@ export function buildCatalog(rows: CatalogRows): Program[] {
         priceOnce: price == null || Number.isNaN(price) ? '' : formatEuros(price),
         tags: p.tags ?? [],
         featured: p.is_featured,
+        comingSoon: p.status === 'coming-soon',
         imageUrl: p.image_url ?? undefined,
         months,
       };
     })
-    .filter((p) => p.months.length > 0);
+    .filter((p) => p.comingSoon || p.months.length > 0);
 }

@@ -79,8 +79,11 @@ export function buildContent({ programs: pRows, exercises: eRows, schedule: sRow
     if (r.description && r.description.length < 10) at('description must be at least 10 characters');
     const category = r.category.toUpperCase();
     if (!['LOWER', 'UPPER'].includes(category)) at(`category must be LOWER or UPPER, not "${r.category}"`);
-    const months = int(r.months);
-    if (!months || months < 1) at('months must be 1 or more');
+    const status = (r.status || 'available').toLowerCase();
+    if (!['available', 'coming-soon'].includes(status)) at(`status must be available or coming-soon, not "${r.status}"`);
+    const comingSoon = status === 'coming-soon';
+    const months = int(r.months ?? '') ?? (comingSoon ? 0 : null);
+    if (!comingSoon && !(months >= 1)) at('months must be 1 or more');
     const daysPerWeek = int(r.days_per_week);
     if (daysPerWeek !== null && !(daysPerWeek >= 1 && daysPerWeek <= 7)) at('days_per_week must be 1 to 7');
     const suggested = list(r.suggested_days ?? '').map((d) => d.toUpperCase());
@@ -102,6 +105,7 @@ export function buildContent({ programs: pRows, exercises: eRows, schedule: sRow
       price_eur: price,
       tags: list(r.tags ?? '').map((t) => t.toLowerCase()),
       is_featured: /^(yes|si|sí|true|1|x)$/i.test(r.featured ?? ''),
+      status,
       position: i + 1,
       months,
     });
@@ -203,7 +207,9 @@ export function buildContent({ programs: pRows, exercises: eRows, schedule: sRow
 
   for (const p of programs.values()) {
     const weeks = new Set([...slots.keys()].filter((k) => k.startsWith(`${p.slug}|`)).map((k) => Number(k.split('|')[1])));
-    if (!weeks.size) warnings.push(`programs.csv  "${p.slug}" has no rows in schedule.csv yet`);
+    if (!weeks.size) {
+      if (p.status !== 'coming-soon') warnings.push(`programs.csv  "${p.slug}" has no rows in schedule.csv yet`);
+    }
     else {
       const missing = [];
       for (let wk = 1; wk <= p.months * WEEKS_PER_MONTH; wk++) if (!weeks.has(wk)) missing.push(wk);

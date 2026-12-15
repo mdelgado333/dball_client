@@ -172,9 +172,9 @@ function buildMonths(programId: string, monthCount: number): Month[] {
 
 // ---- Programs ----------------------------------------------------------------
 
-function program(p: Omit<Program, 'months' | 'featured'> & { monthCount: number }): Program {
+function program(p: Omit<Program, 'months' | 'featured' | 'comingSoon'> & { monthCount: number }): Program {
   const { monthCount, ...rest } = p;
-  return { ...rest, featured: false, months: buildMonths(p.id, monthCount) };
+  return { ...rest, featured: false, comingSoon: false, months: buildMonths(p.id, monthCount) };
 }
 
 export const PROGRAMS: Program[] = [
