@@ -199,23 +199,43 @@ export function ExerciseRow({ title, meta, onPress }: { title: string; meta: str
 
 // ---- Program cards (Explore list + grid) --------------------------------------------
 
-export function ProgramListCard({ title, summary, onPress }: { title: string; summary: string; onPress?: () => void }) {
+export function ProgramGridCard({
+  title,
+  summary,
+  width,
+  onPress,
+  comingSoonLabel,
+}: {
+  title: string;
+  summary: string;
+  width: number;
+  onPress?: () => void;
+  /** Set for a program that hasn't launched: dimmed, tagged and not tappable. */
+  comingSoonLabel?: string;
+}) {
+  const disabled = !!comingSoonLabel;
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [s.listCard, pressed && s.pressed]}>
-      <Text style={s.listCardTitle}>{title}</Text>
-      <Text style={s.listCardText}>{summary}</Text>
-    </Pressable>
-  );
-}
-
-export function ProgramGridCard({ title, summary, width, onPress }: { title: string; summary: string; width: number; onPress?: () => void }) {
-  return (
-    <Pressable onPress={onPress} style={({ pressed }) => [s.gridCard, { width, height: width }, pressed && s.pressed]}>
+    <Pressable
+      onPress={disabled ? undefined : onPress}
+      disabled={disabled}
+      accessibilityState={{ disabled }}
+      accessibilityLabel={disabled ? `${title}, ${comingSoonLabel}` : title}
+      style={({ pressed }) => [s.gridCard, { width, height: width }, pressed && !disabled && s.pressed]}
+    >
       <Icon name="image-placeholder" width={width} height={95} color={colors.borderStrong} color2={colors.surface2} />
       <View style={s.gridCardBody}>
         <Text numberOfLines={1} style={s.gridCardTitle}>{title}</Text>
         <Text numberOfLines={2} style={s.gridCardText}>{summary}</Text>
       </View>
+      {disabled && (
+        <>
+          <View style={s.gridCardDim} pointerEvents="none" />
+          <View style={s.gridCardSoon} pointerEvents="none">
+            <Icon name="lock" size={12} color={colors.text} />
+            <Text style={s.gridCardSoonLabel}>{comingSoonLabel}</Text>
+          </View>
+        </>
+      )}
     </Pressable>
   );
 }
@@ -326,12 +346,25 @@ const s = StyleSheet.create({
   },
   exerciseThumb: { width: 72, height: 72, borderRadius: 10, backgroundColor: colors.surface2, alignItems: 'center', justifyContent: 'center' },
 
-  listCard: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 12, padding: 18, gap: 6 },
-  listCardTitle: { fontFamily: fonts.bold, fontSize: 17, color: colors.text },
-  listCardText: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 19.6, color: colors.textSecondary },
 
   gridCard: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 12, overflow: 'hidden' },
   gridCardBody: { paddingHorizontal: 11, paddingTop: 9, gap: 2 },
   gridCardTitle: { fontFamily: fonts.bold, fontSize: 15, color: colors.text },
   gridCardText: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 18, color: colors.textSecondary },
+  gridCardDim: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(14,14,15,0.55)' },
+  gridCardSoon: {
+    position: 'absolute',
+    top: 10,
+    left: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    borderWidth: 1,
+    borderColor: colors.borderStrong,
+    backgroundColor: colors.surface2,
+    borderRadius: 999,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+  },
+  gridCardSoonLabel: { fontFamily: fonts.semibold, fontSize: 11, letterSpacing: 0.5, color: colors.text },
 });

@@ -1,11 +1,12 @@
-// Explore — top / search focused / chip selected / 2 chips selected (Figma V1 · Explore).
+// Explore — every program as a grid with the filter chips on top (Figma · Explore).
+// Coming-soon programs show as dimmed cards that can't be opened.
 import React, { useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { Icon } from '../../../components/Icon';
-import { Chip, Fade, ProgramGridCard, ProgramListCard } from '../../../components/ui';
+import { Chip, Fade, ProgramGridCard } from '../../../components/ui';
 import { useContent } from '../../../context/Content';
 import type { Tag } from '../../../lib/content';
 import { colors, fonts } from '../../../constants/theme';
@@ -21,9 +22,7 @@ export default function ExploreScreen() {
   const [selected, setSelected] = useState<Tag[]>([]);
   const { programs: catalog, tags, status, reload } = useContent();
 
-  const searching = focused || query.length > 0;
   const filtering = selected.length > 0;
-  const gridMode = searching || filtering;
 
   const programs = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -45,7 +44,7 @@ export default function ExploreScreen() {
 
   const openProgram = (id: string) => router.push({ pathname: '/program/[id]', params: { id } });
 
-  const sectionTitle = filtering ? t('explore.programs-of', { filters: selected.join(' ') }) : t('explore.most-popular');
+  const sectionTitle = filtering ? t('explore.programs-of', { filters: selected.join(' ') }) : t('explore.all-programs');
   const cardWidth = (width - 32 - 14) / 2;
 
   return (
@@ -55,15 +54,6 @@ export default function ExploreScreen() {
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
       >
-        {!gridMode && (
-          <View style={styles.banner}>
-            <Text style={styles.bannerTitle}>{t('explore.unlock-potential')}</Text>
-            <Pressable onPress={() => router.push('/modal')} style={({ pressed }) => [styles.bannerButton, pressed && { opacity: 0.85 }]}>
-              <Text style={styles.bannerButtonText}>{t('explore.full-access')}</Text>
-            </Pressable>
-          </View>
-        )}
-
         <Text style={styles.sectionTitle}>{sectionTitle}</Text>
 
         {status === 'loading' && <ActivityIndicator color={colors.accent} style={{ marginTop: 24 }} />}
@@ -74,15 +64,18 @@ export default function ExploreScreen() {
         )}
         {status === 'ready' && programs.length === 0 && <Text style={styles.empty}>{t('explore.no-results')}</Text>}
 
-        {gridMode ? (
-          <View style={styles.grid}>
-            {programs.map((p) => (
-              <ProgramGridCard key={p.id} title={p.title} summary={p.summary} width={cardWidth} onPress={() => openProgram(p.id)} />
-            ))}
-          </View>
-        ) : (
-          programs.map((p) => <ProgramListCard key={p.id} title={p.title} summary={p.summary} onPress={() => openProgram(p.id)} />)
-        )}
+        <View style={styles.grid}>
+          {programs.map((p) => (
+            <ProgramGridCard
+              key={p.id}
+              title={p.title}
+              summary={p.summary}
+              width={cardWidth}
+              comingSoonLabel={p.comingSoon ? t('explore.coming-soon') : undefined}
+              onPress={() => openProgram(p.id)}
+            />
+          ))}
+        </View>
       </ScrollView>
 
       {/* Floating header: search + chips over a fade, as in the Figma frame. */}
@@ -134,11 +127,6 @@ const styles = StyleSheet.create({
   searchFocused: { borderWidth: 1.5, borderColor: colors.accent },
   searchInput: { flex: 1, fontFamily: fonts.regular, fontSize: 15, color: colors.text, paddingHorizontal: 2 },
   chips: { gap: 8, paddingHorizontal: 16, paddingBottom: 12 },
-
-  banner: { borderWidth: 1, borderColor: colors.accent, borderRadius: 12, padding: 20, gap: 12, alignItems: 'center' },
-  bannerTitle: { fontFamily: fonts.bold, fontSize: 17, color: colors.text, textAlign: 'center' },
-  bannerButton: { height: 44, paddingHorizontal: 20, borderRadius: 8, backgroundColor: colors.accent, justifyContent: 'center' },
-  bannerButtonText: { fontFamily: fonts.semibold, fontSize: 15, color: colors.onAccent },
 
   sectionTitle: { fontFamily: fonts.bold, fontSize: 17, color: colors.text },
   empty: { fontFamily: fonts.regular, fontSize: 14, color: colors.textMuted },

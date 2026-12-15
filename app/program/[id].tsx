@@ -16,7 +16,7 @@ export default function ProgramScreen() {
   const { findProgram, status } = useContent();
   const program = findProgram(id);
   const { t } = useTranslation();
-  if (!program) {
+  if (!program || program.comingSoon) {
     return (
       <View style={[styles.screen, styles.center]}>
         {status === 'loading' ? (
