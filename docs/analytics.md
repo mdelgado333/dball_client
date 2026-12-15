@@ -48,7 +48,7 @@ PostHog loads `expo-localization` as an optional `require` inside try/catch. We 
 | `purchase-failed` | same + `error_code` | Store / RevenueCat error |
 | `purchase-restored` | `success`, `source` | "Restaurar compra" on the paywall or the Suscripción screen |
 
-`source` values: `explore-banner`, `profile-upsell`, `program-upsell`, `program-unlock`, `subscription-change-plan` (or `unknown`).
+`source` values: `profile-upsell`, `program-upsell`, `program-unlock`, `subscription-change-plan` (or `unknown`).
 `mock: true` means RevenueCat wasn't configured and the demo purchase ran. **Filter `mock = false` in every revenue insight.**
 
 ### Program (`app/program/[id].tsx`, `app/day/[id].tsx`, `app/workout/[dayId].tsx`)
