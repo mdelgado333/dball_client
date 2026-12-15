@@ -57,7 +57,7 @@ export default function ExploreScreen() {
       >
         <View style={styles.banner}>
           <Text style={styles.bannerTitle}>{t('explore.unlock-potential')}</Text>
-          <Pressable onPress={() => router.push('/modal')} style={({ pressed }) => [styles.bannerButton, pressed && { opacity: 0.85 }]}>
+          <Pressable onPress={() => router.push({ pathname: '/modal', params: { source: 'explore-banner' } })} style={({ pressed }) => [styles.bannerButton, pressed && { opacity: 0.85 }]}>
             <Text style={styles.bannerButtonText}>{t('explore.full-access')}</Text>
           </Pressable>
         </View>

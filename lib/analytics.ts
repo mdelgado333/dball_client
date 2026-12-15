@@ -21,6 +21,7 @@ export const POSTHOG_HOST = 'https://eu.i.posthog.com';
 
 type AuthMethod = 'signup' | 'login';
 export type PaywallSource =
+  | 'explore-banner'
   | 'profile-upsell'
   | 'program-upsell'
   | 'program-unlock'
