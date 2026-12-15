@@ -1,5 +1,6 @@
 // Explore — every program as a grid with the filter chips on top (Figma · Explore).
-// Coming-soon programs show as dimmed cards that can't be opened.
+// The full-access banner sits above the list. Coming-soon programs show as dimmed
+// cards that can't be opened.
 import React, { useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { router } from 'expo-router';
@@ -54,6 +55,13 @@ export default function ExploreScreen() {
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
       >
+        <View style={styles.banner}>
+          <Text style={styles.bannerTitle}>{t('explore.unlock-potential')}</Text>
+          <Pressable onPress={() => router.push('/modal')} style={({ pressed }) => [styles.bannerButton, pressed && { opacity: 0.85 }]}>
+            <Text style={styles.bannerButtonText}>{t('explore.full-access')}</Text>
+          </Pressable>
+        </View>
+
         <Text style={styles.sectionTitle}>{sectionTitle}</Text>
 
         {status === 'loading' && <ActivityIndicator color={colors.accent} style={{ marginTop: 24 }} />}
@@ -127,6 +135,11 @@ const styles = StyleSheet.create({
   searchFocused: { borderWidth: 1.5, borderColor: colors.accent },
   searchInput: { flex: 1, fontFamily: fonts.regular, fontSize: 15, color: colors.text, paddingHorizontal: 2 },
   chips: { gap: 8, paddingHorizontal: 16, paddingBottom: 12 },
+
+  banner: { borderWidth: 1, borderColor: colors.accent, borderRadius: 12, padding: 20, gap: 12, alignItems: 'center' },
+  bannerTitle: { fontFamily: fonts.bold, fontSize: 17, color: colors.text, textAlign: 'center' },
+  bannerButton: { height: 44, paddingHorizontal: 20, borderRadius: 8, backgroundColor: colors.accent, justifyContent: 'center' },
+  bannerButtonText: { fontFamily: fonts.semibold, fontSize: 15, color: colors.onAccent },
 
   sectionTitle: { fontFamily: fonts.bold, fontSize: 17, color: colors.text },
   empty: { fontFamily: fonts.regular, fontSize: 14, color: colors.textMuted },

@@ -45,6 +45,8 @@
   },
   "explore": {
     "search-placeholder": "Busca entrenamientos o tutoriales",
+    "unlock-potential": "Desbloquea todo tu potencial",
+    "full-access": "Acceso completo a DBALL",
     "all-programs": "Todos los programas",
     "coming-soon": "PRÓXIMAMENTE",
     "programs-of": "Programas de {{filters}}",
