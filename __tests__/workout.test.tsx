@@ -149,3 +149,12 @@ it('waits for the catalog instead of saying not found while it loads', () => {
   render(<WorkoutScreen />);
   expect(screen.queryByText('¡No encontrado!')).toBeNull();
 });
+
+it('shows "Sesión en preparación" for a day without exercises instead of crashing', () => {
+  const found = findDay(DAY_ID)!;
+  (useLocalSearchParams as jest.Mock).mockReturnValue({ dayId: DAY_ID });
+  (useContent as jest.Mock).mockReturnValue({ findDay: () => ({ ...found, day: { ...found.day, exercises: [] } }), status: 'ready' });
+  (useSession as jest.Mock).mockReturnValue({ completed: new Set(), completeDay, hasAccess: () => true });
+  render(<WorkoutScreen />);
+  expect(screen.getByText('Sesión en preparación')).toBeOnTheScreen();
+});

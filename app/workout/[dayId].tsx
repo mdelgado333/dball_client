@@ -32,13 +32,14 @@ export default function WorkoutScreen() {
   const { t } = useTranslation();
   const { findDay, status } = useContent();
   const found = findDay(dayId);
-  if (!found) {
+  // A day without exercises (content still being written) has nothing to play.
+  if (!found || found.day.exercises.length === 0) {
     return (
       <View style={[styles.screen, styles.center]}>
         {status === 'loading' ? (
           <ActivityIndicator color={colors.accent} />
         ) : (
-          <Text style={styles.muted}>{t('common.not-found')}</Text>
+          <Text style={styles.muted}>{t(found ? 'day.no-exercises' : 'common.not-found')}</Text>
         )}
       </View>
     );

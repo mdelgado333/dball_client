@@ -54,13 +54,14 @@ export default function DayScreen() {
             <Text style={styles.sectionTitle}>{t('day.exercises')}</Text>
             <Text style={styles.sectionCount}>{day.exercises.length}</Text>
           </View>
+          {day.exercises.length === 0 && <Text style={styles.description}>{t('day.no-exercises')}</Text>}
           {day.exercises.map((e, i) => (
             <ExerciseRow key={`${i}-${e.id}`} title={e.title} meta={e.dosage} onPress={() => openPlayer(i)} />
           ))}
         </View>
       </ScrollView>
       <BackButton />
-      {!isDone && <CtaBar label={t('day.cta-start')} onPress={() => openPlayer()} />}
+      {!isDone && day.exercises.length > 0 && <CtaBar label={t('day.cta-start')} onPress={() => openPlayer()} />}
     </View>
   );
 }

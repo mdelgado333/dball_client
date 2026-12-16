@@ -132,6 +132,7 @@
     "eyebrow": "{{program}} · Semana {{week}} · Día {{day}}",
     "session-video": "Vídeo de la sesión · {{length}}",
     "session-video-soon": "Vídeo de la sesión · Próximamente",
+    "no-exercises": "Sesión en preparación",
     "meta": "{{minutes}} min · {{exercises}} ejercicios · {{equipment}}",
     "exercises": "Ejercicios",
     "cta-start": "Empezar entrenamiento",
