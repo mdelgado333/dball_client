@@ -36,3 +36,10 @@ describe('when disabled (jest runs as __DEV__ without a key)', () => {
     await expect(trackPurchase(props, async () => { throw new Error('boom'); })).rejects.toThrow('boom');
   });
 });
+
+describe('setAnalyticsLanguage', () => {
+  it('is a silent no-op when analytics is off', () => {
+    const { setAnalyticsLanguage } = require('../analytics');
+    expect(() => setAnalyticsLanguage('en')).not.toThrow();
+  });
+});

@@ -63,6 +63,8 @@ export interface AnalyticsEvents {
   'workout-completed': { program_id: string; day_id: string; duration_seconds: number; sets: number; repeat: boolean };
 
   // settings
+  /** Only when the user picks a language in Ajustes (not when the saved choice is restored at launch). */
+  'language-changed': { language: 'es' | 'en'; previous: 'es' | 'en' };
   'logout': Record<string, never>;
   'account-deleted': Record<string, never>;
 }
@@ -110,6 +112,13 @@ export function identify(userId: string) {
   try {
     const ph = getClient();
     if (ph && ph.getDistinctId() !== userId) ph.identify(userId);
+  } catch {}
+}
+
+/** Sets PostHog's `$app_language` (the UI language, sent with every event; survives reset()). */
+export function setAnalyticsLanguage(language: string) {
+  try {
+    getClient()?.setAppLanguage(language);
   } catch {}
 }
 

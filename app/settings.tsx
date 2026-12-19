@@ -13,6 +13,7 @@ import { Language, currentLanguage, setLanguage } from '../i18n';
 import { useSession } from '../context/Session';
 import { useAccount } from '../lib/useAccount';
 import { colors, fonts } from '../constants/theme';
+import { track } from '../lib/analytics';
 
 // Reminders aren't scheduled yet; this is the time they will default to.
 const DEFAULT_REMINDER_TIME = '19:00';
@@ -90,7 +91,7 @@ export default function SettingsScreen() {
             dense
             icon="globe"
             title={t('settings.language')}
-            right={<Segmented<Language> options={LANGUAGE_OPTIONS} value={currentLanguage()} onChange={setLanguage} />}
+            right={<Segmented<Language> options={LANGUAGE_OPTIONS} value={currentLanguage()} onChange={(lang) => (lang !== currentLanguage() && track('language-changed', { language: lang, previous: currentLanguage() }), setLanguage(lang))} />}
           />
           <ListRow icon="file" title={t('settings.terms')} />
           <ListRow icon="shield" title={t('settings.privacy')} />
