@@ -39,8 +39,7 @@
         }
       ],
       "expo-font",
-      "expo-asset",
-      "expo-localization"
+      "expo-asset"
     ],
     "experiments": {
       "typedRoutes": true
