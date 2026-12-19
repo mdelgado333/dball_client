@@ -14,6 +14,7 @@ Code: `lib/analytics.ts` (event catalog + `track()`), `lib/useAnalyticsIdentity.
 | Off in v1 | session replay, touch/screen autocapture (no `PostHogProvider`), GeoIP, feature-flag preload |
 | On | app lifecycle events (`Application Installed / Updated / Opened / Backgrounded`) for retention |
 | Language | Every event carries `$app_language` (`es` / `en`), the UI language from i18next, kept in sync by `lib/useAnalyticsLanguage.ts`. Break any insight down by it. |
+| Units | Every event carries `units` (`metric` / `imperial`), the load units the app shows (regional default or the choice in Ajustes), kept in sync by `lib/useAnalyticsUnits.ts` and re-registered after `reset()`. |
 | Person profiles | `identified_only`: anonymous users before signup don't create persons |
 
 PostHog loads `expo-localization` as an optional `require` inside try/catch. We don't install it because it fails to compile on the Xcode 26 EAS image, so events carry no `$locale`. Everything else works without it.
@@ -69,6 +70,7 @@ Ids come from the Supabase catalog: `program_id` and `exercise_id` are slugs (`p
 | Event | When |
 |---|---|
 | `language-changed` | User picks Español / English in Ajustes. Props: `language`, `previous`. Not sent when the saved choice is restored at launch. |
+| `units-changed` | User picks kg · cm / lb · in in Ajustes. Props: `units`, `previous`. Not sent for the regional default or a restored choice. |
 | `logout` | Before `signOut`, so it's attributed to the user |
 | `account-deleted` | After `delete_my_account` succeeds, before the local sign-out |
 
