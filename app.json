@@ -12,7 +12,12 @@
       "supportsTablet": false,
       "bundleIdentifier": "com.dball.app",
       "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "CFBundleLocalizations": [
+          "es",
+          "en"
+        ],
+        "CFBundleDevelopmentRegion": "es"
       }
     },
     "android": {
@@ -34,7 +39,8 @@
         }
       ],
       "expo-font",
-      "expo-asset"
+      "expo-asset",
+      "expo-localization"
     ],
     "experiments": {
       "typedRoutes": true

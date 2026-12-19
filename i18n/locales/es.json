@@ -135,6 +135,7 @@
     "no-exercises": "Sesión en preparación",
     "meta": "{{minutes}} min · {{exercises}} ejercicios · {{equipment}}",
     "exercises": "Ejercicios",
+    "rest": "{{seconds}} s descanso",
     "cta-start": "Empezar entrenamiento",
     "cta-done": "Marcar como completado"
   },
