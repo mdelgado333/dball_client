@@ -12,6 +12,7 @@ import { Day, Program, Week, allDays } from '../../lib/content';
 import { colors, fonts } from '../../constants/theme';
 import { track } from '../../lib/analytics';
 import { useMonthlySubscription } from '../../lib/useMonthlySubscription';
+import { PurchaseTerms } from '../../components/PurchaseTerms';
 
 export default function ProgramScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -162,6 +163,7 @@ function FreePlan(props: {
           style={styles.upsellButton}
         />
         <Text style={styles.upsellFootnote}>{t('program.upsell-footnote', { months: program.months.length })}</Text>
+        <PurchaseTerms />
       </View>
 
       {laterWeeks.map((w) => (

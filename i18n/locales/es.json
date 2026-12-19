@@ -145,8 +145,7 @@
     "option-full-price": "9,90 €",
     "option-full-period": "al mes",
     "cta-buy": "Comprar por {{price}}",
-    "cta-subscribe": "Suscribirse por {{price}}/mes",
-    "footer": "Restaurar compra · Términos y condiciones"
+    "cta-subscribe": "Suscribirse por {{price}}/mes"
   },
   "day": {
     "eyebrow": "{{program}} · Semana {{week}} · Día {{day}}",

@@ -9,7 +9,8 @@ import { colors, fonts } from '../constants/theme';
 import type { Program } from '../lib/content';
 import { useSession } from '../context/Session';
 import { usePurchases } from '../context/Purchases';
-import { track, trackPurchase } from '../lib/analytics';
+import { track, trackPurchase, trackRestore } from '../lib/analytics';
+import { PurchaseTerms } from './PurchaseTerms';
 import { useMonthlySubscription } from '../lib/useMonthlySubscription';
 
 type Option = 'program' | 'full';
@@ -19,7 +20,7 @@ export function UnlockSheet({ program, visible, onClose }: { program: Program; v
   const insets = useSafeAreaInsets();
   const [option, setOption] = useState<Option>('program');
   const [busy, setBusy] = useState(false);
-  const { buyProgram } = useSession();
+  const { buyProgram, restore } = useSession();
   const { configured } = usePurchases();
   useEffect(() => { if (visible) track('paywall-viewed', { source: 'program-unlock', program_id: program.id }); }, [visible, program.id]);
 
@@ -85,7 +86,13 @@ export function UnlockSheet({ program, visible, onClose }: { program: Program; v
             onPress={onConfirm}
             style={{ borderRadius: 12 }}
           />
-          <Text style={styles.footer}>{t('unlock.footer')}</Text>
+          <PurchaseTerms
+            onRestore={() =>
+              trackRestore('program-unlock', restore)
+                .then(onClose)
+                .catch(() => Alert.alert(t('paywall.error-title'), t('paywall.error-text')))
+            }
+          />
         </View>
       </View>
     </Modal>
@@ -147,5 +154,4 @@ const styles = StyleSheet.create({
   priceValue: { fontFamily: fonts.bold, fontSize: 17, color: colors.text },
   pricePeriod: { fontFamily: fonts.regular, fontSize: 12, color: colors.textMuted },
 
-  footer: { alignSelf: 'center', fontFamily: fonts.regular, fontSize: 12, color: colors.textMuted },
 });
