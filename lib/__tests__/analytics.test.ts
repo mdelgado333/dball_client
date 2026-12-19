@@ -43,3 +43,11 @@ describe('setAnalyticsLanguage', () => {
     expect(() => setAnalyticsLanguage('en')).not.toThrow();
   });
 });
+
+describe('setAnalyticsUnits', () => {
+  it('is a silent no-op when analytics is off, and reset still works', () => {
+    const { setAnalyticsUnits, resetAnalytics } = require('../analytics');
+    expect(() => setAnalyticsUnits('imperial')).not.toThrow();
+    expect(() => resetAnalytics()).not.toThrow();
+  });
+});

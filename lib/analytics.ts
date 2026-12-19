@@ -65,6 +65,8 @@ export interface AnalyticsEvents {
   // settings
   /** Only when the user picks a language in Ajustes (not when the saved choice is restored at launch). */
   'language-changed': { language: 'es' | 'en'; previous: 'es' | 'en' };
+  /** Only when the user picks units in Ajustes (not the regional default or a restored choice). */
+  'units-changed': { units: 'metric' | 'imperial'; previous: 'metric' | 'imperial' };
   'logout': Record<string, never>;
   'account-deleted': Record<string, never>;
 }
@@ -122,10 +124,22 @@ export function setAnalyticsLanguage(language: string) {
   } catch {}
 }
 
-/** New anonymous id for whoever uses the device next. */
+let units: string | undefined;
+
+/** Registers `units` (metric / imperial) as a property of every event. */
+export function setAnalyticsUnits(value: string) {
+  units = value;
+  try {
+    getClient()?.register({ units: value });
+  } catch {}
+}
+
+/** New anonymous id for whoever uses the device next. Keeps the device's `units` property. */
 export function resetAnalytics() {
   try {
-    getClient()?.reset();
+    const ph = getClient();
+    ph?.reset();
+    if (ph && units) ph.register({ units });
   } catch {}
 }
 

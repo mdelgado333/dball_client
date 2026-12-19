@@ -18,6 +18,7 @@ import { PurchasesProvider } from '../context/Purchases';
 import { colors } from '../constants/theme';
 import { useAnalyticsIdentity } from '../lib/useAnalyticsIdentity';
 import { useAnalyticsLanguage } from '../lib/useAnalyticsLanguage';
+import { useAnalyticsUnits } from '../lib/useAnalyticsUnits';
 import { Sentry, initSentry } from '../lib/sentry';
 import { listenForAuthLinks } from '../lib/authLinks';
 
@@ -32,6 +33,7 @@ listenForAuthLinks();
 function Layout() {
   useAnalyticsIdentity();
   useAnalyticsLanguage();
+  useAnalyticsUnits();
   const [fontsLoaded] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, Inter_800ExtraBold });
 
   useEffect(() => {

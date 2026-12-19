@@ -106,7 +106,7 @@ export default function SettingsScreen() {
             dense
             icon="settings"
             title={t('settings.units')}
-            right={<Segmented<Units> options={UNIT_OPTIONS} value={units} onChange={setUnits} />}
+            right={<Segmented<Units> options={UNIT_OPTIONS} value={units} onChange={(u) => (u !== units && track('units-changed', { units: u, previous: units }), setUnits(u))} />}
           />
           <ListRow icon="file" title={t('settings.terms')} onPress={() => openLegal(TERMS_URL)} />
           <ListRow icon="shield" title={t('settings.privacy')} onPress={() => openLegal(PRIVACY_URL)} />
