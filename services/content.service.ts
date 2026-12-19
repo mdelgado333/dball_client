@@ -1,6 +1,6 @@
 import { supabase } from '../lib/supabase';
 import { buildCatalog, type CatalogRows, type Program } from '../lib/content';
-import { locale } from '../i18n';
+import { getLocale } from '../i18n';
 
 // PostgREST caps a response at 1000 rows by default; page until a short page.
 async function selectAll<T>(table: string, columns: string): Promise<T[]> {
@@ -35,7 +35,7 @@ class ContentService {
       selectAll<CatalogRows['exercises'][number]>('exercises', 'id, slug, title, cues, tutorial_summary, tutorial_video_id'),
       selectAll<CatalogRows['videos'][number]>('videos', 'id, duration_seconds'),
     ]);
-    return buildCatalog({ programs, months, weeks, days, workouts, workoutExercises, exercises, videos }, { locale });
+    return buildCatalog({ programs, months, weeks, days, workouts, workoutExercises, exercises, videos }, { locale: getLocale() });
   };
 }
 

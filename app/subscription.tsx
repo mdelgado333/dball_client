@@ -5,7 +5,7 @@ import React from 'react';
 import { Alert, Linking, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { locale } from '../i18n';
+import { getLocale } from '../i18n';
 import { Button } from '../components/ui';
 import { ListGroup, ListRow, Pill, ScreenHeader, SectionTitle } from '../components/profile';
 import { useContent } from '../context/Content';
@@ -26,7 +26,7 @@ export default function SubscriptionScreen() {
   const { findProgram } = useContent();
   // activePlan is missing only with the development-build switch (no RevenueCat).
   const planId = activePlan?.planId ?? 'monthly';
-  const fmt = (d: Date | undefined, opts: Intl.DateTimeFormatOptions) => d?.toLocaleDateString(locale, opts) ?? '—';
+  const fmt = (d: Date | undefined, opts: Intl.DateTimeFormatOptions) => d?.toLocaleDateString(getLocale(), opts) ?? '—';
   const renewsOn = fmt(activePlan?.expiresAt, { day: 'numeric', month: 'long', year: 'numeric' });
   const accessUntil = fmt(activePlan?.expiresAt, { day: 'numeric', month: 'long' });
   const purchases = [...ownedPrograms].map((id) => ({ programId: id, program: findProgram(id) }));
