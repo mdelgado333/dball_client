@@ -89,6 +89,7 @@ describe('buildCatalog', () => {
     const r = rows();
     const soon = buildCatalog({ ...r, programs: r.programs.map((p) => (p.slug === 'coming-soon' ? { ...p, status: 'coming-soon' } : p)) }).find((p) => p.id === 'coming-soon');
     expect(soon).toMatchObject({ id: 'coming-soon', comingSoon: true, months: [] });
+    expect(program).toMatchObject({ badge: undefined, launchHint: undefined });
     expect(program.comingSoon).toBe(false);
   });
 

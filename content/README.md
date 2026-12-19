@@ -23,6 +23,8 @@ program: replace or delete them.
 | price_eur | one-time price, e.g. `19,90` |
 | tags | filter chips, separated by `\|` |
 | featured | `yes` to show it first |
+| badge | optional tag on the card image, e.g. `HOME`, `GYM` |
+| launch_hint | optional, coming-soon only: line under the card, e.g. `Disponible en enero` |
 | status | `available` (default) or `coming-soon`: listed in Explore as "Próximamente" but can't be opened. A coming-soon program only needs id, title, subtitle, category, summary, description and tags; `months` and the schedule can wait |
 
 ## exercises.csv — one row per movement, written once and reused

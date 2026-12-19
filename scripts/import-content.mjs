@@ -106,6 +106,8 @@ export function buildContent({ programs: pRows, exercises: eRows, schedule: sRow
       tags: list(r.tags ?? '').map((t) => t.toLowerCase()),
       is_featured: /^(yes|si|sí|true|1|x)$/i.test(r.featured ?? ''),
       status,
+      badge: r.badge || null,
+      launch_hint: r.launch_hint || null,
       position: i + 1,
       months,
     });

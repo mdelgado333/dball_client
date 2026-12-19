@@ -59,6 +59,10 @@ export interface Program {
   featured: boolean;
   /** Listed in Explore as "Próximamente" but not openable. */
   comingSoon: boolean;
+  /** Tag on the card image, e.g. "HOME" / "GYM". */
+  badge?: string;
+  /** Optional line under a coming-soon card, e.g. "Disponible en enero". */
+  launchHint?: string;
   imageUrl?: string;
   months: Month[];
 }
@@ -128,6 +132,8 @@ export interface CatalogRows {
     position: number;
     is_featured: boolean;
     status?: string | null; // 'available' | 'coming-soon'
+    badge?: string | null;
+    launch_hint?: string | null;
     image_url: string | null;
     intro_video_id: string | null;
   }[];
@@ -260,6 +266,8 @@ export function buildCatalog(rows: CatalogRows): Program[] {
         tags: p.tags ?? [],
         featured: p.is_featured,
         comingSoon: p.status === 'coming-soon',
+        badge: p.badge || undefined,
+        launchHint: p.launch_hint || undefined,
         imageUrl: p.image_url ?? undefined,
         months,
       };
