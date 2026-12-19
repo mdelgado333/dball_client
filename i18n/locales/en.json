@@ -183,6 +183,11 @@
     "not-found": "Not found!",
     "go-home": "Back to the home screen"
   },
+  "error-boundary": {
+    "title": "Something went wrong",
+    "message": "An unexpected error occurred. Please try again.",
+    "retry": "Try again"
+  },
   "workout": {
     "exercise-of": "Exercise {{current}} of {{total}}",
     "demo-label": "Demo · looping · muted",
