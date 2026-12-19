@@ -5,9 +5,16 @@
 // switch so every Figma state can be reached on the simulator.
 //
 // Progress is saved on the device first (so it works offline and before signing
-// in) and synced to Supabase's completed_days for the signed-in user. Signing in
-// uploads what was done on the device; signing out clears it from the device.
+// in) and synced to Supabase's completed_days for the signed-in user. The app
+// always shows the union of both copies. Signing in, and every return of the app
+// to the foreground, uploads what was done on the device and pulls the account's;
+// signing out clears it from the device.
+//
+// The UI language picked in Ajustes is saved on the account too: on sign-in the
+// account's choice is applied (new phone), or the current one is stored if the
+// account has none yet.
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { AppState } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { PurchaseResult, usePurchases } from './Purchases';
 import { useContent } from './Content';
@@ -15,6 +22,8 @@ import { canAccess } from '../lib/entitlements';
 import { PlanId } from '../lib/plans';
 import { supabase } from '../lib/supabase';
 import ProgressService, { Completion } from '../services/progress.service';
+import ProfileService from '../services/profile.service';
+import { currentLanguage, onLanguageChosen, setLanguage } from '../i18n';
 
 const PROGRESS_KEY = 'completed-days-v1';
 
@@ -92,25 +101,35 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
 
   const completionsRef = useRef(completions);
   completionsRef.current = completions;
+  const userIdRef = useRef(userId);
+  userIdRef.current = userId;
 
-  // On sign-in (and once content is known): upload device progress, then take the account's.
+  // Upload device progress, then take the account's. Safe to repeat: uploads are
+  // idempotent and the merge keeps each day's first completion.
+  const syncProgress = useCallback(async () => {
+    if (!userIdRef.current || contentStatus !== 'ready') return;
+    try {
+      // Skip days a content re-import removed; their ids no longer exist.
+      await ProgressService.save(completionsRef.current.filter((c) => findDay(c.dayId)));
+      const remote = await ProgressService.list();
+      setCompletions((current) => merge(current, remote));
+    } catch {
+      // Offline: the device copy stays and the next sync retries.
+    }
+  }, [contentStatus, findDay]);
+
+  // On sign-in and once content is known.
   useEffect(() => {
-    if (!userId || contentStatus !== 'ready') return;
-    let alive = true;
-    (async () => {
-      try {
-        // Skip days a content re-import removed; their ids no longer exist.
-        await ProgressService.save(completionsRef.current.filter((c) => findDay(c.dayId)));
-        const remote = await ProgressService.list();
-        if (alive) setCompletions((current) => merge(current, remote));
-      } catch {
-        // Offline: the device copy stays and the next sign-in or completion retries.
-      }
-    })();
-    return () => {
-      alive = false;
-    };
-  }, [userId, contentStatus, findDay]);
+    if (userId) syncProgress();
+  }, [userId, syncProgress]);
+
+  // Whenever the app comes back to the foreground, e.g. after training offline.
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') syncProgress();
+    });
+    return () => sub.remove();
+  }, [syncProgress]);
 
   const completeDay = useCallback(
     (dayId: string, durationSeconds?: number) => {
@@ -119,6 +138,26 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       if (userId) ProgressService.save([completion]).catch(() => {});
     },
     [userId]
+  );
+
+  // ---- language: account copy ----
+
+  useEffect(() => {
+    if (!userId) return;
+    ProfileService.getLanguage()
+      .then((saved) => {
+        if (saved && saved !== currentLanguage()) setLanguage(saved, { fromAccount: true });
+        else if (!saved) return ProfileService.setLanguage(currentLanguage());
+      })
+      .catch(() => {});
+  }, [userId]);
+
+  useEffect(
+    () =>
+      onLanguageChosen((lang) => {
+        if (userIdRef.current) ProfileService.setLanguage(lang).catch(() => {});
+      }),
+    []
   );
 
   // ---- value ----
