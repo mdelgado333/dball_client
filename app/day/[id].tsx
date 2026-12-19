@@ -4,6 +4,8 @@ import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-nat
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { dosageOf } from '../../lib/content';
+import { convertLoad, useUnits } from '../../lib/units';
+import { getLocale } from '../../i18n';
 import { BackButton, CtaBar, ExerciseRow, VideoHero } from '../../components/ui';
 import { useSession } from '../../context/Session';
 import { useContent } from '../../context/Content';
@@ -13,6 +15,7 @@ import { track } from '../../lib/analytics';
 export default function DayScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t } = useTranslation();
+  const units = useUnits();
   const { completed } = useSession();
   const { findDay, status } = useContent();
   const found = findDay(id);
@@ -57,7 +60,7 @@ export default function DayScreen() {
           </View>
           {day.exercises.length === 0 && <Text style={styles.description}>{t('day.no-exercises')}</Text>}
           {day.exercises.map((e, i) => (
-            <ExerciseRow key={`${i}-${e.id}`} title={e.title} meta={dosageOf(e, (seconds) => t('day.rest', { seconds }))} onPress={() => openPlayer(i)} />
+            <ExerciseRow key={`${i}-${e.id}`} title={e.title} meta={dosageOf({ ...e, load: e.load && convertLoad(e.load, units, getLocale()) }, (seconds) => t('day.rest', { seconds }))} onPress={() => openPlayer(i)} />
           ))}
         </View>
       </ScrollView>

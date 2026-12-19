@@ -10,6 +10,7 @@ import AuthService from '../services/auth.service';
 import { Button } from '../components/ui';
 import { ListGroup, ListRow, ScreenHeader, SectionTitle, Segmented, Toggle } from '../components/profile';
 import { Language, currentLanguage, setLanguage } from '../i18n';
+import { Units, setUnits, useUnits } from '../lib/units';
 import { useSession } from '../context/Session';
 import { useAccount } from '../lib/useAccount';
 import { colors, fonts } from '../constants/theme';
@@ -24,8 +25,15 @@ const LANGUAGE_OPTIONS: { value: Language; label: string }[] = [
   { value: 'en', label: 'English' },
 ];
 
+// Same labels in every language.
+const UNIT_OPTIONS: { value: Units; label: string }[] = [
+  { value: 'metric', label: 'kg · cm' },
+  { value: 'imperial', label: 'lb · in' },
+];
+
 export default function SettingsScreen() {
   const { t } = useTranslation();
+  const units = useUnits();
   const account = useAccount();
   const [reminder, setReminder] = useState(true);
   const [newPrograms, setNewPrograms] = useState(true);
@@ -92,6 +100,12 @@ export default function SettingsScreen() {
             icon="globe"
             title={t('settings.language')}
             right={<Segmented<Language> options={LANGUAGE_OPTIONS} value={currentLanguage()} onChange={(lang) => (lang !== currentLanguage() && track('language-changed', { language: lang, previous: currentLanguage() }), setLanguage(lang))} />}
+          />
+          <ListRow
+            dense
+            icon="settings"
+            title={t('settings.units')}
+            right={<Segmented<Units> options={UNIT_OPTIONS} value={units} onChange={setUnits} />}
           />
           <ListRow icon="file" title={t('settings.terms')} />
           <ListRow icon="shield" title={t('settings.privacy')} />
