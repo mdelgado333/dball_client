@@ -65,6 +65,39 @@ export function Toggle({ value, onChange }: { value: boolean; onChange: (v: bool
   );
 }
 
+// ---- Segmented control (Figma "V2 · Spec selector de idioma") -------------------------------
+
+export function Segmented<T extends string>({
+  options,
+  value,
+  onChange,
+}: {
+  options: { value: T; label: string }[];
+  value: T;
+  onChange: (v: T) => void;
+}) {
+  return (
+    <View style={s.segmented} accessibilityRole="radiogroup">
+      {options.map((o) => {
+        const selected = o.value === value;
+        return (
+          <Pressable
+            key={o.value}
+            onPress={() => !selected && onChange(o.value)}
+            accessibilityRole="radio"
+            accessibilityState={{ selected }}
+            style={[s.segment, selected && s.segmentSelected]}
+          >
+            <Text style={[s.segmentLabel, selected && s.segmentLabelSelected]} numberOfLines={1}>
+              {o.label}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
 // ---- Grouped list --------------------------------------------------------------------------
 
 export function ListGroup({ children }: { children: React.ReactNode }) {
@@ -81,7 +114,7 @@ export function ListGroup({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function ListRow({ icon, title, subtitle, value, right = 'chevron', onPress }: {
+export function ListRow({ icon, title, subtitle, value, right = 'chevron', onPress, dense }: {
   icon: IconName;
   title: string;
   subtitle?: string;
@@ -89,9 +122,11 @@ export function ListRow({ icon, title, subtitle, value, right = 'chevron', onPre
   /** chevron (default), none, or a custom element such as a Toggle or Pill. */
   right?: 'chevron' | 'none' | React.ReactNode;
   onPress?: () => void;
+  /** Vertical padding 8 instead of 14, for rows holding a 34 px control (50 px tall). */
+  dense?: boolean;
 }) {
   return (
-    <Pressable onPress={onPress} disabled={!onPress} style={({ pressed }) => [s.row, pressed && { opacity: 0.7 }]}>
+    <Pressable onPress={onPress} disabled={!onPress} style={({ pressed }) => [s.row, dense && s.rowDense, pressed && { opacity: 0.7 }]}>
       <Icon name={icon} size={20} color={colors.textMuted} />
       <View style={s.rowText}>
         <Text style={s.rowTitle} numberOfLines={1}>{title}</Text>
@@ -104,6 +139,22 @@ export function ListRow({ icon, title, subtitle, value, right = 'chevron', onPre
 }
 
 const s = StyleSheet.create({
+  segmented: {
+    flexDirection: 'row',
+    gap: 2,
+    padding: 2,
+    width: 160,
+    height: 34,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface2,
+  },
+  segment: { flex: 1, height: 28, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
+  segmentSelected: { backgroundColor: colors.accent },
+  segmentLabel: { fontFamily: fonts.medium, fontSize: 13, color: colors.textSecondary },
+  segmentLabelSelected: { fontFamily: fonts.semibold, color: colors.onAccent },
+
   header: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 20, paddingBottom: 20 },
   back: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center' },
   headerTitle: { fontFamily: fonts.semibold, fontSize: 18, color: colors.text },
@@ -130,6 +181,7 @@ const s = StyleSheet.create({
   group: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 14, overflow: 'hidden' },
   divider: { height: 1, backgroundColor: colors.border },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 14 },
+  rowDense: { paddingVertical: 8 },
   rowText: { flex: 1, gap: 2 },
   rowTitle: { fontFamily: fonts.medium, fontSize: 15, color: colors.text },
   rowSubtitle: { fontFamily: fonts.regular, fontSize: 13, color: colors.textMuted },

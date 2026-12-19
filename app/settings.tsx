@@ -8,13 +8,20 @@ import Constants from 'expo-constants';
 import { useTranslation } from 'react-i18next';
 import AuthService from '../services/auth.service';
 import { Button } from '../components/ui';
-import { ListGroup, ListRow, ScreenHeader, SectionTitle, Toggle } from '../components/profile';
+import { ListGroup, ListRow, ScreenHeader, SectionTitle, Segmented, Toggle } from '../components/profile';
+import { Language, currentLanguage, setLanguage } from '../i18n';
 import { useSession } from '../context/Session';
 import { useAccount } from '../lib/useAccount';
 import { colors, fonts } from '../constants/theme';
 
 // Reminders aren't scheduled yet; this is the time they will default to.
 const DEFAULT_REMINDER_TIME = '19:00';
+
+// Each language is named in itself, whatever the UI language is.
+const LANGUAGE_OPTIONS: { value: Language; label: string }[] = [
+  { value: 'es', label: 'Español' },
+  { value: 'en', label: 'English' },
+];
 
 export default function SettingsScreen() {
   const { t } = useTranslation();
@@ -79,7 +86,12 @@ export default function SettingsScreen() {
 
         <SectionTitle eyebrow title={t('settings.app')} />
         <ListGroup>
-          <ListRow icon="globe" title={t('settings.language')} value={t('settings.language-value')} />
+          <ListRow
+            dense
+            icon="globe"
+            title={t('settings.language')}
+            right={<Segmented<Language> options={LANGUAGE_OPTIONS} value={currentLanguage()} onChange={setLanguage} />}
+          />
           <ListRow icon="file" title={t('settings.terms')} />
           <ListRow icon="shield" title={t('settings.privacy')} />
         </ListGroup>

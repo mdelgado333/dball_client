@@ -4,6 +4,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import ContentService from '../services/content.service';
+import i18n from '../i18n';
 import { DayLocation, Exercise, Program, Tag, findDayIn, findExerciseIn, tagsOf } from '../lib/content';
 
 const CACHE_KEY = 'content-catalog-v1';
@@ -45,6 +46,10 @@ export function ContentProvider({ children }: { children: React.ReactNode }) {
       })
       .catch(() => {});
     reload();
+    // Prices are formatted for the UI language: refetch when the user switches it.
+    const onLanguage = () => void reload();
+    i18n.on('languageChanged', onLanguage);
+    return () => i18n.off('languageChanged', onLanguage);
   }, [reload]);
 
   const value = useMemo<ContentState>(() => {
