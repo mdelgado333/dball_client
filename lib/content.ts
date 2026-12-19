@@ -49,6 +49,8 @@ export interface Program {
   subtitle: string;
   category: string; // eyebrow: "SALTO VERTICAL"
   summary: string; // card text in Explore
+  /** Card text for small phones, where only two lines fit. */
+  summaryShort?: string;
   description: string;
   equipment: string; // "Sin material"
   daysPerWeek: number;
@@ -131,6 +133,7 @@ export interface CatalogRows {
     description: string;
     label: string | null;
     summary: string | null;
+    summary_short?: string | null;
     equipment: string | null;
     days_per_week: number | null;
     price_eur: number | string | null; // numeric arrives as a string from PostgREST
@@ -263,6 +266,7 @@ export function buildCatalog(rows: CatalogRows, { locale = 'es-ES' }: { locale?:
         subtitle: p.subtitle,
         category: p.label ?? '',
         summary: p.summary ?? p.subtitle,
+        summaryShort: p.summary_short || undefined,
         description: p.description,
         equipment: p.equipment ?? '',
         daysPerWeek: p.days_per_week ?? maxDaysInAWeek,

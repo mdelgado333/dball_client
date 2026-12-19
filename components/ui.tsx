@@ -219,6 +219,7 @@ export function cardSummaryLines(width: number, withHint = false) {
 export function ProgramGridCard({
   title,
   summary,
+  summaryShort,
   width,
   onPress,
   badge,
@@ -227,6 +228,8 @@ export function ProgramGridCard({
 }: {
   title: string;
   summary: string;
+  /** Used when only two lines (or fewer) fit, i.e. on small phones. */
+  summaryShort?: string;
   width: number;
   onPress?: () => void;
   /** Tag on the image of an available card, e.g. "HOME". */
@@ -239,6 +242,7 @@ export function ProgramGridCard({
   const tag = soon ? comingSoonLabel : badge;
   const hint = soon && !!launchHint;
   const summaryLines = cardSummaryLines(width, hint);
+  const text = summaryLines < 3 && summaryShort ? summaryShort : summary;
   return (
     <Pressable
       onPress={soon ? undefined : onPress}
@@ -262,7 +266,7 @@ export function ProgramGridCard({
           {title}
         </Text>
         <Text numberOfLines={summaryLines} style={[s.gridCardText, soon && s.gridCardFaded]}>
-          {summary}
+          {text}
         </Text>
         {hint && (
           <Text numberOfLines={1} style={s.gridCardHint}>

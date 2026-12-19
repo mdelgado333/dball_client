@@ -78,6 +78,7 @@ export default function ExploreScreen() {
               key={p.id}
               title={p.title}
               summary={p.summary}
+              summaryShort={p.summaryShort}
               width={cardWidth}
               badge={p.badge}
               comingSoonLabel={p.comingSoon ? t('explore.coming-soon') : undefined}

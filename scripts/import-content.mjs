@@ -58,7 +58,8 @@ const readSheet = (name) => parseCsv(readFileSync(join(CONTENT, name), 'utf8'));
 // ---- Validation + shaping -------------------------------------------------------
 
 const list = (s) => s.split('|').map((x) => x.trim()).filter(Boolean);
-const SUMMARY_MAX = 50;
+const SUMMARY_MAX = 75;
+const SUMMARY_SHORT_MAX = 50;
 const int = (s) => (s === '' ? null : Number.parseInt(s, 10));
 const euros = (s) => (s === '' ? null : Number(s.replace(/\s|€/g, '').replace(',', '.')));
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -80,9 +81,13 @@ export function buildContent({ programs: pRows, exercises: eRows, schedule: sRow
     if (r.description && r.description.length < 10) at('description must be at least 10 characters');
     const category = r.category.toUpperCase();
     if (!['LOWER', 'UPPER'].includes(category)) at(`category must be LOWER or UPPER, not "${r.category}"`);
-    // The Explore card shows two lines of summary (~50 characters) before cutting it.
+    // Explore cards show 3 lines of summary on big phones (~75 characters) and 2 on
+    // small ones (~50), where summary_short is used when present.
     if (r.summary && r.summary.length > SUMMARY_MAX)
-      warn('programs.csv', r.line, `summary is ${r.summary.length} characters; the card shows about ${SUMMARY_MAX}, so it will be cut`);
+      warn('programs.csv', r.line, `summary is ${r.summary.length} characters; big phones show about ${SUMMARY_MAX}, so it will be cut`);
+    const short = r.summary_short || r.summary || '';
+    if (short.length > SUMMARY_SHORT_MAX)
+      warn('programs.csv', r.line, `${r.summary_short ? 'summary_short' : 'summary'} is ${short.length} characters; small phones show about ${SUMMARY_SHORT_MAX}${r.summary_short ? '' : ' (add a summary_short)'}`);
     const status = (r.status || 'available').toLowerCase();
     if (!['available', 'coming-soon'].includes(status)) at(`status must be available or coming-soon, not "${r.status}"`);
     const comingSoon = status === 'coming-soon';
@@ -102,6 +107,7 @@ export function buildContent({ programs: pRows, exercises: eRows, schedule: sRow
       type_of_content: category,
       label: r.label || null,
       summary: r.summary || null,
+      summary_short: r.summary_short || null,
       equipment: r.equipment || null,
       days_per_week: daysPerWeek,
       suggested_days: suggested,

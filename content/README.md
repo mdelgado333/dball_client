@@ -13,7 +13,8 @@ program: replace or delete them.
 | title / subtitle | as shown on the program card |
 | category | `LOWER` or `UPPER` |
 | label | the small caps tag on the card, e.g. `SALTO VERTICAL`, `FUERZA` |
-| summary | the card text in Explore: **50 characters max** (two lines), the importer warns past that |
+| summary | the card text in Explore on big phones (3 lines, **75 characters max**) |
+| summary_short | the same idea for small phones (2 lines, **50 characters max**); without it, `summary` is cut |
 | description | the longer text on the program page |
 | equipment | e.g. `Sin material`, `Gimnasio` |
 | days_per_week | 2 to 5 |
