@@ -248,7 +248,7 @@ export function ProgramGridCard({
         <Text numberOfLines={1} style={[s.gridCardTitle, soon && s.gridCardFaded]}>
           {title}
         </Text>
-        <Text numberOfLines={soon ? 1 : 2} style={[s.gridCardText, soon && s.gridCardFaded]}>
+        <Text numberOfLines={soon && launchHint ? 1 : 2} style={[s.gridCardText, soon && s.gridCardFaded]}>
           {summary}
         </Text>
         {soon && !!launchHint && (

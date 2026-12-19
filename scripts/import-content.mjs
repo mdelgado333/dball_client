@@ -58,6 +58,7 @@ const readSheet = (name) => parseCsv(readFileSync(join(CONTENT, name), 'utf8'));
 // ---- Validation + shaping -------------------------------------------------------
 
 const list = (s) => s.split('|').map((x) => x.trim()).filter(Boolean);
+const SUMMARY_MAX = 50;
 const int = (s) => (s === '' ? null : Number.parseInt(s, 10));
 const euros = (s) => (s === '' ? null : Number(s.replace(/\s|€/g, '').replace(',', '.')));
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -79,6 +80,9 @@ export function buildContent({ programs: pRows, exercises: eRows, schedule: sRow
     if (r.description && r.description.length < 10) at('description must be at least 10 characters');
     const category = r.category.toUpperCase();
     if (!['LOWER', 'UPPER'].includes(category)) at(`category must be LOWER or UPPER, not "${r.category}"`);
+    // The Explore card shows two lines of summary (~50 characters) before cutting it.
+    if (r.summary && r.summary.length > SUMMARY_MAX)
+      warn('programs.csv', r.line, `summary is ${r.summary.length} characters; the card shows about ${SUMMARY_MAX}, so it will be cut`);
     const status = (r.status || 'available').toLowerCase();
     if (!['available', 'coming-soon'].includes(status)) at(`status must be available or coming-soon, not "${r.status}"`);
     const comingSoon = status === 'coming-soon';
