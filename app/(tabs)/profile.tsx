@@ -5,6 +5,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
+import { locale } from '../../i18n';
 import { Button } from '../../components/ui';
 import { Icon } from '../../components/Icon';
 import { ListGroup, ListRow, Pill, SectionTitle, StatCard } from '../../components/profile';
@@ -41,7 +42,7 @@ export default function ProfileScreen() {
   const week = isSubscriber && active[0] ? thisWeek(active[0], completed) : undefined;
   // activePlan is missing only with the development-build switch (no RevenueCat).
   const planName = t(`paywall.plan-${activePlan?.planId ?? 'monthly'}`);
-  const renewsOn = activePlan?.expiresAt?.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' }) ?? '—';
+  const renewsOn = activePlan?.expiresAt?.toLocaleDateString(locale, { day: 'numeric', month: 'short' }) ?? '—';
   const streak = streakDays(completions);
 
   const duration = (minutes: number) => {
@@ -105,7 +106,7 @@ export default function ProfileScreen() {
               )
             )}
             {finished.map(({ program, finishedAt, days }) => {
-              const date = finishedAt.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
+              const date = finishedAt.toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' });
               return (
                 <View key={program.id} style={styles.card}>
                   <View style={styles.cardTop}>

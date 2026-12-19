@@ -2,7 +2,7 @@
 // Supabase session (e.g. "Saltar" on onboarding).
 import { useEffect, useState } from 'react';
 import AuthService from '../services/auth.service';
-import i18n from '../i18n';
+import i18n, { locale } from '../i18n';
 
 export interface Account {
   name: string;
@@ -27,7 +27,7 @@ const fallback = (): Account => ({
   name: guestName(),
   email: '',
   initials: initialsOf(guestName()),
-  memberSince: new Date().toLocaleDateString('es-ES', { month: 'long', year: 'numeric' }),
+  memberSince: new Date().toLocaleDateString(locale, { month: 'long', year: 'numeric' }),
   signedIn: false,
 });
 
@@ -48,7 +48,7 @@ export function useAccount(): Account {
           name,
           email,
           initials: initialsOf(name),
-          memberSince: new Date(created).toLocaleDateString('es-ES', { month: 'long', year: 'numeric' }),
+          memberSince: new Date(created).toLocaleDateString(locale, { month: 'long', year: 'numeric' }),
           signedIn: true,
         });
     })();

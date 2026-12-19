@@ -17,8 +17,7 @@ function ex(
   cues: string[],
   [tutorialLength, tutorialSummary]: [string, string]
 ): Exercise {
-  const dosage = `${sets} × ${reps}` + (restSeconds ? ` · ${restSeconds} s descanso` : '');
-  return { id, title, sets, reps, restSeconds, dosage, cues, tutorialLength, tutorialSummary };
+  return { id, title, sets, reps, restSeconds, cues, tutorialLength, tutorialSummary };
 }
 
 const EXERCISES: Record<string, Exercise[]> = {

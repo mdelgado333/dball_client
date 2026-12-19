@@ -1,4 +1,6 @@
-import { CatalogRows, buildCatalog, dosageOf, findDayIn, findExerciseIn, formatClock, tagsOf } from '../content';
+import { CatalogRows, buildCatalog, dosageOf, formatEuros, findDayIn, findExerciseIn, formatClock, tagsOf } from '../content';
+
+const restLabel = (s: number) => `${s} s descanso`;
 
 // Two months: month 1 has weeks 1-2, month 2 has week 1 (= Semana 5). One workout
 // is reused on two days, the way schedule.csv ranges like "1-4" are stored.
@@ -98,7 +100,7 @@ describe('buildCatalog', () => {
       title: 'Painkillers',
       category: 'SALTO VERTICAL',
       equipment: 'Sin material',
-      priceOnce: '19,90 €',
+      priceOnce: formatEuros(19.9),
       introVideoLength: '2:30',
       tags: ['salto vertical', 'sin material'],
       featured: true,
@@ -119,13 +121,15 @@ describe('buildCatalog', () => {
     const day = program.months[0].weeks[0].days[0];
     expect(day).toMatchObject({ dayNumber: 1, title: 'Fuerza reactiva', minutes: 40, videoLength: undefined });
     expect(day.exercises.map((e) => e.id)).toEqual(['box-jumps', 'pogo-jumps']);
-    expect(day.exercises[1]).toMatchObject({ reps: '20 reps', load: 'RPE 7', cues: [], dosage: '3 × 20 reps · RPE 7 · 60 s descanso' });
+    expect(day.exercises[1]).toMatchObject({ reps: '20 reps', load: 'RPE 7', cues: [] });
+    expect(dosageOf(day.exercises[1], restLabel)).toBe('3 × 20 reps · RPE 7 · 60 s descanso');
   });
 
   it('fills defaults for missing workout fields', () => {
     const day = program.months[0].weeks[0].days[1];
     expect(day).toMatchObject({ subtitle: '', description: '', minutes: 0, videoLength: '6:10' });
-    expect(day.exercises[0]).toMatchObject({ sets: 1, reps: '30 s', restSeconds: 0, dosage: '1 × 30 s', tutorialLength: undefined });
+    expect(day.exercises[0]).toMatchObject({ sets: 1, reps: '30 s', restSeconds: 0, tutorialLength: undefined });
+    expect(dosageOf(day.exercises[0], restLabel)).toBe('1 × 30 s');
   });
 
   it('skips days whose workout is missing and weeks left empty', () => {
@@ -159,6 +163,11 @@ describe('lookups', () => {
 });
 
 describe('formatting', () => {
+  it('formats euros for the user locale', () => {
+    expect(formatEuros(19.9, 'es-ES')).toMatch(/^19,90\s€$/);
+    expect(formatEuros(19.9, 'en-US')).toBe('€19.90');
+  });
+
   it.each([
     [0, '0:00'],
     [59, '0:59'],
@@ -167,7 +176,7 @@ describe('formatting', () => {
   ])('formatClock(%i) = %s', (s, out) => expect(formatClock(s)).toBe(out));
 
   it('builds a dosage without empty parts', () => {
-    expect(dosageOf({ sets: 3, reps: '8 reps por pierna', restSeconds: 0 })).toBe('3 × 8 reps por pierna');
-    expect(dosageOf({ sets: 1, reps: '', restSeconds: 0, load: 'Cajón de 20 cm' })).toBe('Cajón de 20 cm');
+    expect(dosageOf({ sets: 3, reps: '8 reps por pierna', restSeconds: 0 }, restLabel)).toBe('3 × 8 reps por pierna');
+    expect(dosageOf({ sets: 1, reps: '', restSeconds: 0, load: 'Cajón de 20 cm' }, restLabel)).toBe('Cajón de 20 cm');
   });
 });

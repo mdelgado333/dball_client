@@ -15,7 +15,6 @@ export interface Exercise {
   reps: string; // per set: "20 reps", "8 reps por pierna", "60 s por lado"
   restSeconds: number; // between sets; 0 = no rest screen
   load?: string; // "70%", "RPE 8", "20 kg"
-  dosage: string; // derived: "3 × 20 reps · 60 s descanso"
   cues: string[]; // "Claves" in the player
   tutorialLength?: string; // "2:40", undefined until the video exists
   tutorialSummary: string;
@@ -77,14 +76,21 @@ export function formatClock(totalSeconds: number): string {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
 
-/** 19.9 -> "19,90 €" */
-export const formatEuros = (amount: number) => `${amount.toFixed(2).replace('.', ',')} €`;
+/** 19.9 -> "19,90 €" (es-ES) / "€19.90" (en-US) */
+export const formatEuros = (amount: number, locale = 'es-ES') =>
+  new Intl.NumberFormat(locale, { style: 'currency', currency: 'EUR' }).format(amount);
 
 /** "6" -> "6 reps"; free text stays as written. */
 const repsLabel = (reps: string) => (/^\d+$/.test(reps) ? `${reps} reps` : reps);
 
-export function dosageOf(e: Pick<Exercise, 'sets' | 'reps' | 'restSeconds' | 'load'>): string {
-  return [e.reps ? `${e.sets} × ${e.reps}` : undefined, e.load, e.restSeconds ? `${e.restSeconds} s descanso` : undefined].filter(Boolean).join(' · ');
+/** "3 × 20 reps · Cajón de 40 cm · 60 s descanso"; the rest wording comes from i18n. */
+export function dosageOf(
+  e: Pick<Exercise, 'sets' | 'reps' | 'restSeconds' | 'load'>,
+  restLabel: (seconds: number) => string
+): string {
+  return [e.reps ? `${e.sets} × ${e.reps}` : undefined, e.load, e.restSeconds ? restLabel(e.restSeconds) : undefined]
+    .filter(Boolean)
+    .join(' · ');
 }
 
 // ---- Lookups ----------------------------------------------------------------------
@@ -173,7 +179,7 @@ const groupBy = <T, K>(items: T[], key: (t: T) => K) => {
 const byPosition = (a: { position: number }, b: { position: number }) => a.position - b.position;
 
 /** Programs with at least one training day, plus coming-soon ones, in Explore order. */
-export function buildCatalog(rows: CatalogRows): Program[] {
+export function buildCatalog(rows: CatalogRows, { locale = 'es-ES' }: { locale?: string } = {}): Program[] {
   const videoLength = new Map(
     rows.videos.filter((v) => v.duration_seconds != null).map((v) => [v.id, formatClock(v.duration_seconds!)])
   );
@@ -204,7 +210,6 @@ export function buildCatalog(rows: CatalogRows): Program[] {
             id: ex.slug,
             title: ex.title,
             ...base,
-            dosage: dosageOf(base),
             cues: ex.cues ?? [],
             tutorialLength: lengthOf(ex.tutorial_video_id),
             tutorialSummary: ex.tutorial_summary ?? '',
@@ -262,7 +267,7 @@ export function buildCatalog(rows: CatalogRows): Program[] {
         equipment: p.equipment ?? '',
         daysPerWeek: p.days_per_week ?? maxDaysInAWeek,
         introVideoLength: lengthOf(p.intro_video_id),
-        priceOnce: price == null || Number.isNaN(price) ? '' : formatEuros(price),
+        priceOnce: price == null || Number.isNaN(price) ? '' : formatEuros(price, locale),
         tags: p.tags ?? [],
         featured: p.is_featured,
         comingSoon: p.status === 'coming-soon',
