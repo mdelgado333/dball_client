@@ -53,9 +53,8 @@ const CM_PER_IN = 2.54;
 const LB_PER_KG = 2.20462;
 
 const parse = (n: string) => Number(n.replace(',', '.'));
-/** Whole numbers, or one decimal under 10 ("2.5 lb"). */
-const round = (n: number, locale: string) =>
-  new Intl.NumberFormat(locale, { maximumFractionDigits: n < 10 ? 1 : 0 }).format(n);
+/** Whole inches and pounds: "8 in", not "7.9 in". */
+const round = (n: number, locale: string) => new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(Math.round(n));
 
 /** "Cajón de 40 cm" -> "Cajón de 16 in", "20 kg" -> "44 lb" in imperial; unchanged in metric. */
 export function convertLoad(text: string, units: Units, locale = 'es-ES'): string {

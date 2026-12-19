@@ -18,10 +18,11 @@ describe('convertLoad', () => {
 
   it('converts box heights and weights to imperial', () => {
     expect(convertLoad('Cajón de 40 cm', 'imperial')).toBe('Cajón de 16 in');
-    expect(convertLoad('20 cm box', 'imperial', 'en-US')).toBe('7.9 in box');
+    expect(convertLoad('20 cm box', 'imperial', 'en-US')).toBe('8 in box');
+    expect(convertLoad('30 cm box', 'imperial', 'en-US')).toBe('12 in box');
     expect(convertLoad('5 cm box', 'imperial', 'en-US')).toBe('2 in box');
     expect(convertLoad('20 kg', 'imperial', 'en-US')).toBe('44 lb');
-    expect(convertLoad('2,5 kg', 'imperial')).toBe('5,5 lb');
+    expect(convertLoad('2,5 kg', 'imperial')).toBe('6 lb');
   });
 
   it('keeps percentages, RPE and progressions as written', () => {
