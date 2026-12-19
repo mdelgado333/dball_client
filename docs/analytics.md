@@ -13,6 +13,7 @@ Code: `lib/analytics.ts` (event catalog + `track()`), `lib/useAnalyticsIdentity.
 | Reset | On Supabase `SIGNED_OUT` (logout and account deletion both sign out). |
 | Off in v1 | session replay, touch/screen autocapture (no `PostHogProvider`), GeoIP, feature-flag preload |
 | On | app lifecycle events (`Application Installed / Updated / Opened / Backgrounded`) for retention |
+| Language | Every event carries `$app_language` (`es` / `en`), the UI language from i18next, kept in sync by `lib/useAnalyticsLanguage.ts`. Break any insight down by it. |
 | Person profiles | `identified_only`: anonymous users before signup don't create persons |
 
 PostHog loads `expo-localization` as an optional `require` inside try/catch. We don't install it because it fails to compile on the Xcode 26 EAS image, so events carry no `$locale`. Everything else works without it.
@@ -63,10 +64,11 @@ Ids come from the Supabase catalog: `program_id` and `exercise_id` are slugs (`p
 | `exercise-completed` | `program_id`, `day_id`, `exercise_id`, `exercise_index`, `sets` (fires when the last set of an exercise is marked) |
 | `workout-completed` | `program_id`, `day_id`, `duration_seconds`, `sets`, `repeat` (day was already done) |
 
-### Settings (`services/auth.service.ts`)
+### Settings (`services/auth.service.ts`, `app/settings.tsx`)
 
 | Event | When |
 |---|---|
+| `language-changed` | User picks Español / English in Ajustes. Props: `language`, `previous`. Not sent when the saved choice is restored at launch. |
 | `logout` | Before `signOut`, so it's attributed to the user |
 | `account-deleted` | After `delete_my_account` succeeds, before the local sign-out |
 
