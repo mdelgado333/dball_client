@@ -5,7 +5,7 @@ import { ActivityIndicator, Alert } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import AuthService from '../services/auth.service';
-import { consumeAuthLink, sessionFromAuthUrl, useAuthLinkUrl } from '../lib/authLinks';
+import { consumeAuthLink, useAuthLinkUrl } from '../lib/authLinks';
 import { AuthInput, AuthShell, AuthSubmit } from '../components/auth';
 import { intro } from '../constants/theme';
 
@@ -28,7 +28,7 @@ export default function ResetPasswordScreen() {
     handled.current = true;
     consumeAuthLink();
     let cancelled = false;
-    sessionFromAuthUrl(url)
+    AuthService.signInFromLink(url)
       .then(async (session) => {
         // No tokens in the URL: fine if the link was already consumed and we are signed in.
         const ok = session ?? (await AuthService.getSession());

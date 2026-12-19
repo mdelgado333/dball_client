@@ -1,5 +1,5 @@
 import { supabase } from '../lib/supabase';
-import { AUTH_CALLBACK_PATH, RESET_PASSWORD_PATH, authRedirectUrl } from '../lib/authLinks';
+import { AUTH_CALLBACK_PATH, RESET_PASSWORD_PATH, authRedirectUrl, sessionFromAuthUrl } from '../lib/authLinks';
 import type { Profile } from '../lib/types';
 import { track } from '../lib/analytics';
 import { captureHandled, setSentryUser } from '../lib/sentry';
@@ -36,13 +36,20 @@ class AuthService {
     const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
       redirectTo: authRedirectUrl(RESET_PASSWORD_PATH),
     });
-    if (error) throw error;
+    if (error) throw captureHandled(error, 'auth.password-reset-request');
   };
 
   /** Sets a new password for the signed-in user (the reset link signs them in first). */
   updatePassword = async (password: string) => {
     const { error } = await supabase.auth.updateUser({ password });
-    if (error) throw error;
+    if (error) throw captureHandled(error, 'auth.password-update');
+  };
+
+  /** Signs in with the tokens of an auth email link (see lib/authLinks.ts). Null when the URL has none. */
+  signInFromLink = async (url: string | null | undefined) => {
+    const session = await sessionFromAuthUrl(url);
+    if (session) setSentryUser(session.user.id);
+    return session;
   };
 
   logout = async () => {

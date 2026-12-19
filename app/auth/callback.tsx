@@ -4,7 +4,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { consumeAuthLink, sessionFromAuthUrl, useAuthLinkUrl } from '../../lib/authLinks';
+import AuthService from '../../services/auth.service';
+import { consumeAuthLink, useAuthLinkUrl } from '../../lib/authLinks';
 import { AuthShell, AuthSubmit } from '../../components/auth';
 import { intro } from '../../constants/theme';
 
@@ -19,7 +20,7 @@ export default function AuthCallbackScreen() {
     if (handled.current && !url) return; // the link we used was just consumed
     handled.current = true;
     consumeAuthLink();
-    sessionFromAuthUrl(url)
+    AuthService.signInFromLink(url)
       .then((session) => (session ? router.replace('/(tabs)/(explore)') : setFailed(true)))
       .catch(() => setFailed(true));
   }, [url, ready]);
