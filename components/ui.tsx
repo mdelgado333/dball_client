@@ -6,7 +6,7 @@ import { Pressable, StyleSheet, Text, View, ViewStyle, StyleProp } from 'react-n
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Icon } from './Icon';
+import { Icon, IconName } from './Icon';
 import { colors, fonts } from '../constants/theme';
 
 // ---- Fade (vertical gradient) -------------------------------------------------
@@ -54,10 +54,14 @@ export function Button({ label, onPress, variant = 'primary', size = 'md', style
 
 // ---- Tag ------------------------------------------------------------------------
 
-export function Tag({ label }: { label: string }) {
+// Figma "Tag": accent = highlighted state (Gratis, Más popular); neutral = informative,
+// not actionable (PRÓXIMAMENTE, HOME / GYM), with an optional 14 px icon.
+export function Tag({ label, tone = 'accent', icon }: { label: string; tone?: 'accent' | 'neutral'; icon?: IconName }) {
+  const neutral = tone === 'neutral';
   return (
-    <View style={s.tag}>
-      <Text style={s.tagLabel}>{label}</Text>
+    <View style={[s.tag, neutral && s.tagNeutral]}>
+      {icon && <Icon name={icon} size={14} color={colors.textSecondary} />}
+      <Text style={[s.tagLabel, neutral && s.tagLabelNeutral]}>{label}</Text>
     </View>
   );
 }
@@ -199,43 +203,60 @@ export function ExerciseRow({ title, meta, onPress }: { title: string; meta: str
 
 // ---- Program cards (Explore list + grid) --------------------------------------------
 
+// Figma "Program card" (layout=grid). state=coming-soon: not tappable, scrim over the
+// media, neutral "PRÓXIMAMENTE" tag with a clock, texts at 55 % and an optional launch hint.
 export function ProgramGridCard({
   title,
   summary,
   width,
   onPress,
+  badge,
   comingSoonLabel,
+  launchHint,
 }: {
   title: string;
   summary: string;
   width: number;
   onPress?: () => void;
-  /** Set for a program that hasn't launched: dimmed, tagged and not tappable. */
+  /** Tag on the image of an available card, e.g. "HOME". */
+  badge?: string;
+  /** Set for a program that hasn't launched. */
   comingSoonLabel?: string;
+  launchHint?: string;
 }) {
-  const disabled = !!comingSoonLabel;
+  const soon = !!comingSoonLabel;
+  const tag = soon ? comingSoonLabel : badge;
   return (
     <Pressable
-      onPress={disabled ? undefined : onPress}
-      disabled={disabled}
-      accessibilityState={{ disabled }}
-      accessibilityLabel={disabled ? `${title}, ${comingSoonLabel}` : title}
-      style={({ pressed }) => [s.gridCard, { width, height: width }, pressed && !disabled && s.pressed]}
+      onPress={soon ? undefined : onPress}
+      disabled={soon}
+      accessibilityRole={soon ? undefined : 'button'}
+      accessibilityState={{ disabled: soon }}
+      accessibilityLabel={[title, badge, comingSoonLabel, launchHint].filter(Boolean).join(', ')}
+      style={({ pressed }) => [s.gridCard, { width, height: width }, pressed && !soon && s.pressed]}
     >
-      <Icon name="image-placeholder" width={width} height={95} color={colors.borderStrong} color2={colors.surface2} />
-      <View style={s.gridCardBody}>
-        <Text numberOfLines={1} style={s.gridCardTitle}>{title}</Text>
-        <Text numberOfLines={2} style={s.gridCardText}>{summary}</Text>
-      </View>
-      {disabled && (
-        <>
-          <View style={s.gridCardDim} pointerEvents="none" />
-          <View style={s.gridCardSoon} pointerEvents="none">
-            <Icon name="lock" size={12} color={colors.text} />
-            <Text style={s.gridCardSoonLabel}>{comingSoonLabel}</Text>
+      <View style={s.gridCardMedia}>
+        <Icon name="image-placeholder" width={width} height={95} color={colors.borderStrong} color2={colors.surface2} />
+        {soon && <View style={s.gridCardScrim} />}
+        {tag && (
+          <View style={s.gridCardTag}>
+            <Tag tone="neutral" label={tag} icon={soon ? 'clock' : undefined} />
           </View>
-        </>
-      )}
+        )}
+      </View>
+      <View style={s.gridCardBody}>
+        <Text numberOfLines={1} style={[s.gridCardTitle, soon && s.gridCardFaded]}>
+          {title}
+        </Text>
+        <Text numberOfLines={soon ? 1 : 2} style={[s.gridCardText, soon && s.gridCardFaded]}>
+          {summary}
+        </Text>
+        {soon && !!launchHint && (
+          <Text numberOfLines={1} style={s.gridCardHint}>
+            {launchHint}
+          </Text>
+        )}
+      </View>
     </Pressable>
   );
 }
@@ -252,6 +273,8 @@ const s = StyleSheet.create({
 
   tag: { borderWidth: 1, borderColor: colors.accent, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
   tagLabel: { fontFamily: fonts.semibold, fontSize: 12, color: colors.accent },
+  tagNeutral: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: colors.bg, borderColor: colors.borderStrong },
+  tagLabelNeutral: { color: colors.textSecondary, letterSpacing: 0.48, textTransform: 'uppercase' },
 
   chip: {
     flexDirection: 'row',
@@ -348,23 +371,12 @@ const s = StyleSheet.create({
 
 
   gridCard: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 12, overflow: 'hidden' },
-  gridCardBody: { paddingHorizontal: 11, paddingTop: 9, gap: 2 },
-  gridCardTitle: { fontFamily: fonts.bold, fontSize: 15, color: colors.text },
+  gridCardMedia: { height: 95, backgroundColor: colors.surface2, overflow: 'hidden' },
+  gridCardScrim: { ...StyleSheet.absoluteFillObject, backgroundColor: colors.scrim },
+  gridCardTag: { position: 'absolute', top: 8, left: 8 },
+  gridCardBody: { flex: 1, paddingHorizontal: 12, paddingVertical: 10, gap: 2 },
+  gridCardTitle: { fontFamily: fonts.bold, fontSize: 15, lineHeight: 18, color: colors.text },
   gridCardText: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 18, color: colors.textSecondary },
-  gridCardDim: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(14,14,15,0.55)' },
-  gridCardSoon: {
-    position: 'absolute',
-    top: 10,
-    left: 10,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    borderWidth: 1,
-    borderColor: colors.borderStrong,
-    backgroundColor: colors.surface2,
-    borderRadius: 999,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-  },
-  gridCardSoonLabel: { fontFamily: fonts.semibold, fontSize: 11, letterSpacing: 0.5, color: colors.text },
+  gridCardFaded: { opacity: 0.55 },
+  gridCardHint: { fontFamily: fonts.semibold, fontSize: 12, lineHeight: 16, color: colors.textMuted },
 });

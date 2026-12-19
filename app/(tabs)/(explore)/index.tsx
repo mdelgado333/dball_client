@@ -79,7 +79,9 @@ export default function ExploreScreen() {
               title={p.title}
               summary={p.summary}
               width={cardWidth}
+              badge={p.badge}
               comingSoonLabel={p.comingSoon ? t('explore.coming-soon') : undefined}
+              launchHint={p.launchHint}
               onPress={() => openProgram(p.id)}
             />
           ))}
