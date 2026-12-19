@@ -21,7 +21,7 @@ program: replace or delete them.
 | suggested_days | the days you'd recommend, separated by `\|`: `L\|M\|J\|V` (L M X J V S D) |
 | min_rest_hours | minimum rest between two sessions of this program, e.g. `24` or `48` (optional) |
 | months | how long the program is |
-| price_eur | one-time price, e.g. `19,90` |
+| price_eur | one-time price, e.g. `59,90`. Rule: 1.5–2× the program length in monthly subscription (9,90 €/month), so subscribing is the better deal; the importer warns outside that range |
 | tags | filter chips, separated by `\|` |
 | featured | `yes` to show it first |
 | badge | optional tag on the card image, e.g. `HOME`, `GYM` |

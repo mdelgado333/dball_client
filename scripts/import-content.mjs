@@ -74,6 +74,11 @@ function translations(row, fields, { lists = [], rename = {} } = {}) {
   return out;
 }
 
+// Pricing rule: buying a program once costs 1.5–2× its length in monthly subscription,
+// so subscribing is the better deal in the long run.
+const MONTHLY_EUR = 9.9;
+const PRICE_VS_SUB = [1.5, 2];
+
 const SUMMARY_MAX = 75;
 const SUMMARY_SHORT_MAX = 50;
 const int = (s) => (s === '' ? null : Number.parseInt(s, 10));
@@ -115,6 +120,17 @@ export function buildContent({ programs: pRows, exercises: eRows, schedule: sRow
     for (const d of suggested) if (!WEEKDAYS.has(d)) at(`suggested_days: "${d}" is not one of L M X J V S D`);
     const price = euros(r.price_eur ?? '');
     if (price !== null && Number.isNaN(price)) at(`price_eur "${r.price_eur}" is not a number`);
+    else if (price !== null && int(r.months ?? '') >= 1) {
+      const sub = int(r.months) * MONTHLY_EUR;
+      const ratio = price / sub;
+      // 3 % slack so ,90 prices just over the line (79,90 € for 4 months = 2.02×) pass.
+      if (ratio < PRICE_VS_SUB[0] * 0.97 || ratio > PRICE_VS_SUB[1] * 1.03)
+        warn(
+          'programs.csv',
+          r.line,
+          `price_eur ${price} is ${ratio.toFixed(2)}× the subscription for ${r.months} months (${sub.toFixed(2)} €); aim for ${PRICE_VS_SUB.join('–')}× (${(sub * PRICE_VS_SUB[0]).toFixed(2)}–${(sub * PRICE_VS_SUB[1]).toFixed(2)} €)`
+        );
+    }
     programs.set(r.id, {
       slug: r.id,
       title: r.title,
