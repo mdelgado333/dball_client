@@ -11,6 +11,7 @@ import { useContent } from '../../context/Content';
 import { Day, Program, Week, allDays } from '../../lib/content';
 import { colors, fonts } from '../../constants/theme';
 import { track } from '../../lib/analytics';
+import { useMonthlySubscription } from '../../lib/useMonthlySubscription';
 
 export default function ProgramScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -123,6 +124,7 @@ function FreePlan(props: {
 }) {
   const { t } = useTranslation();
   const { program, day1Done, openDay, unlock, dayTitle, dayMeta } = props;
+  const monthly = useMonthlySubscription('program-upsell');
   const [month1, ...laterMonths] = program.months;
   const [week1, ...laterWeeks] = month1.weeks;
   const monthDays = month1.weeks.reduce((n, w) => n + w.days.length, 0);
@@ -146,7 +148,12 @@ function FreePlan(props: {
       <View style={styles.upsell}>
         <Text style={styles.upsellTitle}>{t('program.upsell-title', { title: program.title })}</Text>
         <Text style={styles.upsellSubtitle}>{t('program.upsell-subtitle')}</Text>
-        <Button size="sm" label={t('program.upsell-subscribe')} onPress={() => router.push({ pathname: '/modal', params: { source: 'program-upsell' } })} style={styles.upsellButton} />
+        <Button
+          size="sm"
+          label={monthly.busy ? t('common.loading') : t('program.upsell-subscribe', { price: monthly.price })}
+          onPress={monthly.run}
+          style={styles.upsellButton}
+        />
         <Button
           variant="secondary"
           size="sm"

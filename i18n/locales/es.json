@@ -126,7 +126,7 @@
     "progress-count": "{{done}} de {{total}} entrenamientos completados",
     "upsell-title": "Desbloquea {{title}}",
     "upsell-subtitle": "Elige cómo quieres acceder",
-    "upsell-subscribe": "Suscribirse · todos los programas",
+    "upsell-subscribe": "Suscribirse por {{price}}/mes · todo DBALL",
     "upsell-buy": "Comprar solo este programa · {{price}}",
     "upsell-footnote": "Pago único · los {{months}} meses desbloqueados",
     "cta-start-free": "Empezar Día 1 gratis",
@@ -143,9 +143,9 @@
     "option-full": "DBALL completo",
     "option-full-detail": "Todos los programas · cancela cuando quieras",
     "option-full-price": "9,90 €",
-    "option-full-period": "al mes, desde",
+    "option-full-period": "al mes",
     "cta-buy": "Comprar por {{price}}",
-    "cta-plans": "Ver planes",
+    "cta-subscribe": "Suscribirse por {{price}}/mes",
     "footer": "Restaurar compra · Términos y condiciones"
   },
   "day": {

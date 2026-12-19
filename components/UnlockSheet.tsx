@@ -1,7 +1,6 @@
 // Modal — desbloquear programa (Figma V0, built in the dark Design System palette).
 import React, { useEffect, useState } from 'react';
 import { Alert, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
-import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { Icon } from './Icon';
@@ -11,6 +10,7 @@ import type { Program } from '../lib/content';
 import { useSession } from '../context/Session';
 import { usePurchases } from '../context/Purchases';
 import { track, trackPurchase } from '../lib/analytics';
+import { useMonthlySubscription } from '../lib/useMonthlySubscription';
 
 type Option = 'program' | 'full';
 
@@ -23,11 +23,13 @@ export function UnlockSheet({ program, visible, onClose }: { program: Program; v
   const { configured } = usePurchases();
   useEffect(() => { if (visible) track('paywall-viewed', { source: 'program-unlock', program_id: program.id }); }, [visible, program.id]);
 
-  // "Comprar por 19,90 €" buys this program once; the subscription goes to the plans paywall.
+  const monthly = useMonthlySubscription('program-unlock');
+
+  // "Comprar por 59,90 €" buys this program once; "DBALL completo" subscribes monthly
+  // right here (the 3-plan paywall is only for Explore / Perfil, fewer steps here).
   const onConfirm = async () => {
     if (option === 'full') {
-      onClose();
-      router.push({ pathname: '/modal', params: { source: 'program-unlock' } });
+      if ((await monthly.run()) === 'purchased') onClose();
       return;
     }
     if (busy) return;
@@ -68,12 +70,18 @@ export function UnlockSheet({ program, visible, onClose }: { program: Program; v
             onPress={() => setOption('full')}
             title={t('unlock.option-full')}
             detail={t('unlock.option-full-detail')}
-            price={t('unlock.option-full-price')}
+            price={monthly.price}
             period={t('unlock.option-full-period')}
           />
 
           <Button
-            label={busy ? t('common.loading') : option === 'program' ? t('unlock.cta-buy', { price: program.priceOnce }) : t('unlock.cta-plans')}
+            label={
+              busy || monthly.busy
+                ? t('common.loading')
+                : option === 'program'
+                  ? t('unlock.cta-buy', { price: program.priceOnce })
+                  : t('unlock.cta-subscribe', { price: monthly.price })
+            }
             onPress={onConfirm}
             style={{ borderRadius: 12 }}
           />

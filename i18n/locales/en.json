@@ -126,7 +126,7 @@
     "progress-count": "{{done}} of {{total}} workouts completed",
     "upsell-title": "Unlock {{title}}",
     "upsell-subtitle": "Choose how you want access",
-    "upsell-subscribe": "Subscribe · every program",
+    "upsell-subscribe": "Subscribe for {{price}}/month · all of DBALL",
     "upsell-buy": "Buy only this program · {{price}}",
     "upsell-footnote": "One-time payment · all {{months}} months unlocked",
     "cta-start-free": "Start Day 1 for free",
@@ -143,9 +143,9 @@
     "option-full": "Full DBALL",
     "option-full-detail": "Every program · cancel anytime",
     "option-full-price": "€9.90",
-    "option-full-period": "per month, from",
+    "option-full-period": "per month",
     "cta-buy": "Buy for {{price}}",
-    "cta-plans": "See plans",
+    "cta-subscribe": "Subscribe for {{price}}/month",
     "footer": "Restore purchase · Terms and conditions"
   },
   "day": {
