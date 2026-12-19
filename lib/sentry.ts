@@ -47,6 +47,7 @@ const EXPECTED_AUTH_CODES = new Set([
   'user_already_exists',
   'email_exists',
   'weak_password',
+  'same_password', // reset screen: the new password equals the current one
   'email_address_invalid',
   'validation_failed',
   'over_email_send_rate_limit',
