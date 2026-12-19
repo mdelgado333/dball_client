@@ -1,6 +1,6 @@
 import { supabase } from '../lib/supabase';
 import { buildCatalog, type CatalogRows, type Program } from '../lib/content';
-import { getLocale } from '../i18n';
+import { currentLanguage, getLocale } from '../i18n';
 
 // PostgREST caps a response at 1000 rows by default; page until a short page.
 async function selectAll<T>(table: string, columns: string): Promise<T[]> {
@@ -27,15 +27,15 @@ class ContentService {
       selectAll<CatalogRows['months'][number]>('program_months', 'id, program_id, position'),
       selectAll<CatalogRows['weeks'][number]>('program_weeks', 'id, month_id, position'),
       selectAll<CatalogRows['days'][number]>('program_days', 'id, week_id, day_of_week, workout_id'),
-      selectAll<CatalogRows['workouts'][number]>('workouts', 'id, title, subtitle, description, minutes, session_video_id'),
+      selectAll<CatalogRows['workouts'][number]>('workouts', 'id, title, subtitle, description, minutes, session_video_id, translations'),
       selectAll<CatalogRows['workoutExercises'][number]>(
         'workout_exercises',
-        'workout_id, exercise_id, position, sets, reps, rest_seconds, load'
+        'workout_id, exercise_id, position, sets, reps, rest_seconds, load, translations'
       ),
-      selectAll<CatalogRows['exercises'][number]>('exercises', 'id, slug, title, cues, tutorial_summary, tutorial_video_id'),
+      selectAll<CatalogRows['exercises'][number]>('exercises', 'id, slug, title, cues, tutorial_summary, tutorial_video_id, translations'),
       selectAll<CatalogRows['videos'][number]>('videos', 'id, duration_seconds'),
     ]);
-    return buildCatalog({ programs, months, weeks, days, workouts, workoutExercises, exercises, videos }, { locale: getLocale() });
+    return buildCatalog({ programs, months, weeks, days, workouts, workoutExercises, exercises, videos }, { locale: getLocale(), language: currentLanguage() });
   };
 }
 

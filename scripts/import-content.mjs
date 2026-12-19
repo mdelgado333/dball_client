@@ -58,6 +58,22 @@ const readSheet = (name) => parseCsv(readFileSync(join(CONTENT, name), 'utf8'));
 // ---- Validation + shaping -------------------------------------------------------
 
 const list = (s) => s.split('|').map((x) => x.trim()).filter(Boolean);
+// Other languages, from the sheets' <column>_<lang> columns: {"en": {"title": ...}}.
+const LANGUAGES = ['en'];
+function translations(row, fields, { lists = [], rename = {} } = {}) {
+  const out = {};
+  for (const lang of LANGUAGES) {
+    const t = {};
+    for (const f of fields) {
+      const v = row[`${f}_${lang}`];
+      if (!v) continue;
+      t[rename[f] ?? f] = lists.includes(f) ? list(v).map((x) => (f === 'tags' ? x.toLowerCase() : x)) : v;
+    }
+    if (Object.keys(t).length) out[lang] = t;
+  }
+  return out;
+}
+
 const SUMMARY_MAX = 75;
 const SUMMARY_SHORT_MAX = 50;
 const int = (s) => (s === '' ? null : Number.parseInt(s, 10));
@@ -118,6 +134,11 @@ export function buildContent({ programs: pRows, exercises: eRows, schedule: sRow
       status,
       badge: r.badge || null,
       launch_hint: r.launch_hint || null,
+      translations: translations(
+        r,
+        ['title', 'subtitle', 'label', 'summary', 'summary_short', 'description', 'equipment', 'tags', 'badge', 'launch_hint'],
+        { lists: ['tags'] }
+      ),
       position: i + 1,
       months,
     });
@@ -135,6 +156,7 @@ export function buildContent({ programs: pRows, exercises: eRows, schedule: sRow
       title: r.title,
       cues: list(r.cues ?? ''),
       tutorial_summary: r.tutorial_summary || null,
+      translations: translations(r, ['title', 'cues', 'tutorial_summary'], { lists: ['cues'] }),
       demo_video: r.demo_video || null,
       tutorial_video: r.tutorial_video || null,
     });
@@ -190,6 +212,9 @@ export function buildContent({ programs: pRows, exercises: eRows, schedule: sRow
         description: r.day_description || null,
         minutes: int(r.minutes ?? ''),
         type_of_content: program.type_of_content,
+        translations: translations(r, ['day_title', 'day_subtitle', 'day_description'], {
+          rename: { day_title: 'title', day_subtitle: 'subtitle', day_description: 'description' },
+        }),
         exercises: [],
         line: r.line,
       };
@@ -212,6 +237,7 @@ export function buildContent({ programs: pRows, exercises: eRows, schedule: sRow
       reps: r.reps || null,
       rest_seconds: rest,
       load: r.load || null,
+      translations: translations(r, ['reps', 'load']),
     });
   }
 
@@ -254,6 +280,7 @@ async function apply(content, { prune }) {
     title: e.title,
     cues: e.cues,
     tutorial_summary: e.tutorial_summary,
+    translations: e.translations,
     type_of_content: content.exerciseCategory.get(e.slug) ?? 'LOWER',
   }));
   const exerciseIds = new Map(
@@ -268,6 +295,7 @@ async function apply(content, { prune }) {
     description: w.description,
     minutes: w.minutes,
     type_of_content: w.type_of_content,
+    translations: w.translations,
   }));
   const workoutIds = new Map(
     workoutRows.length
@@ -287,6 +315,7 @@ async function apply(content, { prune }) {
         reps: e.reps,
         rest_seconds: e.rest_seconds,
         load: e.load,
+        translations: e.translations,
       }))
     );
     if (rows.length) await q(db.from('workout_exercises').insert(rows));

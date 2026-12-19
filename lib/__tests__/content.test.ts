@@ -138,6 +138,40 @@ describe('buildCatalog', () => {
   });
 });
 
+describe('translations', () => {
+  const r = rows();
+  const translated: CatalogRows = {
+    ...r,
+    programs: r.programs.map((p) =>
+      p.slug === 'painkillers'
+        ? { ...p, translations: { en: { title: 'Painkillers EN', summary: 'Jump higher, pain free.', tags: ['vertical jump'] } } }
+        : p
+    ),
+    workouts: r.workouts.map((w) => (w.id === 'wo-a' ? { ...w, translations: { en: { title: 'Reactive strength' } } } : w)),
+    exercises: r.exercises.map((e) =>
+      e.slug === 'box-jumps' ? { ...e, translations: { en: { title: 'Box jumps', cues: ['Land quietly'] } } } : e
+    ),
+    workoutExercises: r.workoutExercises.map((we) =>
+      we.exercise_id === 'e-pogo' ? { ...we, translations: { en: { load: 'RPE 7 (EN)' } } } : we
+    ),
+  };
+
+  it('uses the English texts when asked, falling back to Spanish where missing', () => {
+    const [p] = buildCatalog(translated, { language: 'en' });
+    expect(p).toMatchObject({ title: 'Painkillers EN', summary: 'Jump higher, pain free.', subtitle: 'Salta más sin dolor', tags: ['vertical jump'] });
+    const day = p.months[0].weeks[0].days[0];
+    expect(day.title).toBe('Reactive strength');
+    expect(day.exercises[0]).toMatchObject({ title: 'Box jumps', cues: ['Land quietly'] });
+    expect(day.exercises[1]).toMatchObject({ title: 'Pogo jumps', load: 'RPE 7 (EN)' });
+  });
+
+  it('keeps Spanish by default', () => {
+    const [p] = buildCatalog(translated);
+    expect(p.title).toBe('Painkillers');
+    expect(p.months[0].weeks[0].days[0].exercises[0].title).toBe('Saltos al cajón');
+  });
+});
+
 describe('lookups', () => {
   const programs = buildCatalog(rows());
 

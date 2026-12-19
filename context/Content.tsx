@@ -7,7 +7,8 @@ import ContentService from '../services/content.service';
 import i18n from '../i18n';
 import { DayLocation, Exercise, Program, Tag, findDayIn, findExerciseIn, tagsOf } from '../lib/content';
 
-const CACHE_KEY = 'content-catalog-v1';
+// One cached copy per UI language, since the catalog is built in that language.
+const cacheKey = () => `content-catalog-v2-${i18n.language}`;
 
 export type ContentStatus = 'loading' | 'ready' | 'error';
 
@@ -33,14 +34,14 @@ export function ContentProvider({ children }: { children: React.ReactNode }) {
       const fresh = await ContentService.getCatalog();
       setPrograms(fresh);
       setFailed(false);
-      AsyncStorage.setItem(CACHE_KEY, JSON.stringify(fresh)).catch(() => {});
+      AsyncStorage.setItem(cacheKey(), JSON.stringify(fresh)).catch(() => {});
     } catch {
       setFailed(true);
     }
   }, []);
 
   useEffect(() => {
-    AsyncStorage.getItem(CACHE_KEY)
+    AsyncStorage.getItem(cacheKey())
       .then((raw) => {
         if (raw) setPrograms((current) => current ?? (JSON.parse(raw) as Program[]));
       })

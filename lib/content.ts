@@ -124,6 +124,18 @@ export const tagsOf = (programs: Program[]): Tag[] => [...new Set(programs.flatM
 
 // ---- Rows -> catalog --------------------------------------------------------------
 
+/** Other languages for a row: {"en": {"title": "...", "tags": [...]}}. Base columns are Spanish. */
+export type Translations = Record<string, Record<string, string | string[] | undefined> | undefined>;
+
+/** A row's fields in `language`, falling back to the base (Spanish) value. */
+function localized<T extends { translations?: Translations }>(row: T, language: string) {
+  const t = row.translations?.[language] ?? {};
+  return <K extends keyof T & string>(field: K): T[K] => {
+    const v = t[field];
+    return (v === undefined || v === '' ? row[field] : v) as T[K];
+  };
+}
+
 export interface CatalogRows {
   programs: {
     id: string;
@@ -141,6 +153,7 @@ export interface CatalogRows {
     position: number;
     is_featured: boolean;
     status?: string | null; // 'available' | 'coming-soon'
+    translations?: Translations;
     badge?: string | null;
     launch_hint?: string | null;
     image_url: string | null;
@@ -156,6 +169,7 @@ export interface CatalogRows {
     description: string | null;
     minutes: number | null;
     session_video_id: string | null;
+    translations?: Translations;
   }[];
   workoutExercises: {
     workout_id: string;
@@ -165,8 +179,17 @@ export interface CatalogRows {
     reps: string | null;
     rest_seconds: number | null;
     load: string | null;
+    translations?: Translations;
   }[];
-  exercises: { id: string; slug: string; title: string; cues: string[] | null; tutorial_summary: string | null; tutorial_video_id: string | null }[];
+  exercises: {
+    id: string;
+    slug: string;
+    title: string;
+    cues: string[] | null;
+    tutorial_summary: string | null;
+    tutorial_video_id: string | null;
+    translations?: Translations;
+  }[];
   videos: { id: string; duration_seconds: number | null }[];
 }
 
@@ -182,7 +205,10 @@ const groupBy = <T, K>(items: T[], key: (t: T) => K) => {
 const byPosition = (a: { position: number }, b: { position: number }) => a.position - b.position;
 
 /** Programs with at least one training day, plus coming-soon ones, in Explore order. */
-export function buildCatalog(rows: CatalogRows, { locale = 'es-ES' }: { locale?: string } = {}): Program[] {
+export function buildCatalog(
+  rows: CatalogRows,
+  { locale = 'es-ES', language = 'es' }: { locale?: string; language?: string } = {}
+): Program[] {
   const videoLength = new Map(
     rows.videos.filter((v) => v.duration_seconds != null).map((v) => [v.id, formatClock(v.duration_seconds!)])
   );
@@ -202,20 +228,22 @@ export function buildCatalog(rows: CatalogRows, { locale = 'es-ES' }: { locale?:
       list = [...(prescriptions.get(workoutId) ?? [])].sort(byPosition).flatMap((we) => {
         const ex = exercisesById.get(we.exercise_id);
         if (!ex) return [];
+        const exT = localized(ex, language);
+        const weT = localized(we, language);
         const base = {
           sets: we.sets ?? 1,
-          reps: repsLabel(we.reps ?? ''),
+          reps: repsLabel(weT('reps') ?? ''),
           restSeconds: we.rest_seconds ?? 0,
-          load: we.load ?? undefined,
+          load: weT('load') ?? undefined,
         };
         return [
           {
             id: ex.slug,
-            title: ex.title,
+            title: exT('title'),
             ...base,
-            cues: ex.cues ?? [],
+            cues: exT('cues') ?? [],
             tutorialLength: lengthOf(ex.tutorial_video_id),
-            tutorialSummary: ex.tutorial_summary ?? '',
+            tutorialSummary: exT('tutorial_summary') ?? '',
           },
         ];
       });
@@ -227,6 +255,7 @@ export function buildCatalog(rows: CatalogRows, { locale = 'es-ES' }: { locale?:
   return [...rows.programs]
     .sort((a, b) => a.position - b.position)
     .map((p): Program => {
+      const pT = localized(p, language);
       const months = [...(monthsByProgram.get(p.id) ?? [])].sort(byPosition).map(
         (m): Month => ({
           id: m.id,
@@ -240,13 +269,14 @@ export function buildCatalog(rows: CatalogRows, { locale = 'es-ES' }: { locale?:
                 .flatMap((d): Day[] => {
                   const workout = workoutsById.get(d.workout_id);
                   if (!workout) return [];
+                  const wT = localized(workout, language);
                   return [
                     {
                       id: d.id,
                       dayNumber: d.day_of_week,
-                      title: workout.title,
-                      subtitle: workout.subtitle ?? '',
-                      description: workout.description ?? '',
+                      title: wT('title'),
+                      subtitle: wT('subtitle') ?? '',
+                      description: wT('description') ?? '',
                       minutes: workout.minutes ?? 0,
                       videoLength: lengthOf(workout.session_video_id),
                       exercises: exercisesOf(workout.id),
@@ -262,21 +292,21 @@ export function buildCatalog(rows: CatalogRows, { locale = 'es-ES' }: { locale?:
       const price = p.price_eur == null ? null : Number(p.price_eur);
       return {
         id: p.slug,
-        title: p.title,
-        subtitle: p.subtitle,
-        category: p.label ?? '',
-        summary: p.summary ?? p.subtitle,
-        summaryShort: p.summary_short || undefined,
-        description: p.description,
-        equipment: p.equipment ?? '',
+        title: pT('title'),
+        subtitle: pT('subtitle'),
+        category: pT('label') ?? '',
+        summary: pT('summary') ?? pT('subtitle'),
+        summaryShort: pT('summary_short') || undefined,
+        description: pT('description'),
+        equipment: pT('equipment') ?? '',
         daysPerWeek: p.days_per_week ?? maxDaysInAWeek,
         introVideoLength: lengthOf(p.intro_video_id),
         priceOnce: price == null || Number.isNaN(price) ? '' : formatEuros(price, locale),
-        tags: p.tags ?? [],
+        tags: pT('tags') ?? [],
         featured: p.is_featured,
         comingSoon: p.status === 'coming-soon',
-        badge: p.badge || undefined,
-        launchHint: p.launch_hint || undefined,
+        badge: pT('badge') || undefined,
+        launchHint: pT('launch_hint') || undefined,
         imageUrl: p.image_url ?? undefined,
         months,
       };

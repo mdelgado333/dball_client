@@ -56,6 +56,10 @@ program: replace or delete them.
 
 Weeks are numbered through the whole program (a 3-month program has weeks 1–12).
 
+## English
+
+Any text column can have an English twin with `_en` at the end (`summary_en`, `tags_en`, `title_en`, `cues_en`, `day_subtitle_en`, `load_en`…). The app shows it to users with the app in English and falls back to the Spanish column when the `_en` one is empty.
+
 ## Loading
 
 ```sh

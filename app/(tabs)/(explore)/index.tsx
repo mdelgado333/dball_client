@@ -1,7 +1,7 @@
 // Explore — every program as a grid with the filter chips on top (Figma · Explore).
 // The full-access banner sits above the list. Coming-soon programs show as dimmed
 // cards that can't be opened.
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -22,6 +22,11 @@ export default function ExploreScreen() {
   const [focused, setFocused] = useState(false);
   const [selected, setSelected] = useState<Tag[]>([]);
   const { programs: catalog, tags, status, reload } = useContent();
+
+  // Tags are translated: drop selected chips that no longer exist (e.g. after a language switch).
+  useEffect(() => {
+    setSelected((prev) => (prev.every((tag) => tags.includes(tag)) ? prev : prev.filter((tag) => tags.includes(tag))));
+  }, [tags]);
 
   const filtering = selected.length > 0;
 
