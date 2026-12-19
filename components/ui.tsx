@@ -203,6 +203,17 @@ export function ExerciseRow({ title, meta, onPress }: { title: string; meta: str
 
 // ---- Program cards (Explore list + grid) --------------------------------------------
 
+/**
+ * How many summary lines fit in a square grid card: the card grows with the screen
+ * (171 px in Figma, ~197 px on a Pro Max), so bigger phones get a third line.
+ * Media 95 + borders 2 + top padding 10 + title 18 + gap 2; the bottom padding may
+ * shrink to fit the last line. A launch hint takes one 16 px line.
+ */
+export function cardSummaryLines(width: number, withHint = false) {
+  const free = width - 95 - 2 - 10 - 18 - 2 - (withHint ? 2 + 16 : 0);
+  return Math.max(1, Math.floor(free / 18));
+}
+
 // Figma "Program card" (layout=grid). state=coming-soon: not tappable, scrim over the
 // media, neutral "PRÓXIMAMENTE" tag with a clock, texts at 55 % and an optional launch hint.
 export function ProgramGridCard({
@@ -226,6 +237,8 @@ export function ProgramGridCard({
 }) {
   const soon = !!comingSoonLabel;
   const tag = soon ? comingSoonLabel : badge;
+  const hint = soon && !!launchHint;
+  const summaryLines = cardSummaryLines(width, hint);
   return (
     <Pressable
       onPress={soon ? undefined : onPress}
@@ -248,10 +261,10 @@ export function ProgramGridCard({
         <Text numberOfLines={1} style={[s.gridCardTitle, soon && s.gridCardFaded]}>
           {title}
         </Text>
-        <Text numberOfLines={soon && launchHint ? 1 : 2} style={[s.gridCardText, soon && s.gridCardFaded]}>
+        <Text numberOfLines={summaryLines} style={[s.gridCardText, soon && s.gridCardFaded]}>
           {summary}
         </Text>
-        {soon && !!launchHint && (
+        {hint && (
           <Text numberOfLines={1} style={s.gridCardHint}>
             {launchHint}
           </Text>

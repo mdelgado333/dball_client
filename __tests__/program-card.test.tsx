@@ -1,7 +1,7 @@
 // Explore program card: available vs coming-soon (Figma "Program card", layout=grid).
 import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import { ProgramGridCard } from '../components/ui';
+import { ProgramGridCard, cardSummaryLines } from '../components/ui';
 
 jest.mock('expo-router', () => ({ router: { back: jest.fn(), push: jest.fn() } }));
 jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
@@ -32,4 +32,12 @@ it('shows a coming-soon program with its tag and hint but never opens it', () =>
   expect(screen.getByText('Disponible en enero')).toBeOnTheScreen();
   fireEvent.press(screen.getByText('Day One'));
   expect(onPress).not.toHaveBeenCalled();
+});
+
+it('fits more summary lines on bigger cards', () => {
+  expect(cardSummaryLines(164)).toBe(2); // iPhone SE / mini
+  expect(cardSummaryLines(171)).toBe(2); // Figma, iPhone 16
+  expect(cardSummaryLines(197)).toBe(3); // iPhone 16 Pro Max
+  expect(cardSummaryLines(171, true)).toBe(1); // coming soon with a launch hint
+  expect(cardSummaryLines(197, true)).toBe(2);
 });
