@@ -9,6 +9,7 @@ import { useSession } from '../context/Session';
 import { useContent } from '../context/Content';
 import { findDay } from '../lib/__fixtures__/catalog';
 import { formatClock } from '../components/workout';
+import { setUnits } from '../lib/units';
 
 jest.mock('expo-router', () => ({
   router: { back: jest.fn(), push: jest.fn(), replace: jest.fn(), dismissTo: jest.fn() },
@@ -157,4 +158,28 @@ it('shows "Sesión en preparación" for a day without exercises instead of crash
   (useSession as jest.Mock).mockReturnValue({ completed: new Set(), completeDay, hasAccess: () => true });
   render(<WorkoutScreen />);
   expect(screen.getByText('Sesión en preparación')).toBeOnTheScreen();
+});
+
+it('shows the load in the player, converted to the chosen units', () => {
+  const found = findDay(DAY_ID)!;
+  const withLoad = { ...found, day: { ...found.day, exercises: [{ ...found.day.exercises[0], load: 'Cajón de 40 cm' }] } };
+  (useLocalSearchParams as jest.Mock).mockReturnValue({ dayId: DAY_ID });
+  (useContent as jest.Mock).mockReturnValue({ findDay: () => withLoad, status: 'ready' });
+  (useSession as jest.Mock).mockReturnValue({ completed: new Set(), completeDay, hasAccess: () => true });
+  render(<WorkoutScreen />);
+  expect(screen.getByText('Cajón de 40 cm')).toBeOnTheScreen();
+  act(() => setUnits('imperial'));
+  expect(screen.getByText('Cajón de 16 in')).toBeOnTheScreen();
+  act(() => setUnits('metric'));
+});
+
+it('hides the sets × reps line for an exercise without reps (isometrics)', () => {
+  const found = findDay(DAY_ID)!;
+  const iso = { ...found, day: { ...found.day, exercises: [{ ...found.day.exercises[0], sets: 1, reps: '', restSeconds: 0, load: 'Progresión: de puntillas' }] } };
+  (useLocalSearchParams as jest.Mock).mockReturnValue({ dayId: DAY_ID });
+  (useContent as jest.Mock).mockReturnValue({ findDay: () => iso, status: 'ready' });
+  (useSession as jest.Mock).mockReturnValue({ completed: new Set(), completeDay, hasAccess: () => true });
+  render(<WorkoutScreen />);
+  expect(screen.queryByText(/series ×/)).toBeNull();
+  expect(screen.getByText('Progresión: de puntillas')).toBeOnTheScreen();
 });

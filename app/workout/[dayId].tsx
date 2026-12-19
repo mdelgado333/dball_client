@@ -14,6 +14,8 @@ import { useContent } from '../../context/Content';
 import { DayLocation, Exercise as ExerciseItem, allDays } from '../../lib/content';
 import { colors, fonts } from '../../constants/theme';
 import { track } from '../../lib/analytics';
+import { convertLoad, useUnits } from '../../lib/units';
+import { getLocale } from '../../i18n';
 
 type Phase = 'exercise' | 'rest' | 'done';
 
@@ -187,6 +189,8 @@ function Exercise({ exercise, position, total, segments, headerLabel, setsDone, 
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const [playing, setPlaying] = useState(false);
+  const units = useUnits();
+  const load = exercise.load && convertLoad(exercise.load, units, getLocale());
   const allDone = setsDone >= exercise.sets;
 
   // Reset the demo when switching exercise.
@@ -219,11 +223,18 @@ function Exercise({ exercise, position, total, segments, headerLabel, setsDone, 
         <View style={styles.body}>
           <Text style={styles.eyebrow}>{t('workout.exercise-of', { current: position + 1, total }).toUpperCase()}</Text>
           <Text style={styles.title}>{exercise.title}</Text>
-          <Text style={styles.summary}>
-            {exercise.restSeconds
-              ? t('workout.summary-rest', { sets: exercise.sets, reps: exercise.reps, rest: exercise.restSeconds })
-              : t('workout.summary', { sets: exercise.sets, reps: exercise.reps })}
-          </Text>
+          {!!exercise.reps && (
+            <Text style={styles.summary}>
+              {exercise.restSeconds
+                ? t('workout.summary-rest', { sets: exercise.sets, reps: exercise.reps, rest: exercise.restSeconds })
+                : t('workout.summary', { sets: exercise.sets, reps: exercise.reps })}
+            </Text>
+          )}
+          {!!load && (
+            <View style={styles.load}>
+              <Text style={styles.loadText}>{load}</Text>
+            </View>
+          )}
 
           <View style={styles.sets}>
             {Array.from({ length: exercise.sets }, (_, i) => {
@@ -280,6 +291,8 @@ function Rest({ segments, headerLabel, left, total, upNext, upNextSet, onAdd, on
 }) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const units = useUnits();
+  const upNextLoad = upNext.load && convertLoad(upNext.load, units, getLocale());
   return (
     <View style={[styles.screen, { paddingTop: insets.top + 103, paddingHorizontal: 20, alignItems: 'center' }]}>
       <PlayerHeader segments={segments} label={headerLabel} onClose={onClose} />
@@ -301,7 +314,7 @@ function Rest({ segments, headerLabel, left, total, upNext, upNextSet, onAdd, on
           <Text style={styles.upNextTitle} numberOfLines={1}>
             {t('workout.up-next-title', { n: upNextSet, total: upNext.sets, exercise: upNext.title })}
           </Text>
-          <Text style={styles.muted}>{upNext.reps}</Text>
+          <Text style={styles.muted}>{[upNext.reps, upNextLoad].filter(Boolean).join(' · ')}</Text>
         </View>
       </View>
 
@@ -389,6 +402,8 @@ const styles = StyleSheet.create({
   eyebrow: { fontFamily: fonts.semibold, fontSize: 12, color: colors.textMuted },
   title: { fontFamily: fonts.bold, fontSize: 28, color: colors.text, marginTop: 5 },
   summary: { fontFamily: fonts.regular, fontSize: 14, color: colors.textSecondary, marginTop: 4 },
+  load: { alignSelf: 'flex-start', marginTop: 10, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6, backgroundColor: colors.accentTint },
+  loadText: { fontFamily: fonts.semibold, fontSize: 14, color: colors.accent },
   sets: { gap: 8, marginTop: 17 },
   cuesTitle: { fontFamily: fonts.semibold, fontSize: 16, color: colors.text, marginTop: 18 },
   cues: { fontFamily: fonts.regular, fontSize: 14, color: colors.textSecondary, marginTop: 7 },
