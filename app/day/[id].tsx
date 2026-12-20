@@ -3,10 +3,11 @@ import React, { useEffect } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { dosageOf } from '../../lib/content';
 import { convertLoad, useUnits } from '../../lib/units';
 import { getLocale } from '../../i18n';
-import { BackButton, CtaBar, ExerciseRow, VideoHero } from '../../components/ui';
+import { BackButton, CtaBar, ExerciseRow } from '../../components/ui';
 import { useSession } from '../../context/Session';
 import { useContent } from '../../context/Content';
 import { colors, fonts } from '../../constants/theme';
@@ -16,6 +17,7 @@ export default function DayScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t } = useTranslation();
   const units = useUnits();
+  const insets = useSafeAreaInsets();
   const { completed } = useSession();
   const { findDay, status } = useContent();
   const found = findDay(id);
@@ -42,7 +44,8 @@ export default function DayScreen() {
   return (
     <View style={styles.screen}>
       <ScrollView contentContainerStyle={{ paddingBottom: 150 }}>
-        <VideoHero label={day.videoLength ? t('day.session-video', { length: day.videoLength }) : t('day.session-video-soon')} />
+        {/* No session video for now: room for the back button instead. */}
+        <View style={{ height: insets.top + 56 }} />
         <View style={styles.body}>
           <Text style={styles.eyebrow}>
             {t('day.eyebrow', { program: program.title, week: week.number, day: day.dayNumber }).toUpperCase()}
@@ -50,7 +53,9 @@ export default function DayScreen() {
           <Text style={styles.title}>{day.title}</Text>
           <Text style={styles.subtitle}>{day.subtitle}</Text>
           <Text style={styles.meta}>
-            {t('day.meta', { minutes: day.minutes, exercises: day.exercises.length, equipment: program.equipment })}
+            {day.minutes
+              ? t('day.meta', { minutes: day.minutes, exercises: day.exercises.length, equipment: program.equipment })
+              : t('day.meta-no-minutes', { exercises: day.exercises.length, equipment: program.equipment })}
           </Text>
           <Text style={styles.description}>{day.description}</Text>
 

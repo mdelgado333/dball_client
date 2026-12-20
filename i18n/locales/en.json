@@ -105,9 +105,6 @@
     "eyebrow": "Program · {{category}}",
     "meta": "{{months}} months · {{days}} days per week · {{equipment}}",
     "meta-one-month": "1 month · {{days}} days per week · {{equipment}}",
-    "intro-video": "Intro video · {{length}}",
-    "intro-video-free": "Intro video · {{length}} · Free",
-    "intro-video-soon": "Intro video · Coming soon",
     "plan": "Program plan",
     "month": "Month {{n}}",
     "week": "Week {{n}}",
@@ -137,7 +134,9 @@
     "cta-start-free": "Start Day 1 for free",
     "cta-unlock": "Unlock the whole program",
     "cta-continue": "Continue · Week {{week}}, Day {{day}}",
-    "cta-completed": "Program completed"
+    "cta-completed": "Program completed",
+    "day-exercises": "{{exercises}} exercises",
+    "day-done": "Completed"
   },
   "unlock": {
     "title": "Unlock {{title}}",
@@ -154,14 +153,13 @@
   },
   "day": {
     "eyebrow": "{{program}} · Week {{week}} · Day {{day}}",
-    "session-video": "Session video · {{length}}",
-    "session-video-soon": "Session video · Coming soon",
     "no-exercises": "Session in preparation",
     "meta": "{{minutes}} min · {{exercises}} exercises · {{equipment}}",
     "exercises": "Exercises",
     "rest": "{{seconds}} s rest",
     "cta-start": "Start workout",
-    "cta-done": "Mark as completed"
+    "cta-done": "Mark as completed",
+    "meta-no-minutes": "{{exercises}} exercises · {{equipment}}"
   },
   "profile": {
     "title": "Profile",

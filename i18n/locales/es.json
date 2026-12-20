@@ -105,9 +105,6 @@
     "eyebrow": "Programa · {{category}}",
     "meta": "{{months}} meses · {{days}} días por semana · {{equipment}}",
     "meta-one-month": "1 mes · {{days}} días por semana · {{equipment}}",
-    "intro-video": "Vídeo intro · {{length}}",
-    "intro-video-free": "Vídeo intro · {{length}} · Gratis",
-    "intro-video-soon": "Vídeo intro · Próximamente",
     "plan": "Plan del programa",
     "month": "Mes {{n}}",
     "week": "Semana {{n}}",
@@ -137,7 +134,9 @@
     "cta-start-free": "Empezar Día 1 gratis",
     "cta-unlock": "Desbloquea todo el programa",
     "cta-continue": "Continuar · Semana {{week}}, Día {{day}}",
-    "cta-completed": "Programa completado"
+    "cta-completed": "Programa completado",
+    "day-exercises": "{{exercises}} ejercicios",
+    "day-done": "Completado"
   },
   "unlock": {
     "title": "Desbloquea {{title}}",
@@ -154,14 +153,13 @@
   },
   "day": {
     "eyebrow": "{{program}} · Semana {{week}} · Día {{day}}",
-    "session-video": "Vídeo de la sesión · {{length}}",
-    "session-video-soon": "Vídeo de la sesión · Próximamente",
     "no-exercises": "Sesión en preparación",
     "meta": "{{minutes}} min · {{exercises}} ejercicios · {{equipment}}",
     "exercises": "Ejercicios",
     "rest": "{{seconds}} s descanso",
     "cta-start": "Empezar entrenamiento",
-    "cta-done": "Marcar como completado"
+    "cta-done": "Marcar como completado",
+    "meta-no-minutes": "{{exercises}} ejercicios · {{equipment}}"
   },
   "profile": {
     "title": "Perfil",

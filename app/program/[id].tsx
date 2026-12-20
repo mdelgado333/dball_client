@@ -4,7 +4,8 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { BackButton, Button, CtaBar, DayRow, DayState, PlanRow, VideoHero } from '../../components/ui';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { BackButton, Button, CtaBar, DayRow, DayState, PlanRow } from '../../components/ui';
 import { UnlockSheet } from '../../components/UnlockSheet';
 import { useSession } from '../../context/Session';
 import { useContent } from '../../context/Content';
@@ -34,6 +35,7 @@ export default function ProgramScreen() {
 }
 
 function ProgramDetail({ program }: { program: Program }) {
+  const insets = useSafeAreaInsets();
   const { t } = useTranslation();
   const { hasAccess, completed } = useSession();
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -51,7 +53,9 @@ function ProgramDetail({ program }: { program: Program }) {
   const unlock = () => setSheetOpen(true);
 
   const dayTitle = (d: Day) => t('program.day-title', { n: d.dayNumber, title: d.title });
-  const dayMeta = (d: Day) => t('program.day-meta', { minutes: d.minutes, exercises: d.exercises.length });
+  // Session length is optional content: without it the row only counts exercises.
+  const dayMeta = (d: Day) =>
+    d.minutes ? t('program.day-meta', { minutes: d.minutes, exercises: d.exercises.length }) : t('program.day-exercises', { exercises: d.exercises.length });
 
   const metaKey = program.months.length === 1 ? 'program.meta-one-month' : 'program.meta';
   const meta = t(metaKey, { months: program.months.length, days: program.daysPerWeek, equipment: program.equipment });
@@ -74,13 +78,8 @@ function ProgramDetail({ program }: { program: Program }) {
   return (
     <View style={styles.screen}>
       <ScrollView contentContainerStyle={{ paddingBottom: 150 }}>
-        <VideoHero
-          label={
-            program.introVideoLength
-              ? t(isSubscriber ? 'program.intro-video' : 'program.intro-video-free', { length: program.introVideoLength })
-              : t('program.intro-video-soon')
-          }
-        />
+        {/* No intro video for now: room for the back button instead. */}
+        <View style={{ height: insets.top + 56 }} />
         <View style={styles.body}>
           <Text style={styles.eyebrow}>{t('program.eyebrow', { category: program.category }).toUpperCase()}</Text>
           <Text style={styles.title}>{program.title}</Text>
@@ -140,7 +139,7 @@ function FreePlan(props: {
       {week1.days.map((d, i) => {
         if (i > 0) return <DayRow key={d.id} state="locked" title={dayTitle(d)} meta={dayMeta(d)} onPress={unlock} />;
         return day1Done ? (
-          <DayRow key={d.id} state="done" title={dayTitle(d)} meta={t('program.day-meta-done', { minutes: d.minutes })} onPress={() => openDay(d)} />
+          <DayRow key={d.id} state="done" title={dayTitle(d)} meta={d.minutes ? t('program.day-meta-done', { minutes: d.minutes }) : t('program.day-done')} onPress={() => openDay(d)} />
         ) : (
           <DayRow key={d.id} state="free" title={dayTitle(d)} meta={dayMeta(d)} tagLabel={t('program.free')} onPress={() => openDay(d)} />
         );
