@@ -2,7 +2,7 @@
 // Explore/Paywall building blocks. Styles map 1:1 to the Figma tokens in constants/theme.
 
 import React from 'react';
-import { Pressable, StyleSheet, Text, View, ViewStyle, StyleProp } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View, ViewStyle, StyleProp } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -264,6 +264,7 @@ export function ProgramGridCard({
   comingSoonLabel,
   launchHint,
   courseLabel,
+  imageUrl,
 }: {
   title: string;
   summary: string;
@@ -278,6 +279,8 @@ export function ProgramGridCard({
   launchHint?: string;
   /** Set for a course: a "CURSO" tag under the other one. */
   courseLabel?: string;
+  /** Card photo; the placeholder shows until a program has one. */
+  imageUrl?: string;
 }) {
   const soon = !!comingSoonLabel;
   const tag = soon ? comingSoonLabel : badge;
@@ -297,7 +300,11 @@ export function ProgramGridCard({
       style={({ pressed }) => [s.gridCard, { width, height: width }, pressed && !soon && s.pressed]}
     >
       <View style={s.gridCardMedia}>
-        <Icon name="image-placeholder" width={width} height={95} color={colors.borderStrong} color2={colors.surface2} />
+        {imageUrl ? (
+          <Image testID="program-card-image" source={{ uri: imageUrl }} style={StyleSheet.absoluteFill} resizeMode="cover" accessibilityIgnoresInvertColors />
+        ) : (
+          <Icon name="image-placeholder" width={width} height={95} color={colors.borderStrong} color2={colors.surface2} />
+        )}
         {soon && <View style={s.gridCardScrim} />}
         {tags.length > 0 && (
           <View style={s.gridCardTag}>

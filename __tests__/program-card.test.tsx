@@ -50,3 +50,8 @@ it('uses the short summary on small cards and the long one on big cards', () => 
   rerender(<ProgramGridCard title="Painkillers" summary={long} summaryShort={short} width={197} />);
   expect(screen.getByText(long)).toBeOnTheScreen();
 });
+
+it('shows the program photo instead of the placeholder when there is one', () => {
+  render(<ProgramGridCard title="Painkillers" summary="Sin dolor" width={171} imageUrl="https://cdn.test/programs/painkillers-card.jpg" />);
+  expect(screen.getByTestId('program-card-image').props.source).toEqual({ uri: 'https://cdn.test/programs/painkillers-card.jpg' });
+});
