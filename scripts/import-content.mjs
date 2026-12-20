@@ -134,8 +134,10 @@ export function buildContent({ programs: pRows, exercises: eRows, schedule: sRow
     const status = (r.status || 'available').toLowerCase();
     if (!['available', 'coming-soon'].includes(status)) at(`status must be available or coming-soon, not "${r.status}"`);
     const comingSoon = status === 'coming-soon';
-    if (r.image && !/\.jpe?g$/i.test(r.image)) at(`image "${r.image}" must be a .jpg`);
-    if (r.image && !existsSync(join(CONTENT, 'images', r.image))) at(`image "${r.image}" is not in content/images/`);
+    for (const col of ['image', 'cover']) {
+      if (r[col] && !/\.jpe?g$/i.test(r[col])) at(`${col} "${r[col]}" must be a .jpg`);
+      else if (r[col] && !existsSync(join(CONTENT, 'images', r[col]))) at(`${col} "${r[col]}" is not in content/images/`);
+    }
     // The CSV column is product_line: "line" is taken by the row's line number.
     const productLine = (r.product_line || 'vert').toLowerCase();
     if (!['vert', 'academy'].includes(productLine)) at(`product_line must be vert or academy, not "${r.product_line}"`);
@@ -186,6 +188,7 @@ export function buildContent({ programs: pRows, exercises: eRows, schedule: sRow
       badge: r.badge || null,
       launch_hint: r.launch_hint || null,
       image: r.image || null,
+      cover: r.cover || null,
       translations: translations(
         r,
         ['title', 'subtitle', 'label', 'summary', 'summary_short', 'description', 'equipment', 'tags', 'badge', 'launch_hint'],
@@ -406,9 +409,9 @@ async function apply(content, { prune, videosDir }) {
   }
 
   // programs
-  // Card images: content/images/<file> -> images bucket, programs/<file> (public CDN).
+  // Card and cover photos: content/images/<file> -> images bucket, programs/<file> (public CDN).
   const imageUrls = new Map();
-  for (const file of new Set([...content.programs.values()].map((p) => p.image).filter(Boolean))) {
+  for (const file of new Set([...content.programs.values()].flatMap((p) => [p.image, p.cover]).filter(Boolean))) {
     const path = `programs/${file}`;
     await q(
       db.storage
@@ -417,9 +420,10 @@ async function apply(content, { prune, videosDir }) {
     );
     imageUrls.set(file, db.storage.from('images').getPublicUrl(path).data.publicUrl);
   }
-  const programRows = [...content.programs.values()].map(({ months, image, ...p }) => ({
+  const programRows = [...content.programs.values()].map(({ months, image, cover, ...p }) => ({
     ...p,
     image_url: image ? imageUrls.get(image) : null,
+    cover_url: cover ? imageUrls.get(cover) : null,
   }));
   const programIds = new Map(
     (await q(db.from('programs').upsert(programRows, { onConflict: 'slug' }).select('id, slug'))).map((r) => [r.slug, r.id])
