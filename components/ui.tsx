@@ -11,6 +11,13 @@ import { colors, fonts } from '../constants/theme';
 
 // ---- Fade (vertical gradient) -------------------------------------------------
 
+// react-native-svg ignores the alpha of an rgba() stopColor (a "transparent" stop
+// paints solid), so split it into a colour plus stopOpacity.
+function stop(color: string): { stopColor: string; stopOpacity: number } {
+  const m = color.match(/^rgba\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*\)$/);
+  return m ? { stopColor: `rgb(${m[1]}, ${m[2]}, ${m[3]})`, stopOpacity: Number(m[4]) } : { stopColor: color, stopOpacity: 1 };
+}
+
 export function Fade({ from, to, mid, style }: { from: string; to: string; mid?: [number, string]; style?: StyleProp<ViewStyle> }) {
   const id = React.useId().replace(/:/g, '');
   return (
@@ -19,9 +26,9 @@ export function Fade({ from, to, mid, style }: { from: string; to: string; mid?:
         <Defs>
           <LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">
             {[
-              <Stop key="from" offset="0" stopColor={from} />,
-              ...(mid ? [<Stop key="mid" offset={mid[0]} stopColor={mid[1]} />] : []),
-              <Stop key="to" offset="1" stopColor={to} />,
+              <Stop key="from" offset="0" {...stop(from)} />,
+              ...(mid ? [<Stop key="mid" offset={mid[0]} {...stop(mid[1])} />] : []),
+              <Stop key="to" offset="1" {...stop(to)} />,
             ]}
           </LinearGradient>
         </Defs>
@@ -134,19 +141,7 @@ export function PhotoHero({ imageUrl, height = 280 }: { imageUrl: string; height
   return (
     <View style={[s.hero, { height }]}>
       <Image testID="photo-hero" source={{ uri: imageUrl }} style={StyleSheet.absoluteFill} resizeMode="cover" accessibilityIgnoresInvertColors />
-      {/* Only the bottom strip fades, with stopOpacity: a transparent rgba stop can
-          render opaque in react-native-svg and cut the photo in half. */}
-      <View pointerEvents="none" style={[StyleSheet.absoluteFill, { top: height * 0.6 }]}>
-        <Svg width="100%" height="100%">
-          <Defs>
-            <LinearGradient id="photo-hero-fade" x1="0" y1="0" x2="0" y2="1">
-              <Stop offset="0" stopColor={colors.bg} stopOpacity={0} />
-              <Stop offset="1" stopColor={colors.bg} stopOpacity={1} />
-            </LinearGradient>
-          </Defs>
-          <Rect width="100%" height="100%" fill="url(#photo-hero-fade)" />
-        </Svg>
-      </View>
+      <Fade from="rgba(14,14,15,0)" to={colors.bg} style={{ top: height * 0.6 }} />
     </View>
   );
 }
@@ -157,7 +152,8 @@ export function CtaBar({ label, onPress }: { label: string; onPress?: () => void
   const insets = useSafeAreaInsets();
   return (
     <View style={[s.ctaBar, { paddingBottom: Math.max(insets.bottom, 16) }]}>
-      <Fade from="rgba(14,14,15,0)" mid={[0.35, colors.bg]} to={colors.bg} />
+      {/* Starts above the bar and reaches solid at the button, so content fades out under it. */}
+      <Fade from="rgba(14,14,15,0)" mid={[0.5, colors.bg]} to={colors.bg} style={{ top: -32 }} />
       <Button label={label} onPress={onPress} />
     </View>
   );
