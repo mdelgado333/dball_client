@@ -121,6 +121,13 @@ describe('buildCatalog', () => {
     expect(exercises.find((e) => e.id !== ex.slug)?.loopUrl).toBeUndefined();
   });
 
+  it('reads the card photo and the cover photo', () => {
+    const r = rows();
+    const [p] = buildCatalog({ ...r, programs: r.programs.map((x) => ({ ...x, image_url: 'card.jpg', cover_url: 'cover.jpg' })) });
+    expect(p).toMatchObject({ imageUrl: 'card.jpg', coverUrl: 'cover.jpg' });
+    expect(program.coverUrl).toBeUndefined();
+  });
+
   it('maps program fields, using the slug as id', () => {
     expect(program).toMatchObject({
       title: 'Painkillers',

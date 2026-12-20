@@ -130,11 +130,11 @@ export function BackButton() {
 
 // Cover photo at the top of a program (no intro video in the MVP). Fades into the
 // page so the title reads right under it.
-export function PhotoHero({ imageUrl }: { imageUrl: string }) {
+export function PhotoHero({ imageUrl, height = 280 }: { imageUrl: string; height?: number }) {
   return (
-    <View style={s.hero}>
+    <View style={[s.hero, { height }]}>
       <Image testID="photo-hero" source={{ uri: imageUrl }} style={StyleSheet.absoluteFill} resizeMode="cover" accessibilityIgnoresInvertColors />
-      <Fade from="rgba(14,14,15,0)" to={colors.bg} style={{ top: 140 }} />
+      <Fade from="rgba(14,14,15,0)" to={colors.bg} style={{ top: height / 2 }} />
     </View>
   );
 }

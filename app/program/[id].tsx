@@ -1,7 +1,7 @@
 // Programa — usuario gratis / gratis, Día 1 completado / suscriptor (Figma V0 · Programa + Día),
 // built with the dark Design System components.
 import React, { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -36,6 +36,8 @@ export default function ProgramScreen() {
 
 function ProgramDetail({ program }: { program: Program }) {
   const insets = useSafeAreaInsets();
+  // The cover is square: a taller crop than the card, with more of the picture.
+  const { width } = useWindowDimensions();
   const { t } = useTranslation();
   const { hasAccess, completed } = useSession();
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -79,7 +81,13 @@ function ProgramDetail({ program }: { program: Program }) {
     <View style={styles.screen}>
       <ScrollView contentContainerStyle={{ paddingBottom: 150 }}>
         {/* Cover photo where the intro video was; without one, room for the back button. */}
-        {program.imageUrl ? <PhotoHero imageUrl={program.imageUrl} /> : <View style={{ height: insets.top + 56 }} />}
+        {program.coverUrl ? (
+          <PhotoHero imageUrl={program.coverUrl} height={width} />
+        ) : program.imageUrl ? (
+          <PhotoHero imageUrl={program.imageUrl} />
+        ) : (
+          <View style={{ height: insets.top + 56 }} />
+        )}
         <View style={styles.body}>
           <Text style={styles.eyebrow}>{t('program.eyebrow', { category: program.category }).toUpperCase()}</Text>
           <Text style={styles.title}>{program.title}</Text>

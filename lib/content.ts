@@ -73,7 +73,10 @@ export interface Program {
   badge?: string;
   /** Optional line under a coming-soon card, e.g. "Disponible en enero". */
   launchHint?: string;
+  /** Card photo in Explore (wide crop). */
   imageUrl?: string;
+  /** Photo at the top of the program screen (taller); falls back to imageUrl. */
+  coverUrl?: string;
   months: Month[];
 }
 
@@ -168,6 +171,7 @@ export interface CatalogRows {
     badge?: string | null;
     launch_hint?: string | null;
     image_url: string | null;
+    cover_url?: string | null;
     intro_video_id: string | null;
   }[];
   months: { id: string; program_id: string; position: number }[];
@@ -338,6 +342,7 @@ export function buildCatalog(
         badge: pT('badge') || undefined,
         launchHint: pT('launch_hint') || undefined,
         imageUrl: p.image_url ?? undefined,
+        coverUrl: p.cover_url ?? undefined,
         months,
       };
     })
