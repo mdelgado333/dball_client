@@ -5,7 +5,7 @@ import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-nat
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { BackButton, Button, CtaBar, DayRow, DayState, PlanRow } from '../../components/ui';
+import { BackButton, Button, CtaBar, DayRow, DayState, PhotoHero, PlanRow } from '../../components/ui';
 import { UnlockSheet } from '../../components/UnlockSheet';
 import { useSession } from '../../context/Session';
 import { useContent } from '../../context/Content';
@@ -78,8 +78,8 @@ function ProgramDetail({ program }: { program: Program }) {
   return (
     <View style={styles.screen}>
       <ScrollView contentContainerStyle={{ paddingBottom: 150 }}>
-        {/* No intro video for now: room for the back button instead. */}
-        <View style={{ height: insets.top + 56 }} />
+        {/* Cover photo where the intro video was; without one, room for the back button. */}
+        {program.imageUrl ? <PhotoHero imageUrl={program.imageUrl} /> : <View style={{ height: insets.top + 56 }} />}
         <View style={styles.body}>
           <Text style={styles.eyebrow}>{t('program.eyebrow', { category: program.category }).toUpperCase()}</Text>
           <Text style={styles.title}>{program.title}</Text>

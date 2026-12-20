@@ -1,7 +1,7 @@
 // Explore program card: available vs coming-soon (Figma "Program card", layout=grid).
 import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import { ProgramGridCard, cardSummaryLines } from '../components/ui';
+import { PhotoHero, ProgramGridCard, cardSummaryLines } from '../components/ui';
 
 jest.mock('expo-router', () => ({ router: { back: jest.fn(), push: jest.fn() } }));
 jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
@@ -54,4 +54,9 @@ it('uses the short summary on small cards and the long one on big cards', () => 
 it('shows the program photo instead of the placeholder when there is one', () => {
   render(<ProgramGridCard title="Painkillers" summary="Sin dolor" width={171} imageUrl="https://cdn.test/programs/painkillers-card.jpg" />);
   expect(screen.getByTestId('program-card-image').props.source).toEqual({ uri: 'https://cdn.test/programs/painkillers-card.jpg' });
+});
+
+it('shows the program cover photo at the top of the program', () => {
+  render(<PhotoHero imageUrl="https://cdn.test/programs/painkillers-card.jpg" />);
+  expect(screen.getByTestId('photo-hero').props.source).toEqual({ uri: 'https://cdn.test/programs/painkillers-card.jpg' });
 });

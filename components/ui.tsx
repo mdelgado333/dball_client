@@ -126,19 +126,15 @@ export function BackButton() {
   );
 }
 
-// ---- Video hero -----------------------------------------------------------------
+// ---- Photo hero -----------------------------------------------------------------
 
-export function VideoHero({ label, onPlay }: { label: string; onPlay?: () => void }) {
+// Cover photo at the top of a program (no intro video in the MVP). Fades into the
+// page so the title reads right under it.
+export function PhotoHero({ imageUrl }: { imageUrl: string }) {
   return (
     <View style={s.hero}>
+      <Image testID="photo-hero" source={{ uri: imageUrl }} style={StyleSheet.absoluteFill} resizeMode="cover" accessibilityIgnoresInvertColors />
       <Fade from="rgba(14,14,15,0)" to={colors.bg} style={{ top: 140 }} />
-      <Pressable onPress={onPlay} style={s.heroPlay}>
-        <Icon name="play-24" size={24} color={colors.onAccent} />
-      </Pressable>
-      <View style={s.heroLabel}>
-        <Icon name="clock" size={14} color={colors.textSecondary} />
-        <Text style={s.heroLabelText}>{label}</Text>
-      </View>
     </View>
   );
 }
@@ -387,33 +383,6 @@ const s = StyleSheet.create({
   },
 
   hero: { height: 280, backgroundColor: colors.surface2, overflow: 'hidden' },
-  heroPlay: {
-    position: 'absolute',
-    left: '50%',
-    top: '50%',
-    marginLeft: -32,
-    marginTop: -32,
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    backgroundColor: colors.accent,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  heroLabel: {
-    position: 'absolute',
-    left: 20,
-    bottom: 17,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    backgroundColor: 'rgba(14,14,15,0.7)',
-    borderRadius: 999,
-    paddingLeft: 8,
-    paddingRight: 10,
-    paddingVertical: 6,
-  },
-  heroLabelText: { fontFamily: fonts.semibold, fontSize: 12, color: colors.text },
 
   ctaBar: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingTop: 40, paddingHorizontal: 20 },
 
