@@ -13,7 +13,7 @@ import { Language, currentLanguage, setLanguage } from '../i18n';
 import { Units, setUnits, useUnits } from '../lib/units';
 import { useSession } from '../context/Session';
 import { useAccount } from '../lib/useAccount';
-import { PRIVACY_URL, TERMS_URL, openLegal } from '../lib/legal';
+import { openLegal } from '../lib/legal';
 import { colors, fonts } from '../constants/theme';
 import { track } from '../lib/analytics';
 
@@ -108,8 +108,8 @@ export default function SettingsScreen() {
             title={t('settings.units')}
             right={<Segmented<Units> options={UNIT_OPTIONS} value={units} onChange={(u) => (u !== units && track('units-changed', { units: u, previous: units }), setUnits(u))} />}
           />
-          <ListRow icon="file" title={t('settings.terms')} onPress={() => openLegal(TERMS_URL)} />
-          <ListRow icon="shield" title={t('settings.privacy')} onPress={() => openLegal(PRIVACY_URL)} />
+          <ListRow icon="file" title={t('settings.terms')} onPress={() => openLegal('terms')} />
+          <ListRow icon="shield" title={t('settings.privacy')} onPress={() => openLegal('privacy')} />
         </ListGroup>
 
         <Button variant="secondary" label={t('settings.logout')} onPress={logout} />

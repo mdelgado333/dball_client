@@ -5,16 +5,16 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { APPLE_EULA_URL, PRIVACY_URL, TERMS_URL, openLegal } from '../lib/legal';
+import { openLegal } from '../lib/legal';
 import { colors, fonts } from '../constants/theme';
 
 export function PurchaseTerms({ onRestore }: { onRestore?: () => void }) {
   const { t } = useTranslation();
   const links: { label: string; onPress: () => void }[] = [
     ...(onRestore ? [{ label: t('paywall.restore-purchase'), onPress: onRestore }] : []),
-    { label: t('paywall.terms'), onPress: () => openLegal(TERMS_URL) },
-    { label: t('paywall.privacy'), onPress: () => openLegal(PRIVACY_URL) },
-    { label: t('paywall.eula'), onPress: () => openLegal(APPLE_EULA_URL) },
+    { label: t('paywall.terms'), onPress: () => openLegal('terms') },
+    { label: t('paywall.privacy'), onPress: () => openLegal('privacy') },
+    { label: t('paywall.eula'), onPress: () => openLegal('eula') },
   ];
   return (
     <View style={s.root}>

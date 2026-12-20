@@ -3,7 +3,7 @@ import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import '../i18n';
 import { PurchaseTerms } from '../components/PurchaseTerms';
-import { APPLE_EULA_URL, PRIVACY_URL, TERMS_URL, openLegal } from '../lib/legal';
+import { legalUrl, openLegal } from '../lib/legal';
 
 jest.mock('../lib/legal', () => ({
   ...jest.requireActual('../lib/legal'),
@@ -19,7 +19,13 @@ it('shows the auto-renewal terms and opens each legal page', () => {
   fireEvent.press(screen.getByText('Términos'));
   fireEvent.press(screen.getByText('Privacidad'));
   fireEvent.press(screen.getByText('EULA'));
-  expect((openLegal as jest.Mock).mock.calls.map(([url]) => url)).toEqual([TERMS_URL, PRIVACY_URL, APPLE_EULA_URL]);
+  expect((openLegal as jest.Mock).mock.calls.map(([page]) => page)).toEqual(['terms', 'privacy', 'eula']);
+});
+
+it('links the published pages in the app language', () => {
+  expect(legalUrl('terms', 'es')).toBe('https://www.dballhub.com/terminos');
+  expect(legalUrl('privacy', 'en')).toBe('https://www.dballhub.com/en/privacy');
+  expect(legalUrl('eula', 'en')).toMatch(/^https:\/\/www\.apple\.com\/legal\//);
 });
 
 it('offers restore only when the screen handles it', () => {

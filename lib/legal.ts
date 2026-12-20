@@ -1,22 +1,34 @@
 // Legal pages linked from Ajustes and the paywall (Apple guideline 3.1.2: a
 // subscription screen must link the privacy policy and the terms of use).
 //
-// The same privacy URL goes in App Store Connect → App Privacy, and both go in
-// the App Store description, so they must be public web pages, not in-app text.
+// The same URLs go in App Store Connect (privacy policy, support, and the terms
+// in the description), so they must be public web pages, not in-app text. They
+// open in the app's language.
 import * as WebBrowser from 'expo-web-browser';
 import { colors } from '../constants/theme';
+import { Language, currentLanguage } from '../i18n';
 
-// TODO(store): replace with the published pages before `eas build --profile production`.
-// See the pre-submit checklist; App Review rejects dead links.
-export const TERMS_URL = 'https://dball.app/terminos';
-export const PRIVACY_URL = 'https://dball.app/privacidad';
+const SITE = 'https://www.dballhub.com';
+
+/** Published pages per app language (source texts: docs/legal/). */
+const PAGES = {
+  terms: { es: `${SITE}/terminos`, en: `${SITE}/en/terms` },
+  privacy: { es: `${SITE}/privacidad`, en: `${SITE}/en/privacy` },
+  support: { es: `${SITE}/soporte`, en: `${SITE}/en/support` },
+} as const;
 
 /** Apple's standard EULA, which applies unless we upload our own in App Store Connect. */
 export const APPLE_EULA_URL = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
 
+export type LegalPage = keyof typeof PAGES | 'eula';
+
+/** The page in the app's current language. */
+export const legalUrl = (page: LegalPage, language: Language = currentLanguage()) =>
+  page === 'eula' ? APPLE_EULA_URL : PAGES[page][language];
+
 /** Opens a page in the in-app browser (SFSafariViewController on iOS). */
-export const openLegal = (url: string) =>
-  WebBrowser.openBrowserAsync(url, {
+export const openLegal = (page: LegalPage) =>
+  WebBrowser.openBrowserAsync(legalUrl(page), {
     presentationStyle: WebBrowser.WebBrowserPresentationStyle.PAGE_SHEET,
     controlsColor: colors.accent,
     toolbarColor: colors.bg,
