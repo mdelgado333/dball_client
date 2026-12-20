@@ -95,6 +95,16 @@ describe('buildCatalog', () => {
     expect(program.comingSoon).toBe(false);
   });
 
+  it('reads line and kind, defaulting to a Vert program', () => {
+    expect(program).toMatchObject({ line: 'vert', kind: 'program' });
+    const r = rows();
+    const soon = buildCatalog({
+      ...r,
+      programs: r.programs.map((p) => (p.slug === 'coming-soon' ? { ...p, status: 'coming-soon', line: 'academy', kind: 'course' } : p)),
+    }).find((p) => p.id === 'coming-soon');
+    expect(soon).toMatchObject({ line: 'academy', kind: 'course' });
+  });
+
   it('maps program fields, using the slug as id', () => {
     expect(program).toMatchObject({
       title: 'Painkillers',

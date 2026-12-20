@@ -112,6 +112,11 @@ export function buildContent({ programs: pRows, exercises: eRows, schedule: sRow
     const status = (r.status || 'available').toLowerCase();
     if (!['available', 'coming-soon'].includes(status)) at(`status must be available or coming-soon, not "${r.status}"`);
     const comingSoon = status === 'coming-soon';
+    // The CSV column is product_line: "line" is taken by the row's line number.
+    const productLine = (r.product_line || 'vert').toLowerCase();
+    if (!['vert', 'academy'].includes(productLine)) at(`product_line must be vert or academy, not "${r.product_line}"`);
+    const kind = (r.kind || 'program').toLowerCase();
+    if (!['program', 'course'].includes(kind)) at(`kind must be program or course, not "${r.kind}"`);
     const months = int(r.months ?? '') ?? (comingSoon ? 0 : null);
     if (!comingSoon && !(months >= 1)) at('months must be 1 or more');
     const daysPerWeek = int(r.days_per_week);
@@ -148,6 +153,8 @@ export function buildContent({ programs: pRows, exercises: eRows, schedule: sRow
       tags: list(r.tags ?? '').map((t) => t.toLowerCase()),
       is_featured: /^(yes|si|sí|true|1|x)$/i.test(r.featured ?? ''),
       status,
+      line: productLine,
+      kind,
       badge: r.badge || null,
       launch_hint: r.launch_hint || null,
       translations: translations(

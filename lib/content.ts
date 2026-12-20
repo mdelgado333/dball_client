@@ -43,6 +43,9 @@ export interface Month {
   weeks: Week[];
 }
 
+export type ProgramLine = 'vert' | 'academy';
+export type ProgramKind = 'program' | 'course';
+
 export interface Program {
   id: string; // slug
   title: string;
@@ -60,6 +63,10 @@ export interface Program {
   featured: boolean;
   /** Listed in Explore as "Próximamente" but not openable. */
   comingSoon: boolean;
+  /** Product line: Vert (physical training for basketball) or Academy (basketball skills). */
+  line: ProgramLine;
+  /** A program is a plan of weeks and days; a course teaches technique. */
+  kind: ProgramKind;
   /** Tag on the card image, e.g. "HOME" / "GYM". */
   badge?: string;
   /** Optional line under a coming-soon card, e.g. "Disponible en enero". */
@@ -153,6 +160,8 @@ export interface CatalogRows {
     position: number;
     is_featured: boolean;
     status?: string | null; // 'available' | 'coming-soon'
+    line?: string | null; // 'vert' | 'academy'
+    kind?: string | null; // 'program' | 'course'
     translations?: Translations;
     badge?: string | null;
     launch_hint?: string | null;
@@ -305,6 +314,8 @@ export function buildCatalog(
         tags: pT('tags') ?? [],
         featured: p.is_featured,
         comingSoon: p.status === 'coming-soon',
+        line: p.line === 'academy' ? 'academy' : 'vert',
+        kind: p.kind === 'course' ? 'course' : 'program',
         badge: pT('badge') || undefined,
         launchHint: pT('launch_hint') || undefined,
         imageUrl: p.image_url ?? undefined,
