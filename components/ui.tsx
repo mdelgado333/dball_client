@@ -68,11 +68,49 @@ export function Tag({ label, tone = 'accent', icon }: { label: string; tone?: 'a
 
 // ---- Chip (Explore filters) ------------------------------------------------------
 
+// Topic chip (Figma "Topic chip"): selected is the soft accent tint, the lightest of
+// Explore's three filter rows.
 export function Chip({ label, selected, onPress }: { label: string; selected?: boolean; onPress?: () => void }) {
   return (
-    <Pressable onPress={onPress} style={[s.chip, selected && s.chipSelected]}>
-      <Text style={[s.chipLabel, selected && { color: colors.onAccent }]}>{label}</Text>
-      {selected && <Icon name="close" size={14} color={colors.onAccent} />}
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityState={{ selected: !!selected }}
+      style={[s.chip, selected && s.chipSelected]}
+    >
+      <Text style={[s.chipLabel, selected && { color: colors.accent }]}>{label}</Text>
+      {selected && <Icon name="close" size={14} color={colors.accent} />}
+    </Pressable>
+  );
+}
+
+// Line chip (Figma "Line chip"): the first filter row in Explore. A product line
+// (Academy / Vert) selects filled; a format (Programas / Cursos) selects with an
+// accent border, so the two pairs read apart in one colour.
+export function FilterChip({
+  label,
+  kind,
+  selected,
+  onPress,
+}: {
+  label: string;
+  kind: 'line' | 'format';
+  selected?: boolean;
+  onPress?: () => void;
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityState={{ selected: !!selected }}
+      style={[s.filterChip, selected && (kind === 'line' ? s.filterChipFilled : s.filterChipOutlined)]}
+    >
+      <Text
+        numberOfLines={1}
+        style={[s.filterChipLabel, selected && { color: kind === 'line' ? colors.onAccent : colors.accent }]}
+      >
+        {label}
+      </Text>
     </Pressable>
   );
 }
@@ -225,6 +263,7 @@ export function ProgramGridCard({
   badge,
   comingSoonLabel,
   launchHint,
+  courseLabel,
 }: {
   title: string;
   summary: string;
@@ -237,9 +276,14 @@ export function ProgramGridCard({
   /** Set for a program that hasn't launched. */
   comingSoonLabel?: string;
   launchHint?: string;
+  /** Set for a course: a "CURSO" tag under the other one. */
+  courseLabel?: string;
 }) {
   const soon = !!comingSoonLabel;
   const tag = soon ? comingSoonLabel : badge;
+  const tags = [tag && { label: tag, icon: soon ? ('clock' as const) : undefined }, courseLabel && { label: courseLabel }].filter(
+    (x): x is { label: string; icon?: 'clock' } => !!x
+  );
   const hint = soon && !!launchHint;
   const summaryLines = cardSummaryLines(width, hint);
   const text = summaryLines < 3 && summaryShort ? summaryShort : summary;
@@ -249,15 +293,17 @@ export function ProgramGridCard({
       disabled={soon}
       accessibilityRole={soon ? undefined : 'button'}
       accessibilityState={{ disabled: soon }}
-      accessibilityLabel={[title, badge, comingSoonLabel, launchHint].filter(Boolean).join(', ')}
+      accessibilityLabel={[title, badge, comingSoonLabel, courseLabel, launchHint].filter(Boolean).join(', ')}
       style={({ pressed }) => [s.gridCard, { width, height: width }, pressed && !soon && s.pressed]}
     >
       <View style={s.gridCardMedia}>
         <Icon name="image-placeholder" width={width} height={95} color={colors.borderStrong} color2={colors.surface2} />
         {soon && <View style={s.gridCardScrim} />}
-        {tag && (
+        {tags.length > 0 && (
           <View style={s.gridCardTag}>
-            <Tag tone="neutral" label={tag} icon={soon ? 'clock' : undefined} />
+            {tags.map((x) => (
+              <Tag key={x.label} tone="neutral" label={x.label} icon={x.icon} />
+            ))}
           </View>
         )}
       </View>
@@ -304,8 +350,22 @@ const s = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 8,
   },
-  chipSelected: { backgroundColor: colors.accent, borderColor: colors.accent, gap: 6, paddingRight: 10 },
+  chipSelected: { backgroundColor: colors.accentTint, borderColor: colors.accentTint, gap: 6, paddingRight: 10 },
   chipLabel: { fontFamily: fonts.medium, fontSize: 14, color: colors.text },
+
+  filterChip: {
+    height: 36,
+    borderRadius: 999,
+    borderWidth: 1.5,
+    borderColor: colors.borderStrong,
+    backgroundColor: colors.surface2,
+    paddingHorizontal: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  filterChipFilled: { backgroundColor: colors.accent, borderColor: colors.accent },
+  filterChipOutlined: { borderWidth: 2, borderColor: colors.accent },
+  filterChipLabel: { fontFamily: fonts.semibold, fontSize: 14, color: colors.text },
 
   back: {
     position: 'absolute',
@@ -390,7 +450,7 @@ const s = StyleSheet.create({
   gridCard: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 12, overflow: 'hidden' },
   gridCardMedia: { height: 95, backgroundColor: colors.surface2, overflow: 'hidden' },
   gridCardScrim: { ...StyleSheet.absoluteFillObject, backgroundColor: colors.scrim },
-  gridCardTag: { position: 'absolute', top: 8, left: 8 },
+  gridCardTag: { position: 'absolute', top: 8, left: 8, alignItems: 'flex-start', gap: 6 },
   gridCardBody: { flex: 1, paddingHorizontal: 12, paddingVertical: 10, gap: 2 },
   gridCardTitle: { fontFamily: fonts.bold, fontSize: 15, lineHeight: 18, color: colors.text },
   gridCardText: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 18, color: colors.textSecondary },

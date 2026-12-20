@@ -1,18 +1,28 @@
-// Explore — every program as a grid with the filter chips on top (Figma · Explore).
-// The full-access banner sits above the list. Coming-soon programs show as dimmed
-// cards that can't be opened.
+// Explore — every program as a grid with the filters on top (Figma · Explore V4).
+// First row: product line (Academy / Vert, filled when selected) and format
+// (Programas / Cursos, outlined); each pair is one-of. The topic chips only show
+// once a line is chosen, with that line's topics. The full-access banner shows
+// while nothing is filtered. Coming-soon programs are dimmed cards that can't be opened.
 import React, { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, LayoutAnimation, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { Icon } from '../../../components/Icon';
-import { Chip, Fade, ProgramGridCard } from '../../../components/ui';
+import { Chip, Fade, FilterChip, ProgramGridCard } from '../../../components/ui';
 import { useContent } from '../../../context/Content';
-import type { Tag } from '../../../lib/content';
+import { tagsOf, type ProgramKind, type ProgramLine, type Tag } from '../../../lib/content';
 import { colors, fonts } from '../../../constants/theme';
 
-const HEADER_HEIGHT = 117; // search row 70 + chips 47
+const SEARCH_ROW = 70;
+const FILTER_ROW = 48; // 36 chips + 12 below
+const TOPIC_ROW = 47;
+
+const LINES: ProgramLine[] = ['academy', 'vert'];
+const KINDS: ProgramKind[] = ['program', 'course'];
+
+// Rows appearing or leaving slide the grid instead of making it jump.
+const animateLayout = () => LayoutAnimation.configureNext(LayoutAnimation.create(220, 'easeInEaseOut', 'opacity'));
 
 export default function ExploreScreen() {
   const { t } = useTranslation();
@@ -20,24 +30,31 @@ export default function ExploreScreen() {
   const { width } = useWindowDimensions();
   const [query, setQuery] = useState('');
   const [focused, setFocused] = useState(false);
+  const [line, setLine] = useState<ProgramLine | null>(null);
+  const [kind, setKind] = useState<ProgramKind | null>(null);
   const [selected, setSelected] = useState<Tag[]>([]);
-  const { programs: catalog, tags, status, reload } = useContent();
+  const { programs: catalog, status, reload } = useContent();
 
-  // Tags are translated: drop selected chips that no longer exist (e.g. after a language switch).
+  // Programs of the chosen line and format; the topic chips come from these.
+  const scoped = useMemo(() => catalog.filter((p) => (!line || p.line === line) && (!kind || p.kind === kind)), [catalog, line, kind]);
+  const tags = useMemo(() => (line ? tagsOf(scoped) : []), [line, scoped]);
+
+  // Drop selected topics that no longer apply (another line or format, or a language switch).
   useEffect(() => {
     setSelected((prev) => (prev.every((tag) => tags.includes(tag)) ? prev : prev.filter((tag) => tags.includes(tag))));
   }, [tags]);
 
   const filtering = selected.length > 0;
+  const showTopics = !!line;
 
   const programs = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return catalog.filter(
+    return scoped.filter(
       (p) =>
         selected.every((tag) => p.tags.includes(tag)) &&
         (!q || p.title.toLowerCase().includes(q) || p.summary.toLowerCase().includes(q))
     );
-  }, [catalog, query, selected]);
+  }, [scoped, query, selected]);
 
   // Once a filter is active, hide the chips that would leave no results.
   const visibleChips = filtering
@@ -48,24 +65,41 @@ export default function ExploreScreen() {
   const toggle = (tag: Tag) =>
     setSelected((prev) => (prev.includes(tag) ? prev.filter((x) => x !== tag) : [...prev, tag]));
 
+  // Tapping the chosen line or format again clears it.
+  const chooseLine = (next: ProgramLine) => {
+    animateLayout();
+    setLine((prev) => (prev === next ? null : next));
+  };
+  const chooseKind = (next: ProgramKind) => {
+    animateLayout();
+    setKind((prev) => (prev === next ? null : next));
+  };
+
   const openProgram = (id: string) => router.push({ pathname: '/program/[id]', params: { id } });
 
-  const sectionTitle = filtering ? t('explore.programs-of', { filters: selected.join(' ') }) : t('explore.all-programs');
+  const lineLabel = line && t(`explore.line-${line}`);
+  const kindLabel = kind && t(`explore.kind-${kind}`);
+  const sectionTitle =
+    lineLabel && kindLabel ? t('explore.line-and-kind', { line: lineLabel, kind: kindLabel }) : (lineLabel ?? kindLabel ?? t('explore.all-programs'));
+  const showBanner = !line && !kind && !filtering;
+  const headerHeight = SEARCH_ROW + FILTER_ROW + (showTopics ? TOPIC_ROW : 0);
   const cardWidth = (width - 32 - 14) / 2;
 
   return (
     <View style={styles.screen}>
       <ScrollView
-        contentContainerStyle={[styles.content, { paddingTop: insets.top + HEADER_HEIGHT + 16 }]}
+        contentContainerStyle={[styles.content, { paddingTop: insets.top + headerHeight + 16 }]}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
       >
-        <View style={styles.banner}>
-          <Text style={styles.bannerTitle}>{t('explore.unlock-potential')}</Text>
-          <Pressable onPress={() => router.push({ pathname: '/modal', params: { source: 'explore-banner' } })} style={({ pressed }) => [styles.bannerButton, pressed && { opacity: 0.85 }]}>
-            <Text style={styles.bannerButtonText}>{t('explore.full-access')}</Text>
-          </Pressable>
-        </View>
+        {showBanner && (
+          <View style={styles.banner}>
+            <Text style={styles.bannerTitle}>{t('explore.unlock-potential')}</Text>
+            <Pressable onPress={() => router.push({ pathname: '/modal', params: { source: 'explore-banner' } })} style={({ pressed }) => [styles.bannerButton, pressed && { opacity: 0.85 }]}>
+              <Text style={styles.bannerButtonText}>{t('explore.full-access')}</Text>
+            </Pressable>
+          </View>
+        )}
 
         <Text style={styles.sectionTitle}>{sectionTitle}</Text>
 
@@ -88,6 +122,7 @@ export default function ExploreScreen() {
               badge={p.badge}
               comingSoonLabel={p.comingSoon ? t('explore.coming-soon') : undefined}
               launchHint={p.launchHint}
+              courseLabel={p.kind === 'course' ? t('explore.course') : undefined}
               onPress={() => openProgram(p.id)}
             />
           ))}
@@ -113,11 +148,21 @@ export default function ExploreScreen() {
             />
           </View>
         </View>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips} keyboardShouldPersistTaps="handled">
-          {orderedChips.map((tag) => (
-            <Chip key={tag} label={tag} selected={selected.includes(tag)} onPress={() => toggle(tag)} />
+        <View style={styles.filters}>
+          {LINES.map((l) => (
+            <FilterChip key={l} kind="line" label={t(`explore.line-${l}`)} selected={line === l} onPress={() => chooseLine(l)} />
           ))}
-        </ScrollView>
+          {KINDS.map((k) => (
+            <FilterChip key={k} kind="format" label={t(`explore.kind-${k}`)} selected={kind === k} onPress={() => chooseKind(k)} />
+          ))}
+        </View>
+        {showTopics && (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips} keyboardShouldPersistTaps="handled">
+            {orderedChips.map((tag) => (
+              <Chip key={tag} label={tag} selected={selected.includes(tag)} onPress={() => toggle(tag)} />
+            ))}
+          </ScrollView>
+        )}
       </View>
     </View>
   );
@@ -142,6 +187,7 @@ const styles = StyleSheet.create({
   },
   searchFocused: { borderWidth: 1.5, borderColor: colors.accent },
   searchInput: { flex: 1, fontFamily: fonts.regular, fontSize: 15, color: colors.text, paddingHorizontal: 2 },
+  filters: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingBottom: 12 },
   chips: { gap: 8, paddingHorizontal: 16, paddingBottom: 12 },
 
   banner: { borderWidth: 1, borderColor: colors.accent, borderRadius: 12, padding: 20, gap: 12, alignItems: 'center' },
