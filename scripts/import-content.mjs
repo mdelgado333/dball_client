@@ -100,8 +100,6 @@ export function buildContent({ programs: pRows, exercises: eRows, schedule: sRow
     if (programs.has(r.id)) return at(`id "${r.id}" is repeated`);
     for (const k of ['title', 'subtitle', 'description']) if (!r[k]) at(`${k} is empty`);
     if (r.description && r.description.length < 10) at('description must be at least 10 characters');
-    const category = r.category.toUpperCase();
-    if (!['LOWER', 'UPPER'].includes(category)) at(`category must be LOWER or UPPER, not "${r.category}"`);
     // Explore cards show 3 lines of summary on big phones (~75 characters) and 2 on
     // small ones (~50), where summary_short is used when present.
     if (r.summary && r.summary.length > SUMMARY_MAX)
@@ -115,6 +113,10 @@ export function buildContent({ programs: pRows, exercises: eRows, schedule: sRow
     // The CSV column is product_line: "line" is taken by the row's line number.
     const productLine = (r.product_line || 'vert').toLowerCase();
     if (!['vert', 'academy'].includes(productLine)) at(`product_line must be vert or academy, not "${r.product_line}"`);
+    // LOWER / UPPER body is a Vert thing: required there, not allowed for Academy.
+    const category = (r.category || '').toUpperCase() || null;
+    if (productLine === 'vert' && !['LOWER', 'UPPER'].includes(category)) at(`category must be LOWER or UPPER for Vert, not "${r.category}"`);
+    if (productLine === 'academy' && category) at(`category is only for Vert; leave it empty for Academy (got "${r.category}")`);
     const kind = (r.kind || 'program').toLowerCase();
     if (!['program', 'course'].includes(kind)) at(`kind must be program or course, not "${r.kind}"`);
     const months = int(r.months ?? '') ?? (comingSoon ? 0 : null);

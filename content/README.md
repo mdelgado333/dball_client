@@ -11,7 +11,7 @@ program: replace or delete them.
 |---|---|
 | id | short name, lowercase with dashes, never changes: `painkillers`, `upper-armor` |
 | title / subtitle | as shown on the program card |
-| category | `LOWER` or `UPPER` |
+| category | `LOWER` or `UPPER` body. Vert only: required for Vert, leave empty for Academy |
 | label | the small caps tag on the card, e.g. `SALTO VERTICAL`, `FUERZA` |
 | summary | the card text in Explore on big phones (3 lines, **75 characters max**) |
 | summary_short | the same idea for small phones (2 lines, **50 characters max**); without it, `summary` is cut |
@@ -26,7 +26,7 @@ program: replace or delete them.
 | featured | `yes` to show it first |
 | badge | optional tag on the card image, e.g. `HOME`, `GYM` |
 | launch_hint | optional, coming-soon only: line under the card, e.g. `Disponible en enero` |
-| status | `available` (default) or `coming-soon`: listed in Explore as "Próximamente" but can't be opened. A coming-soon program only needs id, title, subtitle, category, summary, description and tags; `months` and the schedule can wait |
+| status | `available` (default) or `coming-soon`: listed in Explore as "Próximamente" but can't be opened. A coming-soon program only needs id, title, subtitle, category (Vert), summary, description and tags; `months` and the schedule can wait |
 | product_line | `vert` (default: physical training for basketball) or `academy` (basketball skills). First filter row in Explore |
 | kind | `program` (default: a plan of weeks and days) or `course` (lessons on technique). Courses get a CURSO tag on the card |
 
