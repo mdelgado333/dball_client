@@ -26,6 +26,7 @@ program: replace or delete them.
 | featured | `yes` to show it first |
 | badge | optional tag on the card image, e.g. `HOME`, `GYM` |
 | launch_hint | optional, coming-soon only: line under the card, e.g. `Disponible en enero` |
+| image | optional card photo: a `.jpg` in `content/images/`, landscape about 1.8:1 (e.g. 768×427), cropped to what should show. Uploaded to the public images bucket |
 | status | `available` (default) or `coming-soon`: listed in Explore as "Próximamente" but can't be opened. A coming-soon program only needs id, title, subtitle, category (Vert), summary, description and tags; `months` and the schedule can wait |
 | product_line | `vert` (default: physical training for basketball) or `academy` (basketball skills). First filter row in Explore |
 | kind | `program` (default: a plan of weeks and days) or `course` (lessons on technique). Courses get a CURSO tag on the card |
