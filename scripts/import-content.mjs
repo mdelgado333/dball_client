@@ -13,14 +13,38 @@
 // editing a sheet updates in place and keeps users' progress. Days, weeks and
 // months a program no longer has are removed. --prune also deletes programs
 // that are not in programs.csv (e.g. the demo seed).
+//
+// Exercise loop videos: exercises.csv demo_video names a file (e.g. "06a Pin half
+// squat.mp4"). It is stored in the public images bucket under exercise-loops/ and
+// linked as the exercise's demo video. --videos <dir> uploads those files from
+// <dir> first (the compressed clips, not the camera originals):
+//
+//   node --env-file=.env.local scripts/import-content.mjs --apply --videos ../video-loops
 
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CONTENT = process.env.CONTENT_DIR ?? join(ROOT, 'content');
 const WEEKS_PER_MONTH = 4;
+// Exercise loops are short, silent and not premium on their own, so they go in the
+// public images bucket and play straight from the CDN (see 0001_init.sql §10).
+const LOOP_BUCKET = 'images';
+const LOOP_PREFIX = 'exercise-loops/';
+
+/** "06a Pin half squat.mp4" -> "exercise-loops/06a-pin-half-squat.mp4" */
+export function loopPath(file) {
+  const ext = (file.match(/\.[a-z0-9]+$/i)?.[0] ?? '.mp4').toLowerCase();
+  const base = file
+    .slice(0, file.length - ext.length)
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+  return `${LOOP_PREFIX}${base}${ext}`;
+}
 
 // ---- CSV ----------------------------------------------------------------------
 
@@ -176,6 +200,7 @@ export function buildContent({ programs: pRows, exercises: eRows, schedule: sRow
     if (!SLUG.test(r.id)) return at(`id "${r.id}" must be lowercase letters, numbers and dashes`);
     if (exercises.has(r.id)) return at(`id "${r.id}" is repeated`);
     if (!r.title) at('title is empty');
+    if (r.demo_video && !/\.mp4$/i.test(r.demo_video)) at(`demo_video "${r.demo_video}" must be an .mp4 file`);
     exercises.set(r.id, {
       slug: r.id,
       title: r.title,
@@ -287,7 +312,7 @@ export function buildContent({ programs: pRows, exercises: eRows, schedule: sRow
 
 // ---- Upload ---------------------------------------------------------------------
 
-async function apply(content, { prune }) {
+async function apply(content, { prune, videosDir }) {
   const { createClient } = await import('@supabase/supabase-js');
   const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -299,6 +324,36 @@ async function apply(content, { prune }) {
     return data;
   };
 
+  // exercise loop videos: upload the files (with --videos) and upsert their rows
+  const loopFiles = [...new Set([...content.exercises.values()].map((e) => e.demo_video).filter(Boolean))];
+  if (videosDir) {
+    for (const file of loopFiles) {
+      const source = join(videosDir, file);
+      if (!existsSync(source)) throw new Error(`--videos: ${source} not found`);
+      await q(
+        db.storage
+          .from(LOOP_BUCKET)
+          .upload(loopPath(file), readFileSync(source), { contentType: 'video/mp4', cacheControl: '86400', upsert: true })
+      );
+    }
+    console.log(`  uploaded ${loopFiles.length} loop video(s)`);
+  }
+  const videoIds = new Map(
+    loopFiles.length
+      ? (
+          await q(
+            db
+              .from('videos')
+              .upsert(
+                loopFiles.map((file) => ({ bucket: LOOP_BUCKET, storage_path: loopPath(file), title: file.replace(/\.mp4$/i, '') })),
+                { onConflict: 'bucket,storage_path' }
+              )
+              .select('id, storage_path')
+          )
+        ).map((v) => [v.storage_path, v.id])
+      : []
+  );
+
   // exercises
   const exerciseRows = [...content.exercises.values()].map((e) => ({
     slug: e.slug,
@@ -307,6 +362,7 @@ async function apply(content, { prune }) {
     tutorial_summary: e.tutorial_summary,
     translations: e.translations,
     type_of_content: content.exerciseCategory.get(e.slug) ?? 'LOWER',
+    demo_video_id: e.demo_video ? videoIds.get(loopPath(e.demo_video)) : null,
   }));
   const exerciseIds = new Map(
     (await q(db.from('exercises').upsert(exerciseRows, { onConflict: 'slug' }).select('id, slug'))).map((r) => [r.slug, r.id])
@@ -453,7 +509,10 @@ async function main() {
     console.log('\nValid. Run with --apply to upload.');
     return;
   }
-  await apply(content, { prune: args.has('--prune') });
+  const videosAt = process.argv.indexOf('--videos');
+  const videosDir = videosAt > 0 ? process.argv[videosAt + 1] : null;
+  if (videosAt > 0 && !videosDir) throw new Error('--videos needs a folder');
+  await apply(content, { prune: args.has('--prune'), videosDir });
   console.log('\nUploaded.');
 }
 
