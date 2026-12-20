@@ -148,7 +148,8 @@
           "project": "dball-app",
           "url": "https://de.sentry.io/"
         }
-      ]
+      ],
+      "expo-video"
     ],
     "experiments": {
       "typedRoutes": true

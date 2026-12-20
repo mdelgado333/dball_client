@@ -105,6 +105,22 @@ describe('buildCatalog', () => {
     expect(soon).toMatchObject({ line: 'academy', kind: 'course' });
   });
 
+  it('gives an exercise its loop URL when the demo video is in the public bucket', () => {
+    const r = rows();
+    const ex = r.exercises[0];
+    const catalog = buildCatalog(
+      {
+        ...r,
+        exercises: r.exercises.map((e) => (e.id === ex.id ? { ...e, demo_video_id: 'v-loop' } : e)),
+        videos: [...r.videos, { id: 'v-loop', duration_seconds: null, bucket: 'images', storage_path: 'exercise-loops/a.mp4' }],
+      },
+      { publicUrl: (bucket, path) => `https://cdn.test/${bucket}/${path}` }
+    );
+    const exercises = catalog.flatMap((p) => p.months.flatMap((m) => m.weeks.flatMap((w) => w.days.flatMap((d) => d.exercises))));
+    expect(exercises.find((e) => e.id === ex.slug)?.loopUrl).toBe('https://cdn.test/images/exercise-loops/a.mp4');
+    expect(exercises.find((e) => e.id !== ex.slug)?.loopUrl).toBeUndefined();
+  });
+
   it('maps program fields, using the slug as id', () => {
     expect(program).toMatchObject({
       title: 'Painkillers',

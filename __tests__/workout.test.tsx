@@ -183,3 +183,20 @@ it('hides the sets × reps line for an exercise without reps (isometrics)', () =
   expect(screen.queryByText(/series ×/)).toBeNull();
   expect(screen.getByText('Progresión: de puntillas')).toBeOnTheScreen();
 });
+
+it('loops the exercise demo when it has one', async () => {
+  const found = findDay(DAY_ID)!;
+  const withLoop = { ...found, day: { ...found.day, exercises: [{ ...found.day.exercises[0], loopUrl: 'https://cdn.test/exercise-loops/06b-pin-half-split.mp4' }] } };
+  (useLocalSearchParams as jest.Mock).mockReturnValue({ dayId: DAY_ID });
+  (useContent as jest.Mock).mockReturnValue({ findDay: () => withLoop, status: 'ready' });
+  (useSession as jest.Mock).mockReturnValue({ completed: new Set(), completeDay, hasAccess: () => true });
+  render(<WorkoutScreen />);
+  await act(async () => {});
+  expect(screen.getByTestId('exercise-loop')).toBeOnTheScreen();
+});
+
+it('keeps the placeholder for an exercise without a demo', async () => {
+  setup();
+  await act(async () => {});
+  expect(screen.queryByTestId('exercise-loop')).toBeNull();
+});

@@ -2,12 +2,13 @@
 //   Ejercicio (serie en curso) -> Descanso -> next set / exercise -> Día completado.
 // Opened from Día with "Empezar entrenamiento" (exercise 1) or by tapping an exercise.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, Vibration, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, Vibration, View, useWindowDimensions } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { Button, Fade } from '../../components/ui';
 import { Icon } from '../../components/Icon';
+import { ExerciseLoop } from '../../components/ExerciseLoop';
 import { PlayerHeader, ProgressBar, RestRing, SegmentState, SetRow, StatTile, formatClock } from '../../components/workout';
 import { useSession } from '../../context/Session';
 import { useContent } from '../../context/Content';
@@ -189,6 +190,7 @@ function Exercise({ exercise, position, total, segments, headerLabel, setsDone, 
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const [playing, setPlaying] = useState(false);
+  const { width } = useWindowDimensions();
   const units = useUnits();
   const load = exercise.load && convertLoad(exercise.load, units, getLocale());
   const allDone = setsDone >= exercise.sets;
@@ -199,8 +201,14 @@ function Exercise({ exercise, position, total, segments, headerLabel, setsDone, 
   return (
     <View style={styles.screen}>
       <ScrollView contentContainerStyle={{ paddingBottom: 140 }}>
-        <Pressable onPress={() => setPlaying((p) => !p)} style={styles.demo}>
-          {!playing && (
+        {/* The clips are portrait; 3:4 keeps the whole movement in frame. */}
+        <Pressable
+          onPress={exercise.loopUrl ? undefined : () => setPlaying((p) => !p)}
+          disabled={!!exercise.loopUrl}
+          style={[styles.demo, exercise.loopUrl && { height: Math.round((width * 4) / 3) }]}
+        >
+          {exercise.loopUrl && <ExerciseLoop url={exercise.loopUrl} />}
+          {!exercise.loopUrl && !playing && (
             <View style={styles.demoPlay}>
               <Icon name="play-22" size={22} color={colors.onAccent} />
             </View>

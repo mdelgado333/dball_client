@@ -33,10 +33,14 @@ class ContentService {
         'workout_exercises',
         'workout_id, exercise_id, position, sets, reps, rest_seconds, load, translations'
       ),
-      selectAll<CatalogRows['exercises'][number]>('exercises', 'id, slug, title, cues, tutorial_summary, tutorial_video_id, translations'),
-      selectAll<CatalogRows['videos'][number]>('videos', 'id, duration_seconds'),
+      selectAll<CatalogRows['exercises'][number]>('exercises', 'id, slug, title, cues, tutorial_summary, tutorial_video_id, demo_video_id, translations'),
+      selectAll<CatalogRows['videos'][number]>('videos', 'id, duration_seconds, bucket, storage_path'),
     ]);
-    return buildCatalog({ programs, months, weeks, days, workouts, workoutExercises, exercises, videos }, { locale: getLocale(), language: currentLanguage() });
+    return buildCatalog({ programs, months, weeks, days, workouts, workoutExercises, exercises, videos }, {
+      locale: getLocale(),
+      language: currentLanguage(),
+      publicUrl: (bucket, path) => supabase.storage.from(bucket).getPublicUrl(path).data.publicUrl,
+    });
   };
 }
 

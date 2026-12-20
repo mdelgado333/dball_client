@@ -18,6 +18,8 @@ export interface Exercise {
   cues: string[]; // "Claves" in the player
   tutorialLength?: string; // "2:40", undefined until the video exists
   tutorialSummary: string;
+  /** Silent demo clip that loops at the top of the player; undefined until it exists. */
+  loopUrl?: string;
 }
 
 export interface Day {
@@ -197,9 +199,10 @@ export interface CatalogRows {
     cues: string[] | null;
     tutorial_summary: string | null;
     tutorial_video_id: string | null;
+    demo_video_id?: string | null;
     translations?: Translations;
   }[];
-  videos: { id: string; duration_seconds: number | null }[];
+  videos: { id: string; duration_seconds: number | null; bucket?: string; storage_path?: string }[];
 }
 
 const groupBy = <T, K>(items: T[], key: (t: T) => K) => {
@@ -216,12 +219,27 @@ const byPosition = (a: { position: number }, b: { position: number }) => a.posit
 /** Programs with at least one training day, plus coming-soon ones, in Explore order. */
 export function buildCatalog(
   rows: CatalogRows,
-  { locale = 'es-ES', language = 'es' }: { locale?: string; language?: string } = {}
+  {
+    locale = 'es-ES',
+    language = 'es',
+    publicUrl,
+  }: {
+    locale?: string;
+    language?: string;
+    /** Public URL of a file in a public storage bucket (exercise loops live in "images"). */
+    publicUrl?: (bucket: string, path: string) => string;
+  } = {}
 ): Program[] {
   const videoLength = new Map(
     rows.videos.filter((v) => v.duration_seconds != null).map((v) => [v.id, formatClock(v.duration_seconds!)])
   );
   const lengthOf = (videoId: string | null) => (videoId ? videoLength.get(videoId) : undefined);
+  // Only public-bucket videos have a plain URL; private ones would need signing.
+  const videoUrl = new Map(
+    rows.videos
+      .filter((v) => publicUrl && v.bucket === 'images' && v.storage_path)
+      .map((v) => [v.id, publicUrl!(v.bucket!, v.storage_path!)])
+  );
   const exercisesById = new Map(rows.exercises.map((e) => [e.id, e]));
   const workoutsById = new Map(rows.workouts.map((w) => [w.id, w]));
   const prescriptions = groupBy(rows.workoutExercises, (we) => we.workout_id);
@@ -253,6 +271,7 @@ export function buildCatalog(
             cues: exT('cues') ?? [],
             tutorialLength: lengthOf(ex.tutorial_video_id),
             tutorialSummary: exT('tutorial_summary') ?? '',
+            loopUrl: ex.demo_video_id ? videoUrl.get(ex.demo_video_id) : undefined,
           },
         ];
       });
