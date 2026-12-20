@@ -134,7 +134,19 @@ export function PhotoHero({ imageUrl, height = 280 }: { imageUrl: string; height
   return (
     <View style={[s.hero, { height }]}>
       <Image testID="photo-hero" source={{ uri: imageUrl }} style={StyleSheet.absoluteFill} resizeMode="cover" accessibilityIgnoresInvertColors />
-      <Fade from="rgba(14,14,15,0)" to={colors.bg} style={{ top: height / 2 }} />
+      {/* Only the bottom strip fades, with stopOpacity: a transparent rgba stop can
+          render opaque in react-native-svg and cut the photo in half. */}
+      <View pointerEvents="none" style={[StyleSheet.absoluteFill, { top: height * 0.6 }]}>
+        <Svg width="100%" height="100%">
+          <Defs>
+            <LinearGradient id="photo-hero-fade" x1="0" y1="0" x2="0" y2="1">
+              <Stop offset="0" stopColor={colors.bg} stopOpacity={0} />
+              <Stop offset="1" stopColor={colors.bg} stopOpacity={1} />
+            </LinearGradient>
+          </Defs>
+          <Rect width="100%" height="100%" fill="url(#photo-hero-fade)" />
+        </Svg>
+      </View>
     </View>
   );
 }
