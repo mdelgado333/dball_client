@@ -287,10 +287,10 @@ export function ProgramGridCard({
   imageUrl?: string;
 }) {
   const soon = !!comingSoonLabel;
-  const tag = soon ? comingSoonLabel : badge;
-  const tags = [tag && { label: tag, icon: soon ? ('clock' as const) : undefined }, courseLabel && { label: courseLabel }].filter(
-    (x): x is { label: string; icon?: 'clock' } => !!x
-  );
+  // A coming-soon card only says so; its badge and course tag show once it launches.
+  const tags: { label: string; icon?: 'clock' }[] = soon
+    ? [{ label: comingSoonLabel, icon: 'clock' }]
+    : [badge, courseLabel].filter((l): l is string => !!l).map((label) => ({ label }));
   const hint = soon && !!launchHint;
   const summaryLines = cardSummaryLines(width, hint);
   const text = summaryLines < 3 && summaryShort ? summaryShort : summary;

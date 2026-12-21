@@ -59,6 +59,12 @@ it('shows a line with its own topics and hides the banner', () => {
   expect(screen.queryByText('Desbloquea todo tu potencial')).toBeNull();
 });
 
+it('tags a launched course as a course', () => {
+  jest.mocked(useContent).mockReturnValue({ programs: [{ ...catalog[2], comingSoon: false }], status: 'ready', reload: jest.fn() } as unknown as ReturnType<typeof useContent>);
+  render(<ExploreScreen />);
+  expect(screen.getByText('CURSO')).toBeOnTheScreen();
+});
+
 it('hides the banner from subscribers', () => {
   jest.mocked(useSession).mockReturnValue({ isSubscriber: true } as ReturnType<typeof useSession>);
   render(<ExploreScreen />);
@@ -83,7 +89,7 @@ it('combines a line with a format and titles the section after both', () => {
   fireEvent.press(screen.getByRole('button', { name: 'Cursos' }));
   expect(titles()).toEqual(['jump-bible']);
   expect(screen.getByText('Cursos de Vert')).toBeOnTheScreen();
-  expect(screen.getByText('CURSO')).toBeOnTheScreen();
+  expect(screen.queryByText('CURSO')).toBeNull(); // coming soon: only that tag
   fireEvent.press(screen.getByRole('button', { name: 'Programas' }));
   expect(titles()).toEqual(['painkillers-home', 'painkillers-gym']);
 });
