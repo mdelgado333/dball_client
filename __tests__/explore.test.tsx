@@ -6,11 +6,13 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import '../i18n';
 import ExploreScreen from '../app/(tabs)/(explore)/index';
 import { useContent } from '../context/Content';
+import { useSession } from '../context/Session';
 import type { Program } from '../lib/content';
 
 jest.mock('expo-router', () => ({ router: { back: jest.fn(), push: jest.fn() } }));
 jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
 jest.mock('../context/Content', () => ({ useContent: jest.fn() }));
+jest.mock('../context/Session', () => ({ useSession: jest.fn() }));
 
 const program = (p: Partial<Program> & Pick<Program, 'id' | 'title' | 'line' | 'kind' | 'tags'>): Program => ({
   subtitle: '',
@@ -35,6 +37,7 @@ const catalog = [
 
 beforeEach(() => {
   jest.mocked(useContent).mockReturnValue({ programs: catalog, status: 'ready', reload: jest.fn() } as unknown as ReturnType<typeof useContent>);
+  jest.mocked(useSession).mockReturnValue({ isSubscriber: false } as ReturnType<typeof useSession>);
 });
 
 const titles = () => catalog.filter((p) => screen.queryByText(p.title)).map((p) => p.id);
@@ -54,6 +57,13 @@ it('shows a line with its own topics and hides the banner', () => {
   expect(screen.getByText('tren inferior')).toBeOnTheScreen();
   expect(screen.queryByText('tiro')).toBeNull();
   expect(screen.queryByText('Desbloquea todo tu potencial')).toBeNull();
+});
+
+it('hides the banner from subscribers', () => {
+  jest.mocked(useSession).mockReturnValue({ isSubscriber: true } as ReturnType<typeof useSession>);
+  render(<ExploreScreen />);
+  expect(screen.queryByText('Desbloquea todo tu potencial')).toBeNull();
+  expect(titles()).toEqual(['painkillers-home', 'painkillers-gym', 'jump-bible', 'shooting-bible']);
 });
 
 it('swaps lines instead of combining them, and clears on a second tap', () => {

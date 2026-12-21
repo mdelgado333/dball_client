@@ -2,7 +2,7 @@
 // First row: product line (Academy / Vert, filled when selected) and format
 // (Programas / Cursos, outlined); each pair is one-of. The topic chips only show
 // once a line is chosen, with that line's topics. The full-access banner shows
-// while nothing is filtered. Coming-soon programs are dimmed cards that can't be opened.
+// to non-subscribers while nothing is filtered. Coming-soon programs are dimmed cards that can't be opened.
 import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, LayoutAnimation, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { router } from 'expo-router';
@@ -11,6 +11,7 @@ import { useTranslation } from 'react-i18next';
 import { Icon } from '../../../components/Icon';
 import { Chip, Fade, FilterChip, ProgramGridCard } from '../../../components/ui';
 import { useContent } from '../../../context/Content';
+import { useSession } from '../../../context/Session';
 import { tagsOf, type ProgramKind, type ProgramLine, type Tag } from '../../../lib/content';
 import { colors, fonts } from '../../../constants/theme';
 
@@ -34,6 +35,7 @@ export default function ExploreScreen() {
   const [kind, setKind] = useState<ProgramKind | null>(null);
   const [selected, setSelected] = useState<Tag[]>([]);
   const { programs: catalog, status, reload } = useContent();
+  const { isSubscriber } = useSession();
 
   // Programs of the chosen line and format; the topic chips come from these.
   const scoped = useMemo(() => catalog.filter((p) => (!line || p.line === line) && (!kind || p.kind === kind)), [catalog, line, kind]);
@@ -81,7 +83,10 @@ export default function ExploreScreen() {
   const kindLabel = kind && t(`explore.kind-${kind}`);
   const sectionTitle =
     lineLabel && kindLabel ? t('explore.line-and-kind', { line: lineLabel, kind: kindLabel }) : (lineLabel ?? kindLabel ?? t('explore.all-programs'));
-  const showBanner = !line && !kind && !filtering;
+  // Only Vert is on sale, so a subscriber already has everything. Once Academy and
+  // the bundle exist, one-line subscribers get a "Pásate a Todo DBALL" upsell here
+  // and only bundle subscribers lose the banner.
+  const showBanner = !isSubscriber && !line && !kind && !filtering;
   const headerHeight = SEARCH_ROW + FILTER_ROW + (showTopics ? TOPIC_ROW : 0);
   const cardWidth = (width - 32 - 14) / 2;
 
