@@ -194,6 +194,21 @@ For production builds, ensure you have:
 - Apple Developer account (for iOS)
 - Google Play Console account (for Android)
 
+### Staging and production
+
+| | Production | Staging |
+|---|---|---|
+| Supabase project | `DBALL APP` (mnxhxtcjzfiosvjuozdq) | `DBALL APP Staging` (cypidmpcipzzwbcqizoa) |
+| EAS environment | `production` | `preview` |
+| Build | `eas build -p ios --profile production` | `eas build -p ios --profile staging` |
+| TestFlight | `eas submit -p ios --profile production` | `eas submit -p ios --profile staging` (internal testers only) |
+| App name on the phone | DBALL | DBALL Staging |
+
+- Both use the same bundle id, so App Store products and RevenueCat work in both. Installing one replaces the other on the phone. TestFlight purchases are always sandbox (free), in either build.
+- The Supabase CLI stays linked to production. Target staging with `--remote cypidmpcipzzwbcqizoa`, and push migrations there first: `npx supabase db push --remote cypidmpcipzzwbcqizoa`.
+- Staging keys live in `.env.staging.local` (gitignored). Load content with `node --env-file=.env.staging.local scripts/import-content.mjs --apply`. To run Metro against staging, start it with those values in `.env.local`.
+- Staging builds skip the Sentry source map upload and report to Sentry as `environment: staging`. PostHog is off in staging (no key).
+
 ## 🤝 Contributing
 
 1. Create a feature branch
