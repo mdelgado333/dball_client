@@ -14,7 +14,7 @@ describe('programProductId', () => {
 
 describe('subscription products', () => {
   it('names products by line and plan', () => {
-    expect(subscriptionProductId('vert', 'quarterly')).toBe('dball_vert_quarterly');
+    expect(subscriptionProductId('vert', 'monthly')).toBe('dball_vert_monthly');
     expect(subscriptionProductId('bundle', 'annual')).toBe('dball_bundle_annual');
   });
 
@@ -22,6 +22,7 @@ describe('subscription products', () => {
     expect(parseSubscriptionProduct('dball_academy_monthly')).toEqual({ line: 'academy', planId: 'monthly' });
     expect(parseSubscriptionProduct('dball_program_painkillers')).toBeUndefined();
     expect(parseSubscriptionProduct('dball_vert_weekly')).toBeUndefined();
+    expect(parseSubscriptionProduct('dball_vert_quarterly')).toBeUndefined();
   });
 });
 
@@ -36,14 +37,13 @@ describe('deriveAccess', () => {
   });
 
   it('maps the active entitlement to the plan, expiry and renewal', () => {
-    const a = deriveAccess(info({ entitled: { productIdentifier: 'dball_vert_quarterly', expirationDate: '2027-03-01T10:00:00Z', willRenew: true } }));
+    const a = deriveAccess(info({ entitled: { productIdentifier: 'dball_vert_annual', expirationDate: '2027-03-01T10:00:00Z', willRenew: true } }));
     expect(a.isSubscriber).toBe(true);
-    expect(a.activePlan).toEqual({ line: 'vert', planId: 'quarterly', expiresAt: new Date('2027-03-01T10:00:00Z'), willRenew: true });
+    expect(a.activePlan).toEqual({ line: 'vert', planId: 'annual', expiresAt: new Date('2027-03-01T10:00:00Z'), willRenew: true });
   });
 
   it.each([
     ['dball_vert_monthly', 'monthly'],
-    ['dball_vert_quarterly', 'quarterly'],
     ['dball_vert_annual', 'annual'],
   ])('%s is the %s plan', (product, plan) => {
     expect(deriveAccess(info({ entitled: { productIdentifier: product, expirationDate: null, willRenew: false } })).activePlan?.planId).toBe(plan);

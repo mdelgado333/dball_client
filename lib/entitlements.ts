@@ -7,7 +7,7 @@
 // bundle subscribers alike. All subscriptions live in ONE App Store subscription
 // group (bundle ranked highest) so nobody can pay for Vert and the bundle at once.
 // Store product ids can never be reused, so they are namespaced by line now:
-//   dball_<line>_<monthly|quarterly|annual>   e.g. dball_vert_monthly, dball_bundle_annual
+//   dball_<line>_<monthly|annual>   e.g. dball_vert_monthly, dball_bundle_annual
 import { PlanId } from './plans';
 
 export type ProductLine = 'vert' | 'academy' | 'bundle';
@@ -27,7 +27,6 @@ export const programIdOfProduct = (productId: string) => {
 
 export const PACKAGE_FOR_PLAN: Record<PlanId, string> = {
   monthly: '$rc_monthly',
-  quarterly: '$rc_three_month',
   annual: '$rc_annual',
 };
 
@@ -35,7 +34,7 @@ export const subscriptionProductId = (line: ProductLine, plan: PlanId) => `dball
 
 /** "dball_bundle_annual" -> { line: 'bundle', planId: 'annual' }; undefined for anything else. */
 export function parseSubscriptionProduct(productId: string): { line: ProductLine; planId: PlanId } | undefined {
-  const m = productId.match(/^dball_(vert|academy|bundle)_(monthly|quarterly|annual)$/);
+  const m = productId.match(/^dball_(vert|academy|bundle)_(monthly|annual)$/);
   return m ? { line: m[1] as ProductLine, planId: m[2] as PlanId } : undefined;
 }
 

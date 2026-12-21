@@ -27,18 +27,18 @@ beforeEach(() => {
   jest.spyOn(Alert, 'alert').mockImplementation(() => {});
 });
 
-it('shows the three plans with the Figma prices before the store loads', () => {
+it('shows monthly (most popular) and annual with the Figma prices before the store loads', () => {
   setup();
   expect(screen.getByText('9,90 €/mes')).toBeOnTheScreen();
-  expect(screen.getByText('19,90 € cada 3 meses')).toBeOnTheScreen();
+  expect(screen.getByText('Más Popular')).toBeOnTheScreen();
+  expect(screen.queryByText(/cada 3 meses/)).toBeNull();
   expect(screen.getByText('59,90 € al año')).toBeOnTheScreen();
 });
 
-it('shows the store prices once they load', () => {
-  setup({ monthly: '9,99 €', annual: '59,99 €' });
+it('shows the store prices once they load, falling back per plan', () => {
+  setup({ monthly: '9,99 €' });
   expect(screen.getByText('9,99 €/mes')).toBeOnTheScreen();
-  expect(screen.getByText('59,99 € al año')).toBeOnTheScreen();
-  expect(screen.getByText('19,90 € cada 3 meses')).toBeOnTheScreen(); // not loaded -> fallback
+  expect(screen.getByText('59,90 € al año')).toBeOnTheScreen(); // not loaded -> fallback
 });
 
 it('subscribes to monthly by default', async () => {

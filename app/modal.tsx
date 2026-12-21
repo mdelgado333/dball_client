@@ -13,8 +13,6 @@ import { usePurchases } from '../context/Purchases';
 import { colors, fonts } from '../constants/theme';
 import { PaywallSource, track, trackPurchase, trackRestore } from '../lib/analytics';
 
-const PLAN_KEYS: Record<PlanId, string> = { monthly: 'monthly', quarterly: 'quarterly', annual: 'annual' };
-
 export default function PaywallModal() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
@@ -29,7 +27,7 @@ export default function PaywallModal() {
   // Store price when RevenueCat has loaded offerings, else the Figma copy.
   const priceLabel = (id: PlanId) => {
     const price = priceFor(id);
-    return price ? t(`paywall.plan-${id}-price-store`, { price }) : t(`paywall.plan-${PLAN_KEYS[id]}-price`);
+    return price ? t(`paywall.plan-${id}-price-store`, { price }) : t(`paywall.plan-${id}-price`);
   };
 
   const run = async (action: () => Promise<unknown>) => {
@@ -66,11 +64,10 @@ export default function PaywallModal() {
           <View style={styles.plans}>
             {PLANS.map((p) => {
               const active = p.id === plan;
-              const key = PLAN_KEYS[p.id];
               return (
                 <Pressable key={p.id} onPress={() => (setPlan(p.id), track('paywall-plan-selected', { plan: p.id, source }))} style={[styles.plan, active && styles.planActive]}>
                   <View style={styles.planTop}>
-                    <Text style={styles.planName}>{t(`paywall.plan-${key}`)}</Text>
+                    <Text style={styles.planName}>{t(`paywall.plan-${p.id}`)}</Text>
                     {p.badgeKey && (
                       <View style={styles.badge}>
                         <Text style={styles.badgeText}>{t(p.badgeKey)}</Text>
