@@ -70,6 +70,7 @@
     "kind-program": "Programas",
     "kind-course": "Cursos",
     "line-and-kind": "{{kind}} de {{line}}",
+    "program": "PROGRAMA",
     "course": "CURSO",
     "coming-soon": "PRÓXIMAMENTE",
     "no-results": "No hay programas que coincidan",

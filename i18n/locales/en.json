@@ -70,6 +70,7 @@
     "kind-program": "Programs",
     "kind-course": "Courses",
     "line-and-kind": "{{line}} {{kind}}",
+    "program": "PROGRAM",
     "course": "COURSE",
     "coming-soon": "COMING SOON",
     "no-results": "No programs match",

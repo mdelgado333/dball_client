@@ -4,6 +4,7 @@
 import React from 'react';
 import { Image, Pressable, StyleSheet, Text, View, ViewStyle, StyleProp } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import { BlurView } from 'expo-blur';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, IconName } from './Icon';
@@ -62,13 +63,16 @@ export function Button({ label, onPress, variant = 'primary', size = 'md', style
 // ---- Tag ------------------------------------------------------------------------
 
 // Figma "Tag": accent = highlighted state (Gratis, Más popular); neutral = informative,
-// not actionable (PRÓXIMAMENTE, HOME / GYM), with an optional 14 px icon.
-export function Tag({ label, tone = 'accent', icon }: { label: string; tone?: 'accent' | 'neutral'; icon?: IconName }) {
-  const neutral = tone === 'neutral';
+// not actionable (PRÓXIMAMENTE), with an optional 14 px icon; glass = the same over a
+// photo, translucent with the image blurred behind it (HOME / GYM, PROGRAMA / CURSO).
+export function Tag({ label, tone = 'accent', icon }: { label: string; tone?: 'accent' | 'neutral' | 'glass'; icon?: IconName }) {
+  const neutral = tone !== 'accent';
+  const glass = tone === 'glass';
   return (
-    <View style={[s.tag, neutral && s.tagNeutral]}>
-      {icon && <Icon name={icon} size={14} color={colors.textSecondary} />}
-      <Text style={[s.tagLabel, neutral && s.tagLabelNeutral]}>{label}</Text>
+    <View style={[s.tag, neutral && s.tagNeutral, glass && s.tagGlass]}>
+      {glass && <BlurView intensity={24} tint="dark" style={StyleSheet.absoluteFill} />}
+      {icon && <Icon name={icon} size={14} color={glass ? colors.text : colors.textSecondary} />}
+      <Text style={[s.tagLabel, neutral && s.tagLabelNeutral, glass && { color: colors.text }]}>{label}</Text>
     </View>
   );
 }
@@ -267,7 +271,7 @@ export function ProgramGridCard({
   badge,
   comingSoonLabel,
   launchHint,
-  courseLabel,
+  kindLabel,
   imageUrl,
 }: {
   title: string;
@@ -278,19 +282,19 @@ export function ProgramGridCard({
   onPress?: () => void;
   /** Tag on the image of an available card, e.g. "HOME". */
   badge?: string;
+  /** "PROGRAMA" or "CURSO", next to the badge on an available card. */
+  kindLabel?: string;
   /** Set for a program that hasn't launched. */
   comingSoonLabel?: string;
   launchHint?: string;
-  /** Set for a course: a "CURSO" tag under the other one. */
-  courseLabel?: string;
   /** Card photo; the placeholder shows until a program has one. */
   imageUrl?: string;
 }) {
   const soon = !!comingSoonLabel;
-  // A coming-soon card only says so; its badge and course tag show once it launches.
+  // A coming-soon card only says so; HOME / GYM and PROGRAMA / CURSO show once it launches.
   const tags: { label: string; icon?: 'clock' }[] = soon
     ? [{ label: comingSoonLabel, icon: 'clock' }]
-    : [badge, courseLabel].filter((l): l is string => !!l).map((label) => ({ label }));
+    : [badge, kindLabel].filter((l): l is string => !!l).map((label) => ({ label }));
   const hint = soon && !!launchHint;
   const summaryLines = cardSummaryLines(width, hint);
   const text = summaryLines < 3 && summaryShort ? summaryShort : summary;
@@ -300,7 +304,7 @@ export function ProgramGridCard({
       disabled={soon}
       accessibilityRole={soon ? undefined : 'button'}
       accessibilityState={{ disabled: soon }}
-      accessibilityLabel={[title, badge, comingSoonLabel, courseLabel, launchHint].filter(Boolean).join(', ')}
+      accessibilityLabel={[title, kindLabel, badge, comingSoonLabel, launchHint].filter(Boolean).join(', ')}
       style={({ pressed }) => [s.gridCard, { width, height: width }, pressed && !soon && s.pressed]}
     >
       <View style={s.gridCardMedia}>
@@ -313,7 +317,7 @@ export function ProgramGridCard({
         {tags.length > 0 && (
           <View style={s.gridCardTag}>
             {tags.map((x) => (
-              <Tag key={x.label} tone="neutral" label={x.label} icon={x.icon} />
+              <Tag key={x.label} tone={soon ? 'neutral' : 'glass'} label={x.label} icon={x.icon} />
             ))}
           </View>
         )}
@@ -349,6 +353,7 @@ const s = StyleSheet.create({
   tagLabel: { fontFamily: fonts.semibold, fontSize: 12, color: colors.accent },
   tagNeutral: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: colors.bg, borderColor: colors.borderStrong },
   tagLabelNeutral: { color: colors.textSecondary, letterSpacing: 0.48, textTransform: 'uppercase' },
+  tagGlass: { overflow: 'hidden', backgroundColor: 'rgba(14,14,15,0.32)', borderColor: 'rgba(255,255,255,0.22)' },
 
   chip: {
     flexDirection: 'row',
@@ -434,7 +439,7 @@ const s = StyleSheet.create({
   gridCard: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 12, overflow: 'hidden' },
   gridCardMedia: { height: 95, backgroundColor: colors.surface2, overflow: 'hidden' },
   gridCardScrim: { ...StyleSheet.absoluteFillObject, backgroundColor: colors.scrim },
-  gridCardTag: { position: 'absolute', top: 8, left: 8, alignItems: 'flex-start', gap: 6 },
+  gridCardTag: { position: 'absolute', top: 8, left: 8, right: 8, flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   gridCardBody: { flex: 1, paddingHorizontal: 12, paddingVertical: 10, gap: 2 },
   gridCardTitle: { fontFamily: fonts.bold, fontSize: 15, lineHeight: 18, color: colors.text },
   gridCardText: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 18, color: colors.textSecondary },

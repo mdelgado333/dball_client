@@ -65,6 +65,16 @@ it('tags a launched course as a course', () => {
   expect(screen.getByText('CURSO')).toBeOnTheScreen();
 });
 
+it('tags an available program with its place and format, and a coming-soon one with neither', () => {
+  jest.mocked(useContent).mockReturnValue({ programs: [{ ...catalog[0], badge: 'HOME' }, { ...catalog[3], badge: 'GYM' }], status: 'ready', reload: jest.fn() } as unknown as ReturnType<typeof useContent>);
+  render(<ExploreScreen />);
+  expect(screen.getByText('HOME')).toBeOnTheScreen();
+  expect(screen.getAllByText('PROGRAMA')).toHaveLength(1);
+  expect(screen.queryByText('GYM')).toBeNull();
+  expect(screen.queryByText('CURSO')).toBeNull();
+  expect(screen.getByText('PRÓXIMAMENTE')).toBeOnTheScreen();
+});
+
 it('hides the banner from subscribers', () => {
   jest.mocked(useSession).mockReturnValue({ isSubscriber: true } as ReturnType<typeof useSession>);
   render(<ExploreScreen />);

@@ -127,7 +127,7 @@ export default function ExploreScreen() {
               badge={p.badge}
               comingSoonLabel={p.comingSoon ? t('explore.coming-soon') : undefined}
               launchHint={p.launchHint}
-              courseLabel={p.kind === 'course' ? t('explore.course') : undefined}
+              kindLabel={t(p.kind === 'course' ? 'explore.course' : 'explore.program')}
               imageUrl={p.imageUrl}
               onPress={() => openProgram(p.id)}
             />
