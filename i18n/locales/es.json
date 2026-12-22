@@ -73,6 +73,7 @@
     "program": "PROGRAMA",
     "course": "CURSO",
     "coming-soon": "PRÓXIMAMENTE",
+    "coming-soon-title": "Próximamente en DBALL",
     "no-results": "No hay programas que coincidan",
     "load-error": "No se han podido cargar los programas. Toca para reintentar."
   },

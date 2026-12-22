@@ -1,8 +1,9 @@
 // Explore — every program as a grid with the filters on top (Figma · Explore V4).
 // First row: product line (Academy / Vert, filled when selected) and format
 // (Programas / Cursos, outlined); each pair is one-of. The topic chips only show
-// once a line is chosen, with that line's topics. The full-access banner shows
-// to non-subscribers while nothing is filtered. Coming-soon programs are dimmed cards that can't be opened.
+// once a line is chosen, with that line's topics. Available programs come first,
+// then the full-access banner (non-subscribers, nothing filtered), then
+// "Próximamente en DBALL". Coming-soon programs are dimmed cards that can't be opened.
 import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, LayoutAnimation, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { router } from 'expo-router';
@@ -12,7 +13,7 @@ import { Icon } from '../../../components/Icon';
 import { Chip, Fade, FilterChip, ProgramGridCard } from '../../../components/ui';
 import { useContent } from '../../../context/Content';
 import { useSession } from '../../../context/Session';
-import { tagsOf, type ProgramKind, type ProgramLine, type Tag } from '../../../lib/content';
+import { tagsOf, type Program, type ProgramKind, type ProgramLine, type Tag } from '../../../lib/content';
 import { colors, fonts } from '../../../constants/theme';
 
 const SEARCH_ROW = 70;
@@ -90,6 +91,28 @@ export default function ExploreScreen() {
   const showBanner = !isSubscriber && !line && !kind && !filtering;
   const headerHeight = SEARCH_ROW + FILTER_ROW + (showTopics ? TOPIC_ROW : 0);
   const cardWidth = (width - 32 - 14) / 2;
+  const available = programs.filter((p) => !p.comingSoon);
+  const soon = programs.filter((p) => p.comingSoon);
+
+  const grid = (list: Program[]) => (
+    <View style={styles.grid}>
+      {list.map((p) => (
+        <ProgramGridCard
+          key={p.id}
+          title={p.title}
+          summary={p.summary}
+          summaryShort={p.summaryShort}
+          width={cardWidth}
+          badge={p.badge}
+          comingSoonLabel={p.comingSoon ? t('explore.coming-soon') : undefined}
+          launchHint={p.launchHint}
+          kindLabel={t(p.kind === 'course' ? 'explore.course' : 'explore.program')}
+          imageUrl={p.imageUrl}
+          onPress={() => openProgram(p.id)}
+        />
+      ))}
+    </View>
+  );
 
   return (
     <View style={styles.screen}>
@@ -98,6 +121,27 @@ export default function ExploreScreen() {
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
       >
+        {status === 'loading' && <ActivityIndicator color={colors.accent} style={{ marginTop: 24 }} />}
+        {status === 'error' && (
+          <Pressable onPress={reload} hitSlop={8}>
+            <Text style={styles.empty}>{t('explore.load-error')}</Text>
+          </Pressable>
+        )}
+        {status === 'ready' && programs.length === 0 && (
+          <>
+            <Text style={styles.sectionTitle}>{sectionTitle}</Text>
+            <Text style={styles.empty}>{t('explore.no-results')}</Text>
+          </>
+        )}
+
+        {available.length > 0 && (
+          <>
+            <Text style={styles.sectionTitle}>{sectionTitle}</Text>
+            {grid(available)}
+          </>
+        )}
+
+        {/* The banner sits between what's out and what's coming. */}
         {showBanner && (
           <View style={styles.banner}>
             <Text style={styles.bannerTitle}>{t('explore.unlock-potential')}</Text>
@@ -107,33 +151,12 @@ export default function ExploreScreen() {
           </View>
         )}
 
-        <Text style={styles.sectionTitle}>{sectionTitle}</Text>
-
-        {status === 'loading' && <ActivityIndicator color={colors.accent} style={{ marginTop: 24 }} />}
-        {status === 'error' && (
-          <Pressable onPress={reload} hitSlop={8}>
-            <Text style={styles.empty}>{t('explore.load-error')}</Text>
-          </Pressable>
+        {soon.length > 0 && (
+          <>
+            <Text style={styles.sectionTitle}>{t('explore.coming-soon-title')}</Text>
+            {grid(soon)}
+          </>
         )}
-        {status === 'ready' && programs.length === 0 && <Text style={styles.empty}>{t('explore.no-results')}</Text>}
-
-        <View style={styles.grid}>
-          {programs.map((p) => (
-            <ProgramGridCard
-              key={p.id}
-              title={p.title}
-              summary={p.summary}
-              summaryShort={p.summaryShort}
-              width={cardWidth}
-              badge={p.badge}
-              comingSoonLabel={p.comingSoon ? t('explore.coming-soon') : undefined}
-              launchHint={p.launchHint}
-              kindLabel={t(p.kind === 'course' ? 'explore.course' : 'explore.program')}
-              imageUrl={p.imageUrl}
-              onPress={() => openProgram(p.id)}
-            />
-          ))}
-        </View>
       </ScrollView>
       {/* Floating header: a soft dark gradient, so the cards still show a little behind
           the search and chips, fading out over HEADER_FADE below them. */}

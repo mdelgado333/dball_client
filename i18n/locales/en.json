@@ -73,6 +73,7 @@
     "program": "PROGRAM",
     "course": "COURSE",
     "coming-soon": "COMING SOON",
+    "coming-soon-title": "Coming soon to DBALL",
     "no-results": "No programs match",
     "load-error": "Couldn't load the programs. Tap to retry."
   },

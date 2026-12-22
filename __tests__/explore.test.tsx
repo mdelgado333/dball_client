@@ -75,6 +75,15 @@ it('tags an available program with its place and format, and a coming-soon one w
   expect(screen.getByText('PRÓXIMAMENTE')).toBeOnTheScreen();
 });
 
+it('lists what is out, then the banner, then what is coming soon', () => {
+  render(<ExploreScreen />);
+  const text = JSON.stringify(screen.toJSON());
+  const at = (s: string) => text.indexOf(s);
+  expect(at('Painkillers Gym')).toBeLessThan(at('Desbloquea todo tu potencial'));
+  expect(at('Desbloquea todo tu potencial')).toBeLessThan(at('Próximamente en DBALL'));
+  expect(at('Próximamente en DBALL')).toBeLessThan(at('Jump Bible'));
+});
+
 it('hides the banner from subscribers', () => {
   jest.mocked(useSession).mockReturnValue({ isSubscriber: true } as ReturnType<typeof useSession>);
   render(<ExploreScreen />);
@@ -98,7 +107,8 @@ it('combines a line with a format and titles the section after both', () => {
   fireEvent.press(screen.getByRole('button', { name: 'Vert' }));
   fireEvent.press(screen.getByRole('button', { name: 'Cursos' }));
   expect(titles()).toEqual(['jump-bible']);
-  expect(screen.getByText('Cursos de Vert')).toBeOnTheScreen();
+  expect(screen.queryByText('Cursos de Vert')).toBeNull(); // nothing out yet: only the coming-soon section
+  expect(screen.getByText('Próximamente en DBALL')).toBeOnTheScreen();
   expect(screen.queryByText('CURSO')).toBeNull(); // coming soon: only that tag
   fireEvent.press(screen.getByRole('button', { name: 'Programas' }));
   expect(titles()).toEqual(['painkillers-home', 'painkillers-gym']);
