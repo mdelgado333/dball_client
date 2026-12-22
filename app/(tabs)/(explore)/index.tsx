@@ -8,8 +8,9 @@ import { ActivityIndicator, LayoutAnimation, Pressable, ScrollView, StyleSheet, 
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
+import { BlurView } from 'expo-blur';
 import { Icon } from '../../../components/Icon';
-import { Chip, Fade, FilterChip, ProgramGridCard } from '../../../components/ui';
+import { Chip, FilterChip, ProgramGridCard } from '../../../components/ui';
 import { useContent } from '../../../context/Content';
 import { useSession } from '../../../context/Session';
 import { tagsOf, type ProgramKind, type ProgramLine, type Tag } from '../../../lib/content';
@@ -18,6 +19,9 @@ import { colors, fonts } from '../../../constants/theme';
 const SEARCH_ROW = 70;
 const FILTER_ROW = 48; // 36 chips + 12 below
 const TOPIC_ROW = 47;
+const HEADER_FADE = 32; // the blur eases off over this much below the header
+const BLUR = 40;
+const BLUR_STEPS = [0.75, 0.5, 0.25];
 
 const LINES: ProgramLine[] = ['academy', 'vert'];
 const KINDS: ProgramKind[] = ['program', 'course'];
@@ -135,9 +139,15 @@ export default function ExploreScreen() {
         </View>
       </ScrollView>
 
-      {/* Floating header: search + chips over a fade, as in the Figma frame. */}
+      {/* Floating header: the cards blur behind the search and chips, and the blur
+          eases off in steps below it so there is no hard edge. */}
       <View style={[styles.header, { paddingTop: insets.top }]}>
-        <Fade from="rgba(14,14,15,0.85)" mid={[0.6, 'rgba(14,14,15,0.55)']} to="rgba(14,14,15,0)" />
+        <View pointerEvents="none" style={[StyleSheet.absoluteFill, { bottom: -HEADER_FADE }]}>
+          <BlurView intensity={BLUR} tint="dark" style={{ flex: 1 }} />
+          {BLUR_STEPS.map((k) => (
+            <BlurView key={k} intensity={BLUR * k} tint="dark" style={{ height: HEADER_FADE / BLUR_STEPS.length }} />
+          ))}
+        </View>
         <View style={styles.searchRow}>
           <View style={[styles.search, focused && styles.searchFocused]}>
             <Icon name="search" size={18} color={colors.textMuted} />
