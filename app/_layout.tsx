@@ -1,6 +1,5 @@
 import 'react-native-gesture-handler'; // This needs to be the first import!
 import '../i18n';
-import { useEffect } from 'react';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
@@ -21,6 +20,7 @@ import { useAnalyticsLanguage } from '../lib/useAnalyticsLanguage';
 import { useAnalyticsUnits } from '../lib/useAnalyticsUnits';
 import { Sentry, initSentry } from '../lib/sentry';
 import { listenForAuthLinks } from '../lib/authLinks';
+import { SplashZoom } from '../components/SplashZoom';
 
 initSentry();
 
@@ -36,10 +36,8 @@ function Layout() {
   useAnalyticsUnits();
   const [fontsLoaded] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, Inter_800ExtraBold });
 
-  useEffect(() => {
-    if (fontsLoaded) SplashScreen.hideAsync();
-  }, [fontsLoaded]);
-
+  // The native splash stays up until the fonts load; SplashZoom then takes over and
+  // hides it once its own copy of the logo is on screen.
   if (!fontsLoaded) return null;
 
   return (
@@ -62,6 +60,7 @@ function Layout() {
             <Stack.Screen name="modal" options={{ presentation: 'transparentModal', animation: 'fade' }} />
             <Stack.Screen name="+not-found" options={{ headerShown: true }} />
           </Stack>
+          <SplashZoom />
         </SessionProvider>
       </ContentProvider>
     </PurchasesProvider>
