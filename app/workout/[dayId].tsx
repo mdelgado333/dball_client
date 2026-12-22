@@ -12,7 +12,7 @@ import { ExerciseLoop } from '../../components/ExerciseLoop';
 import { PlayerHeader, ProgressBar, RestRing, SegmentState, SetRow, StatTile, formatClock } from '../../components/workout';
 import { useSession } from '../../context/Session';
 import { useContent } from '../../context/Content';
-import { DayLocation, Exercise as ExerciseItem, allDays } from '../../lib/content';
+import { DayLocation, Exercise as ExerciseItem, allDays, formatRest } from '../../lib/content';
 import { colors, fonts } from '../../constants/theme';
 import { track } from '../../lib/analytics';
 import { convertLoad, useUnits } from '../../lib/units';
@@ -238,7 +238,7 @@ function Exercise({ exercise, position, total, segments, headerLabel, setsDone, 
           {!!exercise.reps && (
             <Text style={styles.summary}>
               {exercise.restSeconds
-                ? t('workout.summary-rest', { sets: exercise.sets, reps: exercise.reps, rest: exercise.restSeconds })
+                ? t('workout.summary-rest', { sets: exercise.sets, reps: exercise.reps, time: formatRest(exercise.restSeconds) })
                 : t('workout.summary', { sets: exercise.sets, reps: exercise.reps })}
             </Text>
           )}

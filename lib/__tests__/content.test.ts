@@ -1,4 +1,4 @@
-import { CatalogRows, buildCatalog, dosageOf, formatEuros, findDayIn, findExerciseIn, formatClock, tagsOf } from '../content';
+import { CatalogRows, buildCatalog, dosageOf, formatEuros, findDayIn, findExerciseIn, formatClock, formatRest, tagsOf } from '../content';
 
 const restLabel = (s: number) => `${s} s descanso`;
 
@@ -260,6 +260,13 @@ describe('formatting', () => {
     expect(formatEuros(19.9, 'es-ES')).toMatch(/^19,90\s€$/);
     expect(formatEuros(19.9, 'en-US')).toBe('€19.90');
   });
+
+  it.each([
+    [45, '45 s'],
+    [60, '1 min'],
+    [90, '1 min 30 s'],
+    [180, '3 min'],
+  ])('formatRest(%i) = %s', (s, out) => expect(formatRest(s)).toBe(out));
 
   it.each([
     [0, '0:00'],

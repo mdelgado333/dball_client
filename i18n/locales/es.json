@@ -154,7 +154,7 @@
     "no-exercises": "Sesión en preparación",
     "meta": "{{minutes}} min · {{exercises}} ejercicios · {{equipment}}",
     "exercises": "Ejercicios",
-    "rest": "{{seconds}} s descanso",
+    "rest": "{{time}} descanso",
     "cta-start": "Empezar entrenamiento",
     "cta-done": "Marcar como completado",
     "meta-no-minutes": "{{exercises}} ejercicios · {{equipment}}"
@@ -214,7 +214,7 @@
     "watch-tutorial": "Ver tutorial · {{length}}",
     "watch-tutorial-short": "Ver tutorial",
     "summary": "{{sets}} series × {{reps}}",
-    "summary-rest": "{{sets}} series × {{reps}} · {{rest}} s descanso",
+    "summary-rest": "{{sets}} series × {{reps}} · {{time}} descanso",
     "set": "Serie {{n}}",
     "set-done": "Hecha",
     "set-now": "Ahora",

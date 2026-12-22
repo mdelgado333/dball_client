@@ -97,6 +97,14 @@ export const WEEKS_PER_MONTH = 4;
 // ---- Formatting -------------------------------------------------------------------
 
 /** 150 -> "2:30" */
+/** Rest for display; stored in seconds. 120 -> "2 min", 90 -> "1 min 30 s", 45 -> "45 s". */
+export function formatRest(seconds: number): string {
+  const min = Math.floor(seconds / 60);
+  const sec = seconds % 60;
+  if (!min) return `${sec} s`;
+  return sec ? `${min} min ${sec} s` : `${min} min`;
+}
+
 export function formatClock(totalSeconds: number): string {
   const s = Math.max(0, Math.round(totalSeconds));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
