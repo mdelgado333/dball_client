@@ -41,7 +41,7 @@ const TUTORIAL_PREFIX = 'exercise-tutorials/';
 
 // A session's minutes, when schedule.csv leaves them empty: per exercise
 // sets × work + (sets − 1) × rest, plus a minute to change exercise. Work is the
-// hold for "20 s" reps, or SECONDS_PER_REP per rep for "12".
+// hold for "20 s" reps, or SECONDS_PER_REP per rep for "12", doubled "por pierna".
 const SECONDS_PER_REP = 4;
 const CHANGE_SECONDS = 60;
 
@@ -50,9 +50,12 @@ export function estimateSeconds(exercises) {
   let total = Math.max(0, exercises.length - 1) * CHANGE_SECONDS;
   for (const e of exercises) {
     const sets = e.sets ?? 1;
-    const hold = e.reps?.match(/^(\d+)\s*s$/i);
-    const reps = e.reps?.match(/^(\d+)(\s*reps?)?$/i);
-    const work = hold ? Number(hold[1]) : reps ? Number(reps[1]) * SECONDS_PER_REP : null;
+    // "por pierna" / "per leg": both legs back to back, so twice the work.
+    const sides = /\s(por pierna|por lado|per leg|per side)$/i.test(e.reps ?? '') ? 2 : 1;
+    const amount = (e.reps ?? '').replace(/\s(por pierna|por lado|per leg|per side)$/i, '');
+    const hold = amount.match(/^(\d+)\s*s$/i);
+    const reps = amount.match(/^(\d+)(\s*reps?)?$/i);
+    const work = hold ? Number(hold[1]) * sides : reps ? Number(reps[1]) * SECONDS_PER_REP * sides : null;
     if (work == null) return null;
     total += sets * work + (sets - 1) * (e.rest_seconds ?? 0);
   }
