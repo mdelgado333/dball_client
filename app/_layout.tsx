@@ -20,7 +20,7 @@ import { useAnalyticsLanguage } from '../lib/useAnalyticsLanguage';
 import { useAnalyticsUnits } from '../lib/useAnalyticsUnits';
 import { Sentry, initSentry } from '../lib/sentry';
 import { listenForAuthLinks } from '../lib/authLinks';
-import { SplashZoom } from '../components/SplashZoom';
+import { SplashIntro } from '../components/splash/SplashIntro';
 
 initSentry();
 
@@ -36,8 +36,8 @@ function Layout() {
   useAnalyticsUnits();
   const [fontsLoaded] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, Inter_800ExtraBold });
 
-  // The native splash stays up until the fonts load; SplashZoom then takes over and
-  // hides it once its own copy of the logo is on screen.
+  // The native splash stays up until the fonts load; SplashIntro then takes over and
+  // hides it once it is on screen.
   if (!fontsLoaded) return null;
 
   return (
@@ -60,7 +60,7 @@ function Layout() {
             <Stack.Screen name="modal" options={{ presentation: 'transparentModal', animation: 'fade' }} />
             <Stack.Screen name="+not-found" options={{ headerShown: true }} />
           </Stack>
-          <SplashZoom />
+          <SplashIntro />
         </SessionProvider>
       </ContentProvider>
     </PurchasesProvider>
