@@ -63,7 +63,7 @@ const merge = (a: Completion[], b: Completion[]) => {
 
 export function SessionProvider({ children }: { children: React.ReactNode }) {
   const purchases = usePurchases();
-  const { findDay, status: contentStatus } = useContent();
+  const { findDay, findProgram, status: contentStatus } = useContent();
   const [devSubscriber, setDevSubscriber] = useState(false);
   const [devOwned, setDevOwned] = useState<Set<string>>(new Set());
   const [completions, setCompletions] = useState<Completion[]>([]);
@@ -174,7 +174,10 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       setSubscriber: (v) => {
         if (__DEV__) setDevSubscriber(v);
       },
-      hasAccess: (id) => canAccess({ isSubscriber, ownedPrograms: owned }, id),
+      hasAccess: (id) => {
+        const program = findProgram(id);
+        return !!program && canAccess({ isSubscriber, ownedPrograms: owned }, program);
+      },
       subscribe: async (plan) => {
         if (real) return purchases.purchasePlan(plan);
         devOnly();
@@ -199,7 +202,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
         ProgressService.clear().catch(() => {});
       },
     };
-  }, [purchases, devSubscriber, devOwned, completions, completeDay]);
+  }, [purchases, devSubscriber, devOwned, completions, completeDay, findProgram]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

@@ -80,13 +80,26 @@ describe('deriveAccess', () => {
 });
 
 describe('canAccess', () => {
-  it('lets subscribers into every program', () => {
-    expect(canAccess({ isSubscriber: true, ownedPrograms: new Set() }, 'painkillers')).toBe(true);
+  const vert = (id: string) => ({ id, line: 'vert' });
+
+  it('lets Vert subscribers into every Vert program', () => {
+    expect(canAccess({ isSubscriber: true, ownedPrograms: new Set() }, vert('painkillers'))).toBe(true);
   });
 
   it('lets free users only into programs they bought', () => {
     const access = { isSubscriber: false, ownedPrograms: new Set(['painkillers']) };
-    expect(canAccess(access, 'painkillers')).toBe(true);
-    expect(canAccess(access, 'knee-proof')).toBe(false);
+    expect(canAccess(access, vert('painkillers'))).toBe(true);
+    expect(canAccess(access, vert('knee-proof'))).toBe(false);
+  });
+
+  it('never opens another line with the Vert subscription', () => {
+    const access = { isSubscriber: true, ownedPrograms: new Set<string>() };
+    expect(canAccess(access, { id: 'crossover-101', line: 'academy' })).toBe(false);
+    expect(canAccess(access, { id: 'all-in', line: 'bundle' })).toBe(false);
+  });
+
+  it('keeps coming-soon programs closed, even if owned', () => {
+    const access = { isSubscriber: true, ownedPrograms: new Set(['day-one']) };
+    expect(canAccess(access, { ...vert('day-one'), comingSoon: true })).toBe(false);
   });
 });

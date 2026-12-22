@@ -48,6 +48,16 @@ export interface Month {
 }
 
 export type ProgramLine = 'vert' | 'academy';
+
+/**
+ * Lines this build sells. Installs stay on old versions for months, so a program
+ * of any other line (Academy, the bundle, anything newer) is listed as coming soon
+ * here even when the catalog says it's available: an old build must never sell
+ * the Vert subscription as if it covered content it doesn't.
+ */
+export const SOLD_LINES: readonly string[] = ['vert'];
+
+const UPDATE_HINT: Record<string, string> = { es: 'Actualiza la app para verlo', en: 'Update the app to get it' };
 export type ProgramKind = 'program' | 'course';
 
 export interface Program {
@@ -325,6 +335,7 @@ export function buildCatalog(
 
       const maxDaysInAWeek = Math.max(0, ...months.flatMap((m) => m.weeks.map((w) => w.days.length)));
       const price = p.price_eur == null ? null : Number(p.price_eur);
+      const sold = SOLD_LINES.includes(p.line ?? 'vert');
       return {
         id: p.slug,
         title: pT('title'),
@@ -339,11 +350,11 @@ export function buildCatalog(
         priceOnce: price == null || Number.isNaN(price) ? '' : formatEuros(price, locale),
         tags: pT('tags') ?? [],
         featured: p.is_featured,
-        comingSoon: p.status === 'coming-soon',
+        comingSoon: p.status === 'coming-soon' || !sold,
         line: p.line === 'academy' ? 'academy' : 'vert',
         kind: p.kind === 'course' ? 'course' : 'program',
         badge: pT('badge') || undefined,
-        launchHint: pT('launch_hint') || undefined,
+        launchHint: (p.status !== 'coming-soon' && !sold ? UPDATE_HINT[language] ?? UPDATE_HINT.en : pT('launch_hint')) || undefined,
         imageUrl: p.image_url ?? undefined,
         coverUrl: p.cover_url ?? undefined,
         months,

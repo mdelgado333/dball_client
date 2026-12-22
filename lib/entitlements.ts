@@ -78,6 +78,16 @@ export function deriveAccess(info: CustomerInfoLike | null | undefined): Access 
   };
 }
 
-/** Subscribers see everything; otherwise only programs bought once. */
-export const canAccess = (access: Pick<Access, 'isSubscriber' | 'ownedPrograms'>, programId: string) =>
-  access.isSubscriber || access.ownedPrograms.has(programId);
+/** Lines the v1 subscription (the "vert" entitlement) unlocks. Academy and the bundle are sold later. */
+export const SUBSCRIPTION_LINES: readonly string[] = [ENTITLEMENTS.vert];
+
+/**
+ * A program opens if it's on sale in this build and the user either subscribes
+ * to its line or bought it once. Subscribing to Vert never opens another line.
+ */
+export const canAccess = (
+  access: Pick<Access, 'isSubscriber' | 'ownedPrograms'>,
+  program: { id: string; line: string; comingSoon?: boolean }
+) =>
+  !program.comingSoon &&
+  ((access.isSubscriber && SUBSCRIPTION_LINES.includes(program.line)) || access.ownedPrograms.has(program.id));

@@ -105,6 +105,16 @@ describe('buildCatalog', () => {
     expect(soon).toMatchObject({ line: 'academy', kind: 'course' });
   });
 
+  it('lists lines this build does not sell as coming soon, with an update hint', () => {
+    const r = rows();
+    for (const line of ['academy', 'bundle']) {
+      const p = buildCatalog({ ...r, programs: r.programs.map((x) => ({ ...x, status: 'available', line, launch_hint: 'Enero' })) }, { language: 'en' }).find((x) => x.id === 'painkillers');
+      expect(p).toMatchObject({ id: 'painkillers', comingSoon: true, launchHint: 'Update the app to get it' });
+    }
+    const [vert] = buildCatalog({ ...r, programs: r.programs.map((x) => ({ ...x, status: 'available', line: 'vert' })) });
+    expect(vert.comingSoon).toBe(false);
+  });
+
   it('gives an exercise its loop URL when the demo video is in the public bucket', () => {
     const r = rows();
     const ex = r.exercises[0];
