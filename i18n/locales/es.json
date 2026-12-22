@@ -289,5 +289,10 @@
     "cancel": "Cancelar",
     "delete-error": "No se pudo eliminar la cuenta. Inténtalo de nuevo en unos minutos.",
     "deleted": "Tu cuenta se ha eliminado."
+  },
+  "update": {
+    "title": "Actualiza DBALL",
+    "text": "Hay una versión nueva de la app. Actualízala para seguir entrenando.",
+    "cta": "Actualizar"
   }
 }

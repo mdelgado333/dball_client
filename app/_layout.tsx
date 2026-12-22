@@ -21,6 +21,7 @@ import { useAnalyticsUnits } from '../lib/useAnalyticsUnits';
 import { Sentry, initSentry } from '../lib/sentry';
 import { listenForAuthLinks } from '../lib/authLinks';
 import { SplashIntro } from '../components/splash/SplashIntro';
+import { UpdateRequired } from '../components/UpdateRequired';
 
 initSentry();
 
@@ -60,6 +61,8 @@ function Layout() {
             <Stack.Screen name="modal" options={{ presentation: 'transparentModal', animation: 'fade' }} />
             <Stack.Screen name="+not-found" options={{ headerShown: true }} />
           </Stack>
+          {/* Under the intro, so it still plays over the update wall. */}
+          <UpdateRequired />
           <SplashIntro />
         </SessionProvider>
       </ContentProvider>

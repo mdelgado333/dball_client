@@ -289,5 +289,10 @@
     "cancel": "Cancel",
     "delete-error": "Couldn't delete the account. Please try again in a few minutes.",
     "deleted": "Your account has been deleted."
+  },
+  "update": {
+    "title": "Update DBALL",
+    "text": "There is a new version of the app. Update it to keep training.",
+    "cta": "Update"
   }
 }
