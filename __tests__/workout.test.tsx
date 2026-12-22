@@ -195,6 +195,22 @@ it('loops the exercise demo when it has one', async () => {
   expect(screen.getByTestId('exercise-loop')).toBeOnTheScreen();
 });
 
+it('offers the tutorial only when the exercise has one', async () => {
+  const found = findDay(DAY_ID)!;
+  const [first] = found.day.exercises;
+  const render_ = (exercise: typeof first) => {
+    (useLocalSearchParams as jest.Mock).mockReturnValue({ dayId: DAY_ID });
+    (useContent as jest.Mock).mockReturnValue({ findDay: () => ({ ...found, day: { ...found.day, exercises: [exercise] } }), status: 'ready' });
+    (useSession as jest.Mock).mockReturnValue({ completed: new Set(), completeDay, hasAccess: () => true });
+    return render(<WorkoutScreen />);
+  };
+  const noTutorial = render_({ ...first, tutorialUrl: undefined, tutorialLength: '2:40' });
+  expect(screen.queryByText(/Ver tutorial/)).toBeNull();
+  noTutorial.unmount();
+  render_({ ...first, tutorialUrl: 'https://cdn.test/exercise-tutorials/a.mp4', tutorialLength: '2:40' });
+  expect(screen.getByText('Ver tutorial · 2:40')).toBeOnTheScreen();
+});
+
 it('keeps the placeholder for an exercise without a demo', async () => {
   setup();
   await act(async () => {});

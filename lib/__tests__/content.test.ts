@@ -121,6 +121,22 @@ describe('buildCatalog', () => {
     expect(exercises.find((e) => e.id !== ex.slug)?.loopUrl).toBeUndefined();
   });
 
+  it('gives an exercise its tutorial URL and length when the tutorial is uploaded', () => {
+    const r = rows();
+    const catalog = buildCatalog(
+      {
+        ...r,
+        exercises: r.exercises.map((e) => (e.slug === 'pogo-jumps' ? { ...e, tutorial_video_id: 'v-tutorial' } : e)),
+        videos: [...r.videos, { id: 'v-tutorial', duration_seconds: 95, bucket: 'images', storage_path: 'exercise-tutorials/pogo.mp4' }],
+      },
+      { publicUrl: (bucket, path) => `https://cdn.test/${bucket}/${path}` }
+    );
+    const pogo = catalog[0].months[0].weeks[0].days[0].exercises.find((e) => e.id === 'pogo-jumps');
+    expect(pogo).toMatchObject({ tutorialUrl: 'https://cdn.test/images/exercise-tutorials/pogo.mp4', tutorialLength: '1:35' });
+    // box-jumps' tutorial row is in the private bucket: no URL, so no button.
+    expect(catalog[0].months[0].weeks[0].days[0].exercises.find((e) => e.id === 'box-jumps')?.tutorialUrl).toBeUndefined();
+  });
+
   it('reads the card photo and the cover photo', () => {
     const r = rows();
     const [p] = buildCatalog({ ...r, programs: r.programs.map((x) => ({ ...x, image_url: 'card.jpg', cover_url: 'cover.jpg' })) });

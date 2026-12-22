@@ -213,6 +213,7 @@
     "exercise-of": "Ejercicio {{current}} de {{total}}",
     "demo-label": "Demo · en bucle · sin sonido",
     "watch-tutorial": "Ver tutorial · {{length}}",
+    "watch-tutorial-short": "Ver tutorial",
     "summary": "{{sets}} series × {{reps}}",
     "summary-rest": "{{sets}} series × {{reps}} · {{rest}} s descanso",
     "set": "Serie {{n}}",

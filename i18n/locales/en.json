@@ -213,6 +213,7 @@
     "exercise-of": "Exercise {{current}} of {{total}}",
     "demo-label": "Demo · looping · muted",
     "watch-tutorial": "Watch tutorial · {{length}}",
+    "watch-tutorial-short": "Watch tutorial",
     "summary": "{{sets}} sets × {{reps}}",
     "summary-rest": "{{sets}} sets × {{reps}} · {{rest}} s rest",
     "set": "Set {{n}}",

@@ -16,8 +16,10 @@ export interface Exercise {
   restSeconds: number; // between sets; 0 = no rest screen
   load?: string; // "70%", "RPE 8", "20 kg"
   cues: string[]; // "Claves" in the player
-  tutorialLength?: string; // "2:40", undefined until the video exists
+  tutorialLength?: string; // "2:40", when the importer measured the video
   tutorialSummary: string;
+  /** Extended tutorial with sound; "Ver tutorial" only shows when it exists. */
+  tutorialUrl?: string;
   /** Silent demo clip that loops at the top of the player; undefined until it exists. */
   loopUrl?: string;
 }
@@ -276,6 +278,7 @@ export function buildCatalog(
             tutorialLength: lengthOf(ex.tutorial_video_id),
             tutorialSummary: exT('tutorial_summary') ?? '',
             loopUrl: ex.demo_video_id ? videoUrl.get(ex.demo_video_id) : undefined,
+            tutorialUrl: ex.tutorial_video_id ? videoUrl.get(ex.tutorial_video_id) : undefined,
           },
         ];
       });

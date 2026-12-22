@@ -1,11 +1,12 @@
 // Tutorial — pantalla completa (Figma V1). Opened from "Ver tutorial" in the player;
-// the workout stays where it was underneath. No real video yet: play/pause just
-// runs a mock clock so the scrubber moves.
+// the workout stays where it was underneath. Plays the exercise's extended tutorial
+// (with sound) from Supabase; tap anywhere to play or pause.
 import React, { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
+import { useVideoPlayer, VideoView } from 'expo-video';
 import { Fade } from '../../components/ui';
 import { Icon } from '../../components/Icon';
 import { CloseButton, formatClock, parseClock } from '../../components/workout';
@@ -18,21 +19,25 @@ export default function TutorialScreen() {
   const insets = useSafeAreaInsets();
   const { findExercise } = useContent();
   const exercise = findExercise(exerciseId);
-  const length = exercise?.tutorialLength ? parseClock(exercise.tutorialLength) : 0;
 
-  const [playing, setPlaying] = useState(false);
+  const player = useVideoPlayer(exercise?.tutorialUrl ?? null, (p) => {
+    p.loop = false;
+    p.play();
+  });
+  const [playing, setPlaying] = useState(true);
   const [position, setPosition] = useState(0);
+  const [duration, setDuration] = useState(exercise?.tutorialLength ? parseClock(exercise.tutorialLength) : 0);
   const [trackWidth, setTrackWidth] = useState(0);
 
+  // The player has no React state of its own: read it a few times a second.
   useEffect(() => {
-    if (!playing) return;
-    if (position >= length) {
-      setPlaying(false);
-      return;
-    }
-    const id = setTimeout(() => setPosition((p) => p + 1), 1000);
-    return () => clearTimeout(id);
-  }, [playing, position, length]);
+    const id = setInterval(() => {
+      setPosition(player.currentTime ?? 0);
+      setPlaying(!!player.playing);
+      if (player.duration) setDuration(player.duration);
+    }, 250);
+    return () => clearInterval(id);
+  }, [player]);
 
   if (!exercise) {
     return (
@@ -42,14 +47,20 @@ export default function TutorialScreen() {
     );
   }
 
-  const fraction = length ? position / length : 0;
+  const fraction = duration ? Math.min(1, position / duration) : 0;
   const toggle = () => {
-    if (!playing && position >= length) setPosition(0);
-    setPlaying((p) => !p);
+    if (playing) {
+      player.pause();
+    } else {
+      if (duration && position >= duration - 0.5) player.currentTime = 0;
+      player.play();
+    }
+    setPlaying(!playing);
   };
 
   return (
     <Pressable style={styles.screen} onPress={toggle}>
+      {exercise.tutorialUrl && <VideoView player={player} style={StyleSheet.absoluteFill} contentFit="contain" nativeControls={false} />}
       {!playing && (
         <View style={styles.play}>
           <Icon name="play-28" size={28} color={colors.onAccent} />
@@ -66,7 +77,7 @@ export default function TutorialScreen() {
       <View style={[styles.info, { paddingBottom: Math.max(insets.bottom, 16) + 4 }]}>
         <Fade from="rgba(14,14,15,0)" mid={[0.35, colors.bg]} to={colors.bg} />
         <Text style={styles.title}>{exercise.title}</Text>
-        <Text style={styles.subtitle}>{exercise.tutorialSummary}</Text>
+        {!!exercise.tutorialSummary && <Text style={styles.subtitle}>{exercise.tutorialSummary}</Text>}
         <View style={styles.scrubber} onLayout={(e) => setTrackWidth(e.nativeEvent.layout.width)}>
           <View style={styles.track}>
             <View style={[styles.fill, { width: trackWidth * fraction }]} />
@@ -74,8 +85,8 @@ export default function TutorialScreen() {
           <View style={[styles.knob, { left: trackWidth * fraction - 7 }]} />
         </View>
         <View style={styles.times}>
-          <Text style={styles.time}>{formatClock(position)}</Text>
-          <Text style={styles.time}>{exercise.tutorialLength ?? formatClock(0)}</Text>
+          <Text style={styles.time}>{formatClock(Math.floor(position))}</Text>
+          <Text style={styles.time}>{formatClock(Math.round(duration))}</Text>
         </View>
       </View>
     </Pressable>

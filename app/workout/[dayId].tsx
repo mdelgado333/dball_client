@@ -217,11 +217,15 @@ function Exercise({ exercise, position, total, segments, headerLabel, setsDone, 
             <View style={styles.pill}>
               <Text style={styles.pillText}>{t('workout.demo-label')}</Text>
             </View>
-            {exercise.tutorialLength && (
+            {/* Only exercises with a tutorial in Supabase get the button, so tutorials
+                can be added after release without a new build. */}
+            {exercise.tutorialUrl && (
               <Pressable onPress={() => router.push(`/tutorial/${exercise.id}`)} style={[styles.pill, styles.pillAccent]} hitSlop={6}>
                 <Icon name="play-12" size={12} color={colors.onAccent} />
                 <Text style={[styles.pillText, styles.pillAccentText]}>
-                  {t('workout.watch-tutorial', { length: exercise.tutorialLength })}
+                  {exercise.tutorialLength
+                    ? t('workout.watch-tutorial', { length: exercise.tutorialLength })
+                    : t('workout.watch-tutorial-short')}
                 </Text>
               </Pressable>
             )}
