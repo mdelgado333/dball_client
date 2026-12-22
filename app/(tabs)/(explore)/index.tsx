@@ -18,7 +18,7 @@ import { colors, fonts } from '../../../constants/theme';
 const SEARCH_ROW = 70;
 const FILTER_ROW = 48; // 36 chips + 12 below
 const TOPIC_ROW = 47;
-const HEADER_FADE = 32; // fade below the solid header
+const HEADER_FADE = 64; // the gradient keeps fading this far below the chips
 
 const LINES: ProgramLine[] = ['academy', 'vert'];
 const KINDS: ProgramKind[] = ['program', 'course'];
@@ -135,12 +135,12 @@ export default function ExploreScreen() {
           ))}
         </View>
       </ScrollView>
-      {/* Floating header: solid behind the search and chips, then a short fade to
-          transparent so the cards scroll under it without a hard edge. */}
+      {/* Floating header: a soft dark gradient, so the cards still show a little behind
+          the search and chips, fading out over HEADER_FADE below them. */}
       <View style={[styles.header, { paddingTop: insets.top }]}>
         <Fade
-          from={colors.bg}
-          mid={[(insets.top + headerHeight) / (insets.top + headerHeight + HEADER_FADE), colors.bg]}
+          from="rgba(14,14,15,0.9)"
+          mid={[(insets.top + headerHeight) / (insets.top + headerHeight + HEADER_FADE), 'rgba(14,14,15,0.6)']}
           to="rgba(14,14,15,0)"
           style={{ bottom: -HEADER_FADE }}
         />
