@@ -122,7 +122,6 @@
     "week-done-count": "{{done}} of {{total}} done",
     "week-progress-count": "{{done}}/{{total}}",
     "locked-needs-access": "With a subscription or purchase",
-    "locked-unlocks-in": "Unlocks in {{days}} days",
     "progress-position": "Month {{month}} of {{months}} · Week {{week}}",
     "progress-count": "{{done}} of {{total}} workouts completed",
     "upsell-title": "Unlock {{title}}",

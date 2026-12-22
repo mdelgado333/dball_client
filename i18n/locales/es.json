@@ -122,7 +122,6 @@
     "week-done-count": "{{done}} de {{total}} hecho",
     "week-progress-count": "{{done}}/{{total}}",
     "locked-needs-access": "Con suscripción o compra",
-    "locked-unlocks-in": "Se desbloquea en {{days}} días",
     "progress-position": "Mes {{month}} de {{months}} · Semana {{week}}",
     "progress-count": "{{done}} de {{total}} entrenamientos completados",
     "upsell-title": "Desbloquea {{title}}",

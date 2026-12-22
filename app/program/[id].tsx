@@ -183,7 +183,7 @@ function FreePlan(props: {
   );
 }
 
-// ---- Subscriber: past collapsed, current month open, current week expanded --------------
+// ---- Subscriber: every month open to browse; the current month and week start expanded ----
 
 function SubscriberPlan(props: {
   program: Program;
@@ -197,74 +197,68 @@ function SubscriberPlan(props: {
   const { program, completed, nextDay, openDay, dayTitle, dayMeta } = props;
   const currentMonth = program.months.find((m) => m.weeks.some((w) => nextDay && w.days.includes(nextDay))) ?? program.months[program.months.length - 1];
   const currentWeek = currentMonth.weeks.find((w) => nextDay && w.days.includes(nextDay));
+  const [openMonths, setOpenMonths] = useState<Set<string>>(new Set([currentMonth.id]));
   const [openWeeks, setOpenWeeks] = useState<Set<string>>(new Set(currentWeek ? [currentWeek.id] : []));
-  const toggleWeek = (id: string) =>
-    setOpenWeeks((prev) => {
+  const toggle = (setter: React.Dispatch<React.SetStateAction<Set<string>>>) => (id: string) =>
+    setter((prev) => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id);
       else next.add(id);
       return next;
     });
+  const toggleMonth = toggle(setOpenMonths);
+  const toggleWeek = toggle(setOpenWeeks);
 
   const weekDone = (w: Week) => w.days.filter((d) => completed.has(d.id)).length;
-  const weeksLeft = currentWeek ? currentMonth.weeks.length - currentMonth.weeks.indexOf(currentWeek) : 0;
 
+  // No month locks: every month can be opened; the current one starts open and the
+  // next day to do is highlighted.
   return (
     <>
       {program.months.map((m) => {
         const total = m.weeks.reduce((n, w) => n + w.days.length, 0);
         const done = m.weeks.reduce((n, w) => n + weekDone(w), 0);
+        const isCurrent = m.id === currentMonth.id;
+        const state = done === total ? 'done' : isCurrent ? 'current' : 'available';
+        const meta = done === total ? t('program.month-done', { done, total }) : t('program.month-workouts', { count: total });
 
-        if (m.number < currentMonth.number) {
-          return <PlanRow key={m.id} state="done" title={t('program.month', { n: m.number })} meta={t('program.month-done', { done, total })} />;
-        }
-        if (m.number > currentMonth.number) {
-          return (
-            <PlanRow
-              key={m.id}
-              state="locked"
-              title={t('program.month', { n: m.number })}
-              meta={t('program.locked-unlocks-in', { days: weeksLeft * 7 - 2 + (m.number - currentMonth.number - 1) * 28 })}
-            />
-          );
-        }
         return (
           <React.Fragment key={m.id}>
-            <PlanRow state="current" title={t('program.month', { n: m.number })} meta={t('program.month-workouts', { count: total })} />
-            {m.weeks.map((w) => {
-              const wDone = weekDone(w);
-              const isOpen = openWeeks.has(w.id);
-              if (!isOpen) {
-                const finished = wDone === w.days.length;
+            <PlanRow state={state} title={t('program.month', { n: m.number })} meta={meta} onPress={() => toggleMonth(m.id)} />
+            {openMonths.has(m.id) &&
+              m.weeks.map((w) => {
+                const wDone = weekDone(w);
+                if (!openWeeks.has(w.id)) {
+                  const finished = wDone === w.days.length;
+                  return (
+                    <PlanRow
+                      key={w.id}
+                      state={finished ? 'done' : 'available'}
+                      title={t('program.week', { n: w.number })}
+                      meta={finished ? t('program.week-done', { done: wDone, total: w.days.length }) : t('program.week-workouts', { count: w.days.length })}
+                      onPress={() => toggleWeek(w.id)}
+                    />
+                  );
+                }
                 return (
-                  <PlanRow
-                    key={w.id}
-                    state={finished ? 'done' : 'available'}
-                    title={t('program.week', { n: w.number })}
-                    meta={finished ? t('program.week-done', { done: wDone, total: w.days.length }) : t('program.week-workouts', { count: w.days.length })}
-                    onPress={() => toggleWeek(w.id)}
-                  />
+                  <React.Fragment key={w.id}>
+                    <WeekLabel week={w} right={t('program.week-progress-count', { done: wDone, total: w.days.length })} onPress={() => toggleWeek(w.id)} />
+                    {w.days.map((d) => {
+                      const dayState: DayState = completed.has(d.id) ? 'done' : d.id === nextDay?.id ? 'next' : 'todo';
+                      return (
+                        <DayRow
+                          key={d.id}
+                          state={dayState}
+                          title={dayTitle(d)}
+                          meta={dayMeta(d)}
+                          nextLabel={t('program.next')}
+                          onPress={() => openDay(d)}
+                        />
+                      );
+                    })}
+                  </React.Fragment>
                 );
-              }
-              return (
-                <React.Fragment key={w.id}>
-                  <WeekLabel week={w} right={t('program.week-progress-count', { done: wDone, total: w.days.length })} onPress={() => toggleWeek(w.id)} />
-                  {w.days.map((d) => {
-                    const state: DayState = completed.has(d.id) ? 'done' : d.id === nextDay?.id ? 'next' : 'todo';
-                    return (
-                      <DayRow
-                        key={d.id}
-                        state={state}
-                        title={dayTitle(d)}
-                        meta={dayMeta(d)}
-                        nextLabel={t('program.next')}
-                        onPress={() => openDay(d)}
-                      />
-                    );
-                  })}
-                </React.Fragment>
-              );
-            })}
+              })}
           </React.Fragment>
         );
       })}
