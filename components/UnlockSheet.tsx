@@ -26,7 +26,7 @@ export function UnlockSheet({ program, visible, onClose }: { program: Program; v
 
   const monthly = useMonthlySubscription('program-unlock');
 
-  // "Comprar por 59,90 €" buys this program once; "DBALL completo" subscribes monthly
+  // "Comprar por 59,90 €" buys this program once; "DBALL Vert" subscribes monthly
   // right here (the 3-plan paywall is only for Explore / Perfil, fewer steps here).
   const onConfirm = async () => {
     if (option === 'full') {

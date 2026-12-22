@@ -52,7 +52,7 @@ export default function PaywallModal() {
         </View>
         <View style={styles.body}>
           <View style={styles.benefits}>
-            {['unlock-library', 'unlock-workouts', 'unlock-courses'].map((k) => (
+            {['unlock-library', 'unlock-workouts', 'unlock-new-programs'].map((k) => (
               <View key={k} style={styles.benefit}>
                 <Icon name="check-accent" size={18} color={colors.accent} />
                 <Text style={styles.benefitText}>{t(`paywall.${k}`)}</Text>
