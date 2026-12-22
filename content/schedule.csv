@@ -1,161 +1,161 @@
 program_id,weeks,day,day_title,day_subtitle,day_description,minutes,order,exercise_id,sets,reps,rest_seconds,load,day_title_en,day_subtitle_en,day_description_en,load_en
-painkillers-home,1,1,Bilateral,Isométrico y saltos,,,1,sentadilla-cuarta-isometrica,,,,Progresión: de puntillas,,Isometric and jumps,,Progression: on your toes
+painkillers-home,1,1,Bilateral,Isométrico y saltos,,,1,sentadilla-cuarta-isometrica,6,20 s,60,Posición normal,,Isometric and jumps,,Standard position
 painkillers-home,1,1,Bilateral,Isométrico y saltos,,,2,caidas,2,20,120,Cajón de 20 cm,,Isometric and jumps,,20 cm box
-painkillers-home,1,2,Unilateral,Isométrico y saltos,,,1,split-isometrico,,,,"Progresión: rodilla por delante de las puntas, luego levanta el talón",,Isometric and jumps,,"Progression: knee past your toes, then lift your heel"
+painkillers-home,1,2,Unilateral,Isométrico y saltos,,,1,split-isometrico,6,20 s,60,Posición normal,,Isometric and jumps,,Standard position
 painkillers-home,1,2,Unilateral,Isométrico y saltos,,,2,caidas-1-pie,2,20,120,Cajón de 10 cm,,Isometric and jumps,,10 cm box
-painkillers-home,2,1,Bilateral,Isométrico y saltos,,,1,sentadilla-cuarta-isometrica,,,,Progresión: de puntillas,,Isometric and jumps,,Progression: on your toes
+painkillers-home,2,1,Bilateral,Isométrico y saltos,,,1,sentadilla-cuarta-isometrica,5,30 s,120,Posición normal,,Isometric and jumps,,Standard position
 painkillers-home,2,1,Bilateral,Isométrico y saltos,,,2,caidas,3,12,180,Cajón de 40 cm,,Isometric and jumps,,40 cm box
-painkillers-home,2,2,Unilateral,Isométrico y saltos,,,1,split-isometrico,,,,"Progresión: rodilla por delante de las puntas, luego levanta el talón",,Isometric and jumps,,"Progression: knee past your toes, then lift your heel"
+painkillers-home,2,2,Unilateral,Isométrico y saltos,,,1,split-isometrico,5,30 s,120,Posición normal,,Isometric and jumps,,Standard position
 painkillers-home,2,2,Unilateral,Isométrico y saltos,,,2,caidas-1-pie,3,12,180,Cajón de 20 cm,,Isometric and jumps,,20 cm box
-painkillers-home,3,1,Bilateral,Isométrico y saltos,,,1,sentadilla-cuarta-isometrica,,,,Progresión: de puntillas,,Isometric and jumps,,Progression: on your toes
+painkillers-home,3,1,Bilateral,Isométrico y saltos,,,1,sentadilla-cuarta-isometrica,4,45 s,180,Posición normal,,Isometric and jumps,,Standard position
 painkillers-home,3,1,Bilateral,Isométrico y saltos,,,2,caidas,4,8,240,Cajón de 60 cm,,Isometric and jumps,,60 cm box
-painkillers-home,3,2,Unilateral,Isométrico y saltos,,,1,split-isometrico,,,,"Progresión: rodilla por delante de las puntas, luego levanta el talón",,Isometric and jumps,,"Progression: knee past your toes, then lift your heel"
+painkillers-home,3,2,Unilateral,Isométrico y saltos,,,1,split-isometrico,4,45 s,180,Posición normal,,Isometric and jumps,,Standard position
 painkillers-home,3,2,Unilateral,Isométrico y saltos,,,2,caidas-1-pie,4,8,240,Cajón de 30 cm,,Isometric and jumps,,30 cm box
-painkillers-home,4,1,Bilateral,Isométrico y saltos,,,1,sentadilla-cuarta-isometrica,,,,Progresión: de puntillas,,Isometric and jumps,,Progression: on your toes
+painkillers-home,4,1,Bilateral,Isométrico y saltos,,,1,sentadilla-cuarta-isometrica,3,60 s,240,Posición normal,,Isometric and jumps,,Standard position
 painkillers-home,4,1,Bilateral,Isométrico y saltos,,,2,caidas,5,5,300,Cajón de 80 cm,,Isometric and jumps,,80 cm box
-painkillers-home,4,2,Unilateral,Isométrico y saltos,,,1,split-isometrico,,,,"Progresión: rodilla por delante de las puntas, luego levanta el talón",,Isometric and jumps,,"Progression: knee past your toes, then lift your heel"
+painkillers-home,4,2,Unilateral,Isométrico y saltos,,,1,split-isometrico,3,60 s,240,Posición normal,,Isometric and jumps,,Standard position
 painkillers-home,4,2,Unilateral,Isométrico y saltos,,,2,caidas-1-pie,5,5,300,Cajón de 40 cm,,Isometric and jumps,,40 cm box
-painkillers-home,5,1,Bilateral,Isométrico y saltos,,,1,sentadilla-cuarta-isometrica,,,,Progresión: de puntillas,,Isometric and jumps,,Progression: on your toes
+painkillers-home,5,1,Bilateral,Isométrico y saltos,,,1,sentadilla-cuarta-isometrica,6,20 s,60,Posición normal,,Isometric and jumps,,Standard position
 painkillers-home,5,1,Bilateral,Isométrico y saltos,,,2,caida-pausa-salto,2,20,120,Cajón de 15 cm,,Isometric and jumps,,15 cm box
-painkillers-home,5,2,Unilateral,Isométrico y saltos,,,1,split-isometrico,,,,"Progresión: rodilla por delante de las puntas, luego levanta el talón",,Isometric and jumps,,"Progression: knee past your toes, then lift your heel"
+painkillers-home,5,2,Unilateral,Isométrico y saltos,,,1,split-isometrico,6,20 s,60,Rodilla por delante de las puntas,,Isometric and jumps,,Knee past your toes
 painkillers-home,5,2,Unilateral,Isométrico y saltos,,,2,caida-pausa-salto-1-pie,2,20,120,Cajón de 10 cm,,Isometric and jumps,,10 cm box
-painkillers-home,6,1,Bilateral,Isométrico y saltos,,,1,sentadilla-cuarta-isometrica,,,,Progresión: de puntillas,,Isometric and jumps,,Progression: on your toes
+painkillers-home,6,1,Bilateral,Isométrico y saltos,,,1,sentadilla-cuarta-isometrica,5,30 s,120,Posición normal,,Isometric and jumps,,Standard position
 painkillers-home,6,1,Bilateral,Isométrico y saltos,,,2,caida-pausa-salto,3,12,180,Cajón de 30 cm,,Isometric and jumps,,30 cm box
-painkillers-home,6,2,Unilateral,Isométrico y saltos,,,1,split-isometrico,,,,"Progresión: rodilla por delante de las puntas, luego levanta el talón",,Isometric and jumps,,"Progression: knee past your toes, then lift your heel"
+painkillers-home,6,2,Unilateral,Isométrico y saltos,,,1,split-isometrico,5,30 s,120,Rodilla por delante de las puntas,,Isometric and jumps,,Knee past your toes
 painkillers-home,6,2,Unilateral,Isométrico y saltos,,,2,caida-pausa-salto-1-pie,3,12,180,Cajón de 20 cm,,Isometric and jumps,,20 cm box
-painkillers-home,7,1,Bilateral,Isométrico y saltos,,,1,sentadilla-cuarta-isometrica,,,,Progresión: de puntillas,,Isometric and jumps,,Progression: on your toes
+painkillers-home,7,1,Bilateral,Isométrico y saltos,,,1,sentadilla-cuarta-isometrica,4,45 s,180,Posición normal,,Isometric and jumps,,Standard position
 painkillers-home,7,1,Bilateral,Isométrico y saltos,,,2,caida-pausa-salto,4,8,240,Cajón de 45 cm,,Isometric and jumps,,45 cm box
-painkillers-home,7,2,Unilateral,Isométrico y saltos,,,1,split-isometrico,,,,"Progresión: rodilla por delante de las puntas, luego levanta el talón",,Isometric and jumps,,"Progression: knee past your toes, then lift your heel"
+painkillers-home,7,2,Unilateral,Isométrico y saltos,,,1,split-isometrico,4,45 s,180,Rodilla por delante de las puntas,,Isometric and jumps,,Knee past your toes
 painkillers-home,7,2,Unilateral,Isométrico y saltos,,,2,caida-pausa-salto-1-pie,4,8,240,Cajón de 30 cm,,Isometric and jumps,,30 cm box
-painkillers-home,8,1,Bilateral,Isométrico y saltos,,,1,sentadilla-cuarta-isometrica,,,,Progresión: de puntillas,,Isometric and jumps,,Progression: on your toes
+painkillers-home,8,1,Bilateral,Isométrico y saltos,,,1,sentadilla-cuarta-isometrica,3,60 s,240,Posición normal,,Isometric and jumps,,Standard position
 painkillers-home,8,1,Bilateral,Isométrico y saltos,,,2,caida-pausa-salto,5,5,300,Cajón de 60 cm,,Isometric and jumps,,60 cm box
-painkillers-home,8,2,Unilateral,Isométrico y saltos,,,1,split-isometrico,,,,"Progresión: rodilla por delante de las puntas, luego levanta el talón",,Isometric and jumps,,"Progression: knee past your toes, then lift your heel"
+painkillers-home,8,2,Unilateral,Isométrico y saltos,,,1,split-isometrico,3,60 s,240,Rodilla por delante de las puntas,,Isometric and jumps,,Knee past your toes
 painkillers-home,8,2,Unilateral,Isométrico y saltos,,,2,caida-pausa-salto-1-pie,5,5,300,Cajón de 40 cm,,Isometric and jumps,,40 cm box
-painkillers-home,9,1,Bilateral,Isométrico y saltos,,,1,sentadilla-cuarta-isometrica,,,,Progresión: de puntillas,,Isometric and jumps,,Progression: on your toes
+painkillers-home,9,1,Bilateral,Isométrico y saltos,,,1,sentadilla-cuarta-isometrica,6,20 s,60,De puntillas,,Isometric and jumps,,On your toes
 painkillers-home,9,1,Bilateral,Isométrico y saltos,,,2,caida-rebote,2,20,120,Cajón de 20 cm,,Isometric and jumps,,20 cm box
-painkillers-home,9,2,Unilateral,Isométrico y saltos,,,1,split-isometrico,,,,"Progresión: rodilla por delante de las puntas, luego levanta el talón",,Isometric and jumps,,"Progression: knee past your toes, then lift your heel"
+painkillers-home,9,2,Unilateral,Isométrico y saltos,,,1,split-isometrico,6,20 s,60,Rodilla por delante y talón levantado,,Isometric and jumps,,"Knee past your toes, heel up"
 painkillers-home,9,2,Unilateral,Isométrico y saltos,,,2,caida-rebote-1-pie,2,20,120,Cajón de 10 cm,,Isometric and jumps,,10 cm box
-painkillers-home,10,1,Bilateral,Isométrico y saltos,,,1,sentadilla-cuarta-isometrica,,,,Progresión: de puntillas,,Isometric and jumps,,Progression: on your toes
+painkillers-home,10,1,Bilateral,Isométrico y saltos,,,1,sentadilla-cuarta-isometrica,5,30 s,120,De puntillas,,Isometric and jumps,,On your toes
 painkillers-home,10,1,Bilateral,Isométrico y saltos,,,2,caida-rebote,3,12,180,Cajón de 40 cm,,Isometric and jumps,,40 cm box
-painkillers-home,10,2,Unilateral,Isométrico y saltos,,,1,split-isometrico,,,,"Progresión: rodilla por delante de las puntas, luego levanta el talón",,Isometric and jumps,,"Progression: knee past your toes, then lift your heel"
+painkillers-home,10,2,Unilateral,Isométrico y saltos,,,1,split-isometrico,5,30 s,120,Rodilla por delante y talón levantado,,Isometric and jumps,,"Knee past your toes, heel up"
 painkillers-home,10,2,Unilateral,Isométrico y saltos,,,2,caida-rebote-1-pie,3,12,180,Cajón de 20 cm,,Isometric and jumps,,20 cm box
-painkillers-home,11,1,Bilateral,Isométrico y saltos,,,1,sentadilla-cuarta-isometrica,,,,Progresión: de puntillas,,Isometric and jumps,,Progression: on your toes
+painkillers-home,11,1,Bilateral,Isométrico y saltos,,,1,sentadilla-cuarta-isometrica,4,45 s,180,De puntillas,,Isometric and jumps,,On your toes
 painkillers-home,11,1,Bilateral,Isométrico y saltos,,,2,caida-rebote,4,8,240,Cajón de 60 cm,,Isometric and jumps,,60 cm box
-painkillers-home,11,2,Unilateral,Isométrico y saltos,,,1,split-isometrico,,,,"Progresión: rodilla por delante de las puntas, luego levanta el talón",,Isometric and jumps,,"Progression: knee past your toes, then lift your heel"
+painkillers-home,11,2,Unilateral,Isométrico y saltos,,,1,split-isometrico,4,45 s,180,Rodilla por delante y talón levantado,,Isometric and jumps,,"Knee past your toes, heel up"
 painkillers-home,11,2,Unilateral,Isométrico y saltos,,,2,caida-rebote-1-pie,4,8,240,Cajón de 30 cm,,Isometric and jumps,,30 cm box
-painkillers-home,12,1,Bilateral,Isométrico y saltos,,,1,sentadilla-cuarta-isometrica,,,,Progresión: de puntillas,,Isometric and jumps,,Progression: on your toes
+painkillers-home,12,1,Bilateral,Isométrico y saltos,,,1,sentadilla-cuarta-isometrica,3,60 s,240,De puntillas,,Isometric and jumps,,On your toes
 painkillers-home,12,1,Bilateral,Isométrico y saltos,,,2,caida-rebote,5,5,300,Cajón de 80 cm,,Isometric and jumps,,80 cm box
-painkillers-home,12,2,Unilateral,Isométrico y saltos,,,1,split-isometrico,,,,"Progresión: rodilla por delante de las puntas, luego levanta el talón",,Isometric and jumps,,"Progression: knee past your toes, then lift your heel"
+painkillers-home,12,2,Unilateral,Isométrico y saltos,,,1,split-isometrico,3,60 s,240,Rodilla por delante y talón levantado,,Isometric and jumps,,"Knee past your toes, heel up"
 painkillers-home,12,2,Unilateral,Isométrico y saltos,,,2,caida-rebote-1-pie,5,5,300,Cajón de 40 cm,,Isometric and jumps,,40 cm box
-painkillers-home,13,1,Bilateral,Isométrico y saltos,,,1,sentadilla-cuarta-isometrica,,,,Progresión: de puntillas,,Isometric and jumps,,Progression: on your toes
+painkillers-home,13,1,Bilateral,Isométrico y saltos,,,1,sentadilla-cuarta-isometrica,6,20 s,60,De puntillas,,Isometric and jumps,,On your toes
 painkillers-home,13,1,Bilateral,Isométrico y saltos,,,2,caida-salto-explosivo,2,20,120,Cajón de 10 cm,,Isometric and jumps,,10 cm box
-painkillers-home,13,2,Unilateral,Isométrico y saltos,,,1,split-isometrico,,,,"Progresión: rodilla por delante de las puntas, luego levanta el talón",,Isometric and jumps,,"Progression: knee past your toes, then lift your heel"
+painkillers-home,13,2,Unilateral,Isométrico y saltos,,,1,split-isometrico,6,20 s,60,Rodilla por delante y talón levantado,,Isometric and jumps,,"Knee past your toes, heel up"
 painkillers-home,13,2,Unilateral,Isométrico y saltos,,,2,caida-salto-explosivo-1-pie,2,20,120,Cajón de 5 cm,,Isometric and jumps,,5 cm box
-painkillers-home,14,1,Bilateral,Isométrico y saltos,,,1,sentadilla-cuarta-isometrica,,,,Progresión: de puntillas,,Isometric and jumps,,Progression: on your toes
+painkillers-home,14,1,Bilateral,Isométrico y saltos,,,1,sentadilla-cuarta-isometrica,5,30 s,120,De puntillas,,Isometric and jumps,,On your toes
 painkillers-home,14,1,Bilateral,Isométrico y saltos,,,2,caida-salto-explosivo,3,12,180,Cajón de 20 cm,,Isometric and jumps,,20 cm box
-painkillers-home,14,2,Unilateral,Isométrico y saltos,,,1,split-isometrico,,,,"Progresión: rodilla por delante de las puntas, luego levanta el talón",,Isometric and jumps,,"Progression: knee past your toes, then lift your heel"
+painkillers-home,14,2,Unilateral,Isométrico y saltos,,,1,split-isometrico,5,30 s,120,Rodilla por delante y talón levantado,,Isometric and jumps,,"Knee past your toes, heel up"
 painkillers-home,14,2,Unilateral,Isométrico y saltos,,,2,caida-salto-explosivo-1-pie,3,12,180,Cajón de 10 cm,,Isometric and jumps,,10 cm box
-painkillers-home,15,1,Bilateral,Isométrico y saltos,,,1,sentadilla-cuarta-isometrica,,,,Progresión: de puntillas,,Isometric and jumps,,Progression: on your toes
+painkillers-home,15,1,Bilateral,Isométrico y saltos,,,1,sentadilla-cuarta-isometrica,4,45 s,180,De puntillas,,Isometric and jumps,,On your toes
 painkillers-home,15,1,Bilateral,Isométrico y saltos,,,2,caida-salto-explosivo,4,8,240,Cajón de 30 cm,,Isometric and jumps,,30 cm box
-painkillers-home,15,2,Unilateral,Isométrico y saltos,,,1,split-isometrico,,,,"Progresión: rodilla por delante de las puntas, luego levanta el talón",,Isometric and jumps,,"Progression: knee past your toes, then lift your heel"
+painkillers-home,15,2,Unilateral,Isométrico y saltos,,,1,split-isometrico,4,45 s,180,Rodilla por delante y talón levantado,,Isometric and jumps,,"Knee past your toes, heel up"
 painkillers-home,15,2,Unilateral,Isométrico y saltos,,,2,caida-salto-explosivo-1-pie,4,8,240,Cajón de 15 cm,,Isometric and jumps,,15 cm box
-painkillers-home,16,1,Bilateral,Isométrico y saltos,,,1,sentadilla-cuarta-isometrica,,,,Progresión: de puntillas,,Isometric and jumps,,Progression: on your toes
+painkillers-home,16,1,Bilateral,Isométrico y saltos,,,1,sentadilla-cuarta-isometrica,3,60 s,240,De puntillas,,Isometric and jumps,,On your toes
 painkillers-home,16,1,Bilateral,Isométrico y saltos,,,2,caida-salto-explosivo,5,5,300,Cajón de 40 cm,,Isometric and jumps,,40 cm box
-painkillers-home,16,2,Unilateral,Isométrico y saltos,,,1,split-isometrico,,,,"Progresión: rodilla por delante de las puntas, luego levanta el talón",,Isometric and jumps,,"Progression: knee past your toes, then lift your heel"
+painkillers-home,16,2,Unilateral,Isométrico y saltos,,,1,split-isometrico,3,60 s,240,Rodilla por delante y talón levantado,,Isometric and jumps,,"Knee past your toes, heel up"
 painkillers-home,16,2,Unilateral,Isométrico y saltos,,,2,caida-salto-explosivo-1-pie,5,5,300,Cajón de 20 cm,,Isometric and jumps,,20 cm box
-painkillers-gym,1,1,Bilateral,"Isométrico, fuerza y saltos",,,1,sentadilla-cuarta-isometrica-peso,,,,Progresa añadiendo peso,,"Isometric, strength and jumps",,Progress by adding weight
+painkillers-gym,1,1,Bilateral,"Isométrico, fuerza y saltos",,,1,sentadilla-cuarta-isometrica-peso,6,20 s,60,Usa un peso que no te duela y que aguantes bien hasta el final,,"Isometric, strength and jumps",,Use a weight that doesn't hurt and that you can hold well to the end
 painkillers-gym,1,1,Bilateral,"Isométrico, fuerza y saltos",,,2,sentadilla-cuarta-pines,2,20,120,50% de tu sentadilla máxima,,"Isometric, strength and jumps",,50% of your max squat
 painkillers-gym,1,1,Bilateral,"Isométrico, fuerza y saltos",,,3,caidas,2,20,120,Cajón de 20 cm,,"Isometric, strength and jumps",,20 cm box
-painkillers-gym,1,2,Unilateral,"Isométrico, fuerza y saltos",,,1,split-isometrico-peso,,,,Progresa añadiendo peso,,"Isometric, strength and jumps",,Progress by adding weight
+painkillers-gym,1,2,Unilateral,"Isométrico, fuerza y saltos",,,1,split-isometrico-peso,6,20 s,60,Usa un peso que no te duela y que aguantes bien hasta el final,,"Isometric, strength and jumps",,Use a weight that doesn't hurt and that you can hold well to the end
 painkillers-gym,1,2,Unilateral,"Isométrico, fuerza y saltos",,,2,split-pines,2,20,120,"37,5% de tu sentadilla máxima",,"Isometric, strength and jumps",,37.5% of your max squat
 painkillers-gym,1,2,Unilateral,"Isométrico, fuerza y saltos",,,3,caidas-1-pie,2,20,120,Cajón de 10 cm,,"Isometric, strength and jumps",,10 cm box
-painkillers-gym,2,1,Bilateral,"Isométrico, fuerza y saltos",,,1,sentadilla-cuarta-isometrica-peso,,,,Progresa añadiendo peso,,"Isometric, strength and jumps",,Progress by adding weight
+painkillers-gym,2,1,Bilateral,"Isométrico, fuerza y saltos",,,1,sentadilla-cuarta-isometrica-peso,5,30 s,120,Usa un peso que no te duela y que aguantes bien hasta el final,,"Isometric, strength and jumps",,Use a weight that doesn't hurt and that you can hold well to the end
 painkillers-gym,2,1,Bilateral,"Isométrico, fuerza y saltos",,,2,sentadilla-cuarta-pines,3,12,180,60% de tu sentadilla máxima,,"Isometric, strength and jumps",,60% of your max squat
 painkillers-gym,2,1,Bilateral,"Isométrico, fuerza y saltos",,,3,caidas,3,12,180,Cajón de 40 cm,,"Isometric, strength and jumps",,40 cm box
-painkillers-gym,2,2,Unilateral,"Isométrico, fuerza y saltos",,,1,split-isometrico-peso,,,,Progresa añadiendo peso,,"Isometric, strength and jumps",,Progress by adding weight
+painkillers-gym,2,2,Unilateral,"Isométrico, fuerza y saltos",,,1,split-isometrico-peso,5,30 s,120,Usa un peso que no te duela y que aguantes bien hasta el final,,"Isometric, strength and jumps",,Use a weight that doesn't hurt and that you can hold well to the end
 painkillers-gym,2,2,Unilateral,"Isométrico, fuerza y saltos",,,2,split-pines,3,12,180,45% de tu sentadilla máxima,,"Isometric, strength and jumps",,45% of your max squat
 painkillers-gym,2,2,Unilateral,"Isométrico, fuerza y saltos",,,3,caidas-1-pie,3,12,180,Cajón de 20 cm,,"Isometric, strength and jumps",,20 cm box
-painkillers-gym,3,1,Bilateral,"Isométrico, fuerza y saltos",,,1,sentadilla-cuarta-isometrica-peso,,,,Progresa añadiendo peso,,"Isometric, strength and jumps",,Progress by adding weight
+painkillers-gym,3,1,Bilateral,"Isométrico, fuerza y saltos",,,1,sentadilla-cuarta-isometrica-peso,4,45 s,180,Usa un peso que no te duela y que aguantes bien hasta el final,,"Isometric, strength and jumps",,Use a weight that doesn't hurt and that you can hold well to the end
 painkillers-gym,3,1,Bilateral,"Isométrico, fuerza y saltos",,,2,sentadilla-cuarta-pines,4,8,240,70% de tu sentadilla máxima,,"Isometric, strength and jumps",,70% of your max squat
 painkillers-gym,3,1,Bilateral,"Isométrico, fuerza y saltos",,,3,caidas,4,8,240,Cajón de 60 cm,,"Isometric, strength and jumps",,60 cm box
-painkillers-gym,3,2,Unilateral,"Isométrico, fuerza y saltos",,,1,split-isometrico-peso,,,,Progresa añadiendo peso,,"Isometric, strength and jumps",,Progress by adding weight
+painkillers-gym,3,2,Unilateral,"Isométrico, fuerza y saltos",,,1,split-isometrico-peso,4,45 s,180,Usa un peso que no te duela y que aguantes bien hasta el final,,"Isometric, strength and jumps",,Use a weight that doesn't hurt and that you can hold well to the end
 painkillers-gym,3,2,Unilateral,"Isométrico, fuerza y saltos",,,2,split-pines,4,8,240,"52,5% de tu sentadilla máxima",,"Isometric, strength and jumps",,52.5% of your max squat
 painkillers-gym,3,2,Unilateral,"Isométrico, fuerza y saltos",,,3,caidas-1-pie,4,8,240,Cajón de 30 cm,,"Isometric, strength and jumps",,30 cm box
-painkillers-gym,4,1,Bilateral,"Isométrico, fuerza y saltos",,,1,sentadilla-cuarta-isometrica-peso,,,,Progresa añadiendo peso,,"Isometric, strength and jumps",,Progress by adding weight
+painkillers-gym,4,1,Bilateral,"Isométrico, fuerza y saltos",,,1,sentadilla-cuarta-isometrica-peso,3,60 s,240,Usa un peso que no te duela y que aguantes bien hasta el final,,"Isometric, strength and jumps",,Use a weight that doesn't hurt and that you can hold well to the end
 painkillers-gym,4,1,Bilateral,"Isométrico, fuerza y saltos",,,2,sentadilla-cuarta-pines,5,5,300,80% de tu sentadilla máxima,,"Isometric, strength and jumps",,80% of your max squat
 painkillers-gym,4,1,Bilateral,"Isométrico, fuerza y saltos",,,3,caidas,5,5,300,Cajón de 80 cm,,"Isometric, strength and jumps",,80 cm box
-painkillers-gym,4,2,Unilateral,"Isométrico, fuerza y saltos",,,1,split-isometrico-peso,,,,Progresa añadiendo peso,,"Isometric, strength and jumps",,Progress by adding weight
+painkillers-gym,4,2,Unilateral,"Isométrico, fuerza y saltos",,,1,split-isometrico-peso,3,60 s,240,Usa un peso que no te duela y que aguantes bien hasta el final,,"Isometric, strength and jumps",,Use a weight that doesn't hurt and that you can hold well to the end
 painkillers-gym,4,2,Unilateral,"Isométrico, fuerza y saltos",,,2,split-pines,5,5,300,60% de tu sentadilla máxima,,"Isometric, strength and jumps",,60% of your max squat
 painkillers-gym,4,2,Unilateral,"Isométrico, fuerza y saltos",,,3,caidas-1-pie,5,5,300,Cajón de 40 cm,,"Isometric, strength and jumps",,40 cm box
-painkillers-gym,5,1,Bilateral,"Isométrico, fuerza y saltos",,,1,sentadilla-cuarta-isometrica-peso,,,,Progresa añadiendo peso,,"Isometric, strength and jumps",,Progress by adding weight
+painkillers-gym,5,1,Bilateral,"Isométrico, fuerza y saltos",,,1,sentadilla-cuarta-isometrica-peso,6,20 s,60,Usa un peso que no te duela y que aguantes bien hasta el final,,"Isometric, strength and jumps",,Use a weight that doesn't hurt and that you can hold well to the end
 painkillers-gym,5,1,Bilateral,"Isométrico, fuerza y saltos",,,2,sentadilla-media-pines,2,20,120,50% de tu sentadilla máxima,,"Isometric, strength and jumps",,50% of your max squat
 painkillers-gym,5,1,Bilateral,"Isométrico, fuerza y saltos",,,3,caida-pausa-salto,2,20,120,Cajón de 15 cm,,"Isometric, strength and jumps",,15 cm box
-painkillers-gym,5,2,Unilateral,"Isométrico, fuerza y saltos",,,1,split-isometrico-peso,,,,Progresa añadiendo peso,,"Isometric, strength and jumps",,Progress by adding weight
+painkillers-gym,5,2,Unilateral,"Isométrico, fuerza y saltos",,,1,split-isometrico-peso,6,20 s,60,Usa un peso que no te duela y que aguantes bien hasta el final,,"Isometric, strength and jumps",,Use a weight that doesn't hurt and that you can hold well to the end
 painkillers-gym,5,2,Unilateral,"Isométrico, fuerza y saltos",,,2,split-pines,2,20,120,"37,5% de tu sentadilla máxima",,"Isometric, strength and jumps",,37.5% of your max squat
 painkillers-gym,5,2,Unilateral,"Isométrico, fuerza y saltos",,,3,caida-pausa-salto-1-pie,2,20,120,Cajón de 10 cm,,"Isometric, strength and jumps",,10 cm box
-painkillers-gym,6,1,Bilateral,"Isométrico, fuerza y saltos",,,1,sentadilla-cuarta-isometrica-peso,,,,Progresa añadiendo peso,,"Isometric, strength and jumps",,Progress by adding weight
+painkillers-gym,6,1,Bilateral,"Isométrico, fuerza y saltos",,,1,sentadilla-cuarta-isometrica-peso,5,30 s,120,Usa un peso que no te duela y que aguantes bien hasta el final,,"Isometric, strength and jumps",,Use a weight that doesn't hurt and that you can hold well to the end
 painkillers-gym,6,1,Bilateral,"Isométrico, fuerza y saltos",,,2,sentadilla-media-pines,3,12,180,60% de tu sentadilla máxima,,"Isometric, strength and jumps",,60% of your max squat
 painkillers-gym,6,1,Bilateral,"Isométrico, fuerza y saltos",,,3,caida-pausa-salto,3,12,180,Cajón de 30 cm,,"Isometric, strength and jumps",,30 cm box
-painkillers-gym,6,2,Unilateral,"Isométrico, fuerza y saltos",,,1,split-isometrico-peso,,,,Progresa añadiendo peso,,"Isometric, strength and jumps",,Progress by adding weight
+painkillers-gym,6,2,Unilateral,"Isométrico, fuerza y saltos",,,1,split-isometrico-peso,5,30 s,120,Usa un peso que no te duela y que aguantes bien hasta el final,,"Isometric, strength and jumps",,Use a weight that doesn't hurt and that you can hold well to the end
 painkillers-gym,6,2,Unilateral,"Isométrico, fuerza y saltos",,,2,split-pines,3,12,180,45% de tu sentadilla máxima,,"Isometric, strength and jumps",,45% of your max squat
 painkillers-gym,6,2,Unilateral,"Isométrico, fuerza y saltos",,,3,caida-pausa-salto-1-pie,3,12,180,Cajón de 20 cm,,"Isometric, strength and jumps",,20 cm box
-painkillers-gym,7,1,Bilateral,"Isométrico, fuerza y saltos",,,1,sentadilla-cuarta-isometrica-peso,,,,Progresa añadiendo peso,,"Isometric, strength and jumps",,Progress by adding weight
+painkillers-gym,7,1,Bilateral,"Isométrico, fuerza y saltos",,,1,sentadilla-cuarta-isometrica-peso,4,45 s,180,Usa un peso que no te duela y que aguantes bien hasta el final,,"Isometric, strength and jumps",,Use a weight that doesn't hurt and that you can hold well to the end
 painkillers-gym,7,1,Bilateral,"Isométrico, fuerza y saltos",,,2,sentadilla-media-pines,4,8,240,70% de tu sentadilla máxima,,"Isometric, strength and jumps",,70% of your max squat
 painkillers-gym,7,1,Bilateral,"Isométrico, fuerza y saltos",,,3,caida-pausa-salto,4,8,240,Cajón de 45 cm,,"Isometric, strength and jumps",,45 cm box
-painkillers-gym,7,2,Unilateral,"Isométrico, fuerza y saltos",,,1,split-isometrico-peso,,,,Progresa añadiendo peso,,"Isometric, strength and jumps",,Progress by adding weight
+painkillers-gym,7,2,Unilateral,"Isométrico, fuerza y saltos",,,1,split-isometrico-peso,4,45 s,180,Usa un peso que no te duela y que aguantes bien hasta el final,,"Isometric, strength and jumps",,Use a weight that doesn't hurt and that you can hold well to the end
 painkillers-gym,7,2,Unilateral,"Isométrico, fuerza y saltos",,,2,split-pines,4,8,240,"52,5% de tu sentadilla máxima",,"Isometric, strength and jumps",,52.5% of your max squat
 painkillers-gym,7,2,Unilateral,"Isométrico, fuerza y saltos",,,3,caida-pausa-salto-1-pie,4,8,240,Cajón de 30 cm,,"Isometric, strength and jumps",,30 cm box
-painkillers-gym,8,1,Bilateral,"Isométrico, fuerza y saltos",,,1,sentadilla-cuarta-isometrica-peso,,,,Progresa añadiendo peso,,"Isometric, strength and jumps",,Progress by adding weight
+painkillers-gym,8,1,Bilateral,"Isométrico, fuerza y saltos",,,1,sentadilla-cuarta-isometrica-peso,3,60 s,240,Usa un peso que no te duela y que aguantes bien hasta el final,,"Isometric, strength and jumps",,Use a weight that doesn't hurt and that you can hold well to the end
 painkillers-gym,8,1,Bilateral,"Isométrico, fuerza y saltos",,,2,sentadilla-media-pines,5,5,300,80% de tu sentadilla máxima,,"Isometric, strength and jumps",,80% of your max squat
 painkillers-gym,8,1,Bilateral,"Isométrico, fuerza y saltos",,,3,caida-pausa-salto,5,5,300,Cajón de 60 cm,,"Isometric, strength and jumps",,60 cm box
-painkillers-gym,8,2,Unilateral,"Isométrico, fuerza y saltos",,,1,split-isometrico-peso,,,,Progresa añadiendo peso,,"Isometric, strength and jumps",,Progress by adding weight
+painkillers-gym,8,2,Unilateral,"Isométrico, fuerza y saltos",,,1,split-isometrico-peso,3,60 s,240,Usa un peso que no te duela y que aguantes bien hasta el final,,"Isometric, strength and jumps",,Use a weight that doesn't hurt and that you can hold well to the end
 painkillers-gym,8,2,Unilateral,"Isométrico, fuerza y saltos",,,2,split-pines,5,5,300,60% de tu sentadilla máxima,,"Isometric, strength and jumps",,60% of your max squat
 painkillers-gym,8,2,Unilateral,"Isométrico, fuerza y saltos",,,3,caida-pausa-salto-1-pie,5,5,300,Cajón de 40 cm,,"Isometric, strength and jumps",,40 cm box
-painkillers-gym,9,1,Bilateral,"Isométrico, fuerza y saltos",,,1,sentadilla-cuarta-isometrica-peso,,,,Progresa añadiendo peso,,"Isometric, strength and jumps",,Progress by adding weight
+painkillers-gym,9,1,Bilateral,"Isométrico, fuerza y saltos",,,1,sentadilla-cuarta-isometrica-peso,6,20 s,60,Usa un peso que no te duela y que aguantes bien hasta el final,,"Isometric, strength and jumps",,Use a weight that doesn't hurt and that you can hold well to the end
 painkillers-gym,9,1,Bilateral,"Isométrico, fuerza y saltos",,,2,sentadilla-media-explosiva,2,20,120,50% de tu sentadilla máxima,,"Isometric, strength and jumps",,50% of your max squat
 painkillers-gym,9,1,Bilateral,"Isométrico, fuerza y saltos",,,3,caida-rebote,2,20,120,Cajón de 20 cm,,"Isometric, strength and jumps",,20 cm box
-painkillers-gym,9,2,Unilateral,"Isométrico, fuerza y saltos",,,1,split-isometrico-peso,,,,Progresa añadiendo peso,,"Isometric, strength and jumps",,Progress by adding weight
+painkillers-gym,9,2,Unilateral,"Isométrico, fuerza y saltos",,,1,split-isometrico-peso,6,20 s,60,Usa un peso que no te duela y que aguantes bien hasta el final,,"Isometric, strength and jumps",,Use a weight that doesn't hurt and that you can hold well to the end
 painkillers-gym,9,2,Unilateral,"Isométrico, fuerza y saltos",,,2,split-explosivo,2,20,120,"37,5% de tu sentadilla máxima",,"Isometric, strength and jumps",,37.5% of your max squat
 painkillers-gym,9,2,Unilateral,"Isométrico, fuerza y saltos",,,3,caida-rebote-1-pie,2,20,120,Cajón de 10 cm,,"Isometric, strength and jumps",,10 cm box
-painkillers-gym,10,1,Bilateral,"Isométrico, fuerza y saltos",,,1,sentadilla-cuarta-isometrica-peso,,,,Progresa añadiendo peso,,"Isometric, strength and jumps",,Progress by adding weight
+painkillers-gym,10,1,Bilateral,"Isométrico, fuerza y saltos",,,1,sentadilla-cuarta-isometrica-peso,5,30 s,120,Usa un peso que no te duela y que aguantes bien hasta el final,,"Isometric, strength and jumps",,Use a weight that doesn't hurt and that you can hold well to the end
 painkillers-gym,10,1,Bilateral,"Isométrico, fuerza y saltos",,,2,sentadilla-media-explosiva,3,12,180,60% de tu sentadilla máxima,,"Isometric, strength and jumps",,60% of your max squat
 painkillers-gym,10,1,Bilateral,"Isométrico, fuerza y saltos",,,3,caida-rebote,3,12,180,Cajón de 40 cm,,"Isometric, strength and jumps",,40 cm box
-painkillers-gym,10,2,Unilateral,"Isométrico, fuerza y saltos",,,1,split-isometrico-peso,,,,Progresa añadiendo peso,,"Isometric, strength and jumps",,Progress by adding weight
+painkillers-gym,10,2,Unilateral,"Isométrico, fuerza y saltos",,,1,split-isometrico-peso,5,30 s,120,Usa un peso que no te duela y que aguantes bien hasta el final,,"Isometric, strength and jumps",,Use a weight that doesn't hurt and that you can hold well to the end
 painkillers-gym,10,2,Unilateral,"Isométrico, fuerza y saltos",,,2,split-explosivo,3,12,180,45% de tu sentadilla máxima,,"Isometric, strength and jumps",,45% of your max squat
 painkillers-gym,10,2,Unilateral,"Isométrico, fuerza y saltos",,,3,caida-rebote-1-pie,3,12,180,Cajón de 20 cm,,"Isometric, strength and jumps",,20 cm box
-painkillers-gym,11,1,Bilateral,"Isométrico, fuerza y saltos",,,1,sentadilla-cuarta-isometrica-peso,,,,Progresa añadiendo peso,,"Isometric, strength and jumps",,Progress by adding weight
+painkillers-gym,11,1,Bilateral,"Isométrico, fuerza y saltos",,,1,sentadilla-cuarta-isometrica-peso,4,45 s,180,Usa un peso que no te duela y que aguantes bien hasta el final,,"Isometric, strength and jumps",,Use a weight that doesn't hurt and that you can hold well to the end
 painkillers-gym,11,1,Bilateral,"Isométrico, fuerza y saltos",,,2,sentadilla-media-explosiva,4,8,240,70% de tu sentadilla máxima,,"Isometric, strength and jumps",,70% of your max squat
 painkillers-gym,11,1,Bilateral,"Isométrico, fuerza y saltos",,,3,caida-rebote,4,8,240,Cajón de 60 cm,,"Isometric, strength and jumps",,60 cm box
-painkillers-gym,11,2,Unilateral,"Isométrico, fuerza y saltos",,,1,split-isometrico-peso,,,,Progresa añadiendo peso,,"Isometric, strength and jumps",,Progress by adding weight
+painkillers-gym,11,2,Unilateral,"Isométrico, fuerza y saltos",,,1,split-isometrico-peso,4,45 s,180,Usa un peso que no te duela y que aguantes bien hasta el final,,"Isometric, strength and jumps",,Use a weight that doesn't hurt and that you can hold well to the end
 painkillers-gym,11,2,Unilateral,"Isométrico, fuerza y saltos",,,2,split-explosivo,4,8,240,"52,5% de tu sentadilla máxima",,"Isometric, strength and jumps",,52.5% of your max squat
 painkillers-gym,11,2,Unilateral,"Isométrico, fuerza y saltos",,,3,caida-rebote-1-pie,4,8,240,Cajón de 30 cm,,"Isometric, strength and jumps",,30 cm box
-painkillers-gym,12,1,Bilateral,"Isométrico, fuerza y saltos",,,1,sentadilla-cuarta-isometrica-peso,,,,Progresa añadiendo peso,,"Isometric, strength and jumps",,Progress by adding weight
+painkillers-gym,12,1,Bilateral,"Isométrico, fuerza y saltos",,,1,sentadilla-cuarta-isometrica-peso,3,60 s,240,Usa un peso que no te duela y que aguantes bien hasta el final,,"Isometric, strength and jumps",,Use a weight that doesn't hurt and that you can hold well to the end
 painkillers-gym,12,1,Bilateral,"Isométrico, fuerza y saltos",,,2,sentadilla-media-explosiva,5,5,300,80% de tu sentadilla máxima,,"Isometric, strength and jumps",,80% of your max squat
 painkillers-gym,12,1,Bilateral,"Isométrico, fuerza y saltos",,,3,caida-rebote,5,5,300,Cajón de 80 cm,,"Isometric, strength and jumps",,80 cm box
-painkillers-gym,12,2,Unilateral,"Isométrico, fuerza y saltos",,,1,split-isometrico-peso,,,,Progresa añadiendo peso,,"Isometric, strength and jumps",,Progress by adding weight
+painkillers-gym,12,2,Unilateral,"Isométrico, fuerza y saltos",,,1,split-isometrico-peso,3,60 s,240,Usa un peso que no te duela y que aguantes bien hasta el final,,"Isometric, strength and jumps",,Use a weight that doesn't hurt and that you can hold well to the end
 painkillers-gym,12,2,Unilateral,"Isométrico, fuerza y saltos",,,2,split-explosivo,5,5,300,60% de tu sentadilla máxima,,"Isometric, strength and jumps",,60% of your max squat
 painkillers-gym,12,2,Unilateral,"Isométrico, fuerza y saltos",,,3,caida-rebote-1-pie,5,5,300,Cajón de 40 cm,,"Isometric, strength and jumps",,40 cm box
-painkillers-gym,13,1,Bilateral,"Isométrico, fuerza y saltos",,,1,sentadilla-cuarta-isometrica-peso,,,,Progresa añadiendo peso,,"Isometric, strength and jumps",,Progress by adding weight
+painkillers-gym,13,1,Bilateral,"Isométrico, fuerza y saltos",,,1,sentadilla-cuarta-isometrica-peso,6,20 s,60,Usa un peso que no te duela y que aguantes bien hasta el final,,"Isometric, strength and jumps",,Use a weight that doesn't hurt and that you can hold well to the end
 painkillers-gym,13,1,Bilateral,"Isométrico, fuerza y saltos",,,2,sentadilla-cuarta-caida,2,20,120,50% de tu sentadilla máxima,,"Isometric, strength and jumps",,50% of your max squat
 painkillers-gym,13,1,Bilateral,"Isométrico, fuerza y saltos",,,3,caida-salto-explosivo,2,20,120,Cajón de 10 cm,,"Isometric, strength and jumps",,10 cm box
-painkillers-gym,13,2,Unilateral,"Isométrico, fuerza y saltos",,,1,split-isometrico-peso,,,,Progresa añadiendo peso,,"Isometric, strength and jumps",,Progress by adding weight
+painkillers-gym,13,2,Unilateral,"Isométrico, fuerza y saltos",,,1,split-isometrico-peso,6,20 s,60,Usa un peso que no te duela y que aguantes bien hasta el final,,"Isometric, strength and jumps",,Use a weight that doesn't hurt and that you can hold well to the end
 painkillers-gym,13,2,Unilateral,"Isométrico, fuerza y saltos",,,2,step-up,2,20,120,"37,5% de tu sentadilla máxima",,"Isometric, strength and jumps",,37.5% of your max squat
 painkillers-gym,13,2,Unilateral,"Isométrico, fuerza y saltos",,,3,caida-salto-explosivo-1-pie,2,20,120,Cajón de 5 cm,,"Isometric, strength and jumps",,5 cm box
-painkillers-gym,14,1,Bilateral,"Isométrico, fuerza y saltos",,,1,sentadilla-cuarta-isometrica-peso,,,,Progresa añadiendo peso,,"Isometric, strength and jumps",,Progress by adding weight
+painkillers-gym,14,1,Bilateral,"Isométrico, fuerza y saltos",,,1,sentadilla-cuarta-isometrica-peso,5,30 s,120,Usa un peso que no te duela y que aguantes bien hasta el final,,"Isometric, strength and jumps",,Use a weight that doesn't hurt and that you can hold well to the end
 painkillers-gym,14,1,Bilateral,"Isométrico, fuerza y saltos",,,2,sentadilla-cuarta-caida,3,12,180,60% de tu sentadilla máxima,,"Isometric, strength and jumps",,60% of your max squat
 painkillers-gym,14,1,Bilateral,"Isométrico, fuerza y saltos",,,3,caida-salto-explosivo,3,12,180,Cajón de 20 cm,,"Isometric, strength and jumps",,20 cm box
-painkillers-gym,14,2,Unilateral,"Isométrico, fuerza y saltos",,,1,split-isometrico-peso,,,,Progresa añadiendo peso,,"Isometric, strength and jumps",,Progress by adding weight
+painkillers-gym,14,2,Unilateral,"Isométrico, fuerza y saltos",,,1,split-isometrico-peso,5,30 s,120,Usa un peso que no te duela y que aguantes bien hasta el final,,"Isometric, strength and jumps",,Use a weight that doesn't hurt and that you can hold well to the end
 painkillers-gym,14,2,Unilateral,"Isométrico, fuerza y saltos",,,2,step-up,3,12,180,45% de tu sentadilla máxima,,"Isometric, strength and jumps",,45% of your max squat
 painkillers-gym,14,2,Unilateral,"Isométrico, fuerza y saltos",,,3,caida-salto-explosivo-1-pie,3,12,180,Cajón de 10 cm,,"Isometric, strength and jumps",,10 cm box
-painkillers-gym,15,1,Bilateral,"Isométrico, fuerza y saltos",,,1,sentadilla-cuarta-isometrica-peso,,,,Progresa añadiendo peso,,"Isometric, strength and jumps",,Progress by adding weight
+painkillers-gym,15,1,Bilateral,"Isométrico, fuerza y saltos",,,1,sentadilla-cuarta-isometrica-peso,4,45 s,180,Usa un peso que no te duela y que aguantes bien hasta el final,,"Isometric, strength and jumps",,Use a weight that doesn't hurt and that you can hold well to the end
 painkillers-gym,15,1,Bilateral,"Isométrico, fuerza y saltos",,,2,sentadilla-cuarta-caida,4,8,240,70% de tu sentadilla máxima,,"Isometric, strength and jumps",,70% of your max squat
 painkillers-gym,15,1,Bilateral,"Isométrico, fuerza y saltos",,,3,caida-salto-explosivo,4,8,240,Cajón de 30 cm,,"Isometric, strength and jumps",,30 cm box
-painkillers-gym,15,2,Unilateral,"Isométrico, fuerza y saltos",,,1,split-isometrico-peso,,,,Progresa añadiendo peso,,"Isometric, strength and jumps",,Progress by adding weight
+painkillers-gym,15,2,Unilateral,"Isométrico, fuerza y saltos",,,1,split-isometrico-peso,4,45 s,180,Usa un peso que no te duela y que aguantes bien hasta el final,,"Isometric, strength and jumps",,Use a weight that doesn't hurt and that you can hold well to the end
 painkillers-gym,15,2,Unilateral,"Isométrico, fuerza y saltos",,,2,step-up,4,8,240,"52,5% de tu sentadilla máxima",,"Isometric, strength and jumps",,52.5% of your max squat
 painkillers-gym,15,2,Unilateral,"Isométrico, fuerza y saltos",,,3,caida-salto-explosivo-1-pie,4,8,240,Cajón de 15 cm,,"Isometric, strength and jumps",,15 cm box
-painkillers-gym,16,1,Bilateral,"Isométrico, fuerza y saltos",,,1,sentadilla-cuarta-isometrica-peso,,,,Progresa añadiendo peso,,"Isometric, strength and jumps",,Progress by adding weight
+painkillers-gym,16,1,Bilateral,"Isométrico, fuerza y saltos",,,1,sentadilla-cuarta-isometrica-peso,3,60 s,240,Usa un peso que no te duela y que aguantes bien hasta el final,,"Isometric, strength and jumps",,Use a weight that doesn't hurt and that you can hold well to the end
 painkillers-gym,16,1,Bilateral,"Isométrico, fuerza y saltos",,,2,sentadilla-cuarta-caida,5,5,300,80% de tu sentadilla máxima,,"Isometric, strength and jumps",,80% of your max squat
 painkillers-gym,16,1,Bilateral,"Isométrico, fuerza y saltos",,,3,caida-salto-explosivo,5,5,300,Cajón de 40 cm,,"Isometric, strength and jumps",,40 cm box
-painkillers-gym,16,2,Unilateral,"Isométrico, fuerza y saltos",,,1,split-isometrico-peso,,,,Progresa añadiendo peso,,"Isometric, strength and jumps",,Progress by adding weight
+painkillers-gym,16,2,Unilateral,"Isométrico, fuerza y saltos",,,1,split-isometrico-peso,3,60 s,240,Usa un peso que no te duela y que aguantes bien hasta el final,,"Isometric, strength and jumps",,Use a weight that doesn't hurt and that you can hold well to the end
 painkillers-gym,16,2,Unilateral,"Isométrico, fuerza y saltos",,,2,step-up,5,5,300,60% de tu sentadilla máxima,,"Isometric, strength and jumps",,60% of your max squat
 painkillers-gym,16,2,Unilateral,"Isométrico, fuerza y saltos",,,3,caida-salto-explosivo-1-pie,5,5,300,Cajón de 20 cm,,"Isometric, strength and jumps",,20 cm box

@@ -49,9 +49,28 @@ describe('Painkillers rest between sets', () => {
     expect(new Set(painkillers.map((r) => r.program))).toEqual(new Set(['painkillers-home', 'painkillers-gym']));
   });
 
-  it('matches the sets × reps scheme', () => {
-    const withSets = painkillers.filter((r) => r.sets);
-    expect(withSets.length).toBeGreaterThan(0);
-    for (const r of withSets) expect({ ...r, rest: RULE[`${r.sets}x${r.reps}`] }).toEqual(r);
+  it('gives every exercise sets and a rest', () => {
+    for (const r of painkillers) expect(r.sets && r.reps && r.rest ? r : { ...r, missing: true }).toEqual(r);
+  });
+
+  it('strength and jumps: rest follows the sets × reps scheme', () => {
+    const dynamic = painkillers.filter((r) => !r.exercise.includes('isometric'));
+    expect(dynamic.length).toBe(96);
+    for (const r of dynamic) expect({ ...r, rest: RULE[`${r.sets}x${r.reps}`] }).toEqual(r);
+  });
+
+  // Isometrics: many short holds to few long ones each month; rest climbs 1' → 4'.
+  it('isometrics: 6×20 s, 5×30 s, 4×45 s, 3×60 s with 1\'–4\' rest, by week of the month', () => {
+    const WAVE = [
+      { sets: '6', reps: '20 s', rest: '60' },
+      { sets: '5', reps: '30 s', rest: '120' },
+      { sets: '4', reps: '45 s', rest: '180' },
+      { sets: '3', reps: '60 s', rest: '240' },
+    ];
+    const iso = lines
+      .filter((r) => r[col('program_id')].startsWith('painkillers') && r[col('exercise_id')].includes('isometric'))
+      .map((r) => ({ week: Number(r[col('weeks')]), sets: r[col('sets')], reps: r[col('reps')], rest: r[col('rest_seconds')] }));
+    expect(iso.length).toBe(64);
+    for (const r of iso) expect(r).toEqual({ week: r.week, ...WAVE[(r.week - 1) % 4] });
   });
 });
