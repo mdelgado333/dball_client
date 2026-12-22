@@ -6,7 +6,7 @@ import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { getLocale } from '../../i18n';
-import { Button } from '../../components/ui';
+import { BlurEdge, Button } from '../../components/ui';
 import { Icon } from '../../components/Icon';
 import { ListGroup, ListRow, Pill, SectionTitle, StatCard } from '../../components/profile';
 import { ProgressBar } from '../../components/workout';
@@ -139,6 +139,7 @@ export default function ProfileScreen() {
           <ListRow icon="help" title={t('profile.help')} subtitle={t('profile.help-hint')} />
         </ListGroup>
       </ScrollView>
+      <BlurEdge towards="bottom" style={styles.bottomEdge} />
 
       {unlocking && <UnlockSheet program={unlocking} visible onClose={() => setUnlocking(null)} />}
     </View>
@@ -232,6 +233,7 @@ function FreeProgramCard({ progress, onUnlock }: { progress: ProgramProgress; on
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
+  bottomEdge: { position: 'absolute', left: 0, right: 0, bottom: 0 },
   body: { paddingHorizontal: 20, paddingBottom: 40, gap: 20 },
   title: { fontFamily: fonts.bold, fontSize: 28, color: colors.text },
   muted: { fontFamily: fonts.regular, fontSize: 13, color: colors.textMuted },

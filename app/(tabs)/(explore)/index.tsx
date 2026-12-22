@@ -10,7 +10,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { BlurView } from 'expo-blur';
 import { Icon } from '../../../components/Icon';
-import { Chip, FilterChip, ProgramGridCard } from '../../../components/ui';
+import { BLUR, BlurEdge, Chip, FilterChip, ProgramGridCard } from '../../../components/ui';
 import { useContent } from '../../../context/Content';
 import { useSession } from '../../../context/Session';
 import { tagsOf, type ProgramKind, type ProgramLine, type Tag } from '../../../lib/content';
@@ -19,9 +19,7 @@ import { colors, fonts } from '../../../constants/theme';
 const SEARCH_ROW = 70;
 const FILTER_ROW = 48; // 36 chips + 12 below
 const TOPIC_ROW = 47;
-const HEADER_FADE = 32; // the blur eases off over this much below the header
-const BLUR = 40;
-const BLUR_STEPS = [0.75, 0.5, 0.25];
+const HEADER_FADE = 64; // the blur eases off over this much below the header
 
 const LINES: ProgramLine[] = ['academy', 'vert'];
 const KINDS: ProgramKind[] = ['program', 'course'];
@@ -138,15 +136,15 @@ export default function ExploreScreen() {
           ))}
         </View>
       </ScrollView>
+      {/* Cards blur as they reach the tab bar, which itself stays solid black. */}
+      <BlurEdge towards="bottom" style={styles.bottomEdge} />
 
       {/* Floating header: the cards blur behind the search and chips, and the blur
           eases off in steps below it so there is no hard edge. */}
       <View style={[styles.header, { paddingTop: insets.top }]}>
         <View pointerEvents="none" style={[StyleSheet.absoluteFill, { bottom: -HEADER_FADE }]}>
           <BlurView intensity={BLUR} tint="dark" style={{ flex: 1 }} />
-          {BLUR_STEPS.map((k) => (
-            <BlurView key={k} intensity={BLUR * k} tint="dark" style={{ height: HEADER_FADE / BLUR_STEPS.length }} />
-          ))}
+          <BlurEdge towards="top" height={HEADER_FADE} steps={8} />
         </View>
         <View style={styles.searchRow}>
           <View style={[styles.search, focused && styles.searchFocused]}>
@@ -187,6 +185,7 @@ export default function ExploreScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   content: { paddingHorizontal: 16, paddingBottom: 32, gap: 16 },
+  bottomEdge: { position: 'absolute', left: 0, right: 0, bottom: 0 },
 
   header: { position: 'absolute', top: 0, left: 0, right: 0 },
   searchRow: { height: 70, justifyContent: 'center', paddingHorizontal: 16 },

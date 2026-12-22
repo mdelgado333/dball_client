@@ -39,6 +39,33 @@ export function Fade({ from, to, mid, style }: { from: string; to: string; mid?:
   );
 }
 
+// Blur that eases off in steps away from a bar, so content scrolling under it has no
+// hard edge. `towards` is the side where the bar is (and the blur is strongest).
+export const BLUR = 40;
+export function BlurEdge({
+  towards,
+  height = 32,
+  steps = 4,
+  style,
+}: {
+  towards: 'top' | 'bottom';
+  height?: number;
+  /** More, thinner steps read as a smoother fade. */
+  steps?: number;
+  style?: StyleProp<ViewStyle>;
+}) {
+  // Strongest next to the bar, easing to nothing: n/(n+1) … 1/(n+1) of BLUR.
+  const levels = Array.from({ length: steps }, (_, i) => (steps - i) / (steps + 1));
+  if (towards === 'bottom') levels.reverse();
+  return (
+    <View pointerEvents="none" style={[{ height }, style]}>
+      {levels.map((k) => (
+        <BlurView key={k} intensity={BLUR * k} tint="dark" style={{ flex: 1 }} />
+      ))}
+    </View>
+  );
+}
+
 // ---- Button (Style=Primary | Secondary) ---------------------------------------
 
 export function Button({ label, onPress, variant = 'primary', size = 'md', style }: {
@@ -63,8 +90,8 @@ export function Button({ label, onPress, variant = 'primary', size = 'md', style
 // ---- Tag ------------------------------------------------------------------------
 
 // Figma "Tag": accent = highlighted state (Gratis, Más popular); neutral = informative,
-// not actionable (PRÓXIMAMENTE), with an optional 14 px icon; glass = the same over a
-// photo, translucent with the image blurred behind it (HOME / GYM, PROGRAMA / CURSO).
+// not actionable, with an optional 14 px icon; glass = the same over a photo,
+// translucent with the image blurred behind it (HOME / GYM, PROGRAMA / CURSO, PRÓXIMAMENTE).
 export function Tag({ label, tone = 'accent', icon }: { label: string; tone?: 'accent' | 'neutral' | 'glass'; icon?: IconName }) {
   const neutral = tone !== 'accent';
   const glass = tone === 'glass';
@@ -317,7 +344,7 @@ export function ProgramGridCard({
         {tags.length > 0 && (
           <View style={s.gridCardTag}>
             {tags.map((x) => (
-              <Tag key={x.label} tone={soon ? 'neutral' : 'glass'} label={x.label} icon={x.icon} />
+              <Tag key={x.label} tone="glass" label={x.label} icon={x.icon} />
             ))}
           </View>
         )}
