@@ -33,8 +33,34 @@ const WEEKS_PER_MONTH = 4;
 const LOOP_BUCKET = 'images';
 const LOOP_PREFIX = 'exercise-loops/';
 
+// Extended exercise tutorials: exercises.csv tutorial_video names a file in the same
+// --videos folder. Same public bucket, under exercise-tutorials/; the importer reads
+// its length with ffprobe. The app shows "Ver tutorial" only for exercises that have
+// one, so tutorials can be added after release without a new build.
+const TUTORIAL_PREFIX = 'exercise-tutorials/';
+
+// A session's minutes, when schedule.csv leaves them empty: per exercise
+// sets × work + (sets − 1) × rest, plus a minute to change exercise. Work is the
+// hold for "20 s" reps, or SECONDS_PER_REP per rep for "12".
+const SECONDS_PER_REP = 4;
+const CHANGE_SECONDS = 60;
+
+/** Seconds a session takes, or null when an exercise's reps can't be read. */
+export function estimateSeconds(exercises) {
+  let total = Math.max(0, exercises.length - 1) * CHANGE_SECONDS;
+  for (const e of exercises) {
+    const sets = e.sets ?? 1;
+    const hold = e.reps?.match(/^(\d+)\s*s$/i);
+    const reps = e.reps?.match(/^(\d+)(\s*reps?)?$/i);
+    const work = hold ? Number(hold[1]) : reps ? Number(reps[1]) * SECONDS_PER_REP : null;
+    if (work == null) return null;
+    total += sets * work + (sets - 1) * (e.rest_seconds ?? 0);
+  }
+  return total;
+}
+
 /** "06a Pin half squat.mp4" -> "exercise-loops/06a-pin-half-squat.mp4" */
-export function loopPath(file) {
+export function loopPath(file, prefix = LOOP_PREFIX) {
   const ext = (file.match(/\.[a-z0-9]+$/i)?.[0] ?? '.mp4').toLowerCase();
   const base = file
     .slice(0, file.length - ext.length)
@@ -43,8 +69,10 @@ export function loopPath(file) {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
-  return `${LOOP_PREFIX}${base}${ext}`;
+  return `${prefix}${base}${ext}`;
 }
+
+export const tutorialPath = (file) => loopPath(file, TUTORIAL_PREFIX);
 
 // ---- CSV ----------------------------------------------------------------------
 
@@ -207,6 +235,7 @@ export function buildContent({ programs: pRows, exercises: eRows, schedule: sRow
     if (exercises.has(r.id)) return at(`id "${r.id}" is repeated`);
     if (!r.title) at('title is empty');
     if (r.demo_video && !/\.mp4$/i.test(r.demo_video)) at(`demo_video "${r.demo_video}" must be an .mp4 file`);
+    if (r.tutorial_video && !/\.mp4$/i.test(r.tutorial_video)) at(`tutorial_video "${r.tutorial_video}" must be an .mp4 file`);
     exercises.set(r.id, {
       slug: r.id,
       title: r.title,
@@ -297,7 +326,14 @@ export function buildContent({ programs: pRows, exercises: eRows, schedule: sRow
     });
   }
 
-  for (const w of workouts.values()) w.exercises.sort((a, b) => a.position - b.position);
+  for (const w of workouts.values()) {
+    w.exercises.sort((a, b) => a.position - b.position);
+    if (w.minutes == null) {
+      const seconds = estimateSeconds(w.exercises);
+      if (seconds == null) warnings.push(`schedule.csv  ${w.slug}: can't estimate minutes from the reps; fill the minutes column`);
+      else w.minutes = Math.ceil(seconds / 60);
+    }
+  }
 
   for (const p of programs.values()) {
     const weeks = new Set([...slots.keys()].filter((k) => k.startsWith(`${p.slug}|`)).map((k) => Number(k.split('|')[1])));
@@ -330,28 +366,44 @@ async function apply(content, { prune, videosDir }) {
     return data;
   };
 
-  // exercise loop videos: upload the files (with --videos) and upsert their rows
-  const loopFiles = [...new Set([...content.exercises.values()].map((e) => e.demo_video).filter(Boolean))];
+  // exercise loops and tutorials: upload the files (with --videos) and upsert their rows
+  const exercisesList = [...content.exercises.values()];
+  const media = [
+    ...[...new Set(exercisesList.map((e) => e.demo_video).filter(Boolean))].map((file) => ({ file, path: loopPath(file), tutorial: false })),
+    ...[...new Set(exercisesList.map((e) => e.tutorial_video).filter(Boolean))].map((file) => ({ file, path: tutorialPath(file), tutorial: true })),
+  ];
+  const durations = new Map();
   if (videosDir) {
-    for (const file of loopFiles) {
+    const { execFileSync } = await import('node:child_process');
+    for (const { file, path, tutorial } of media) {
       const source = join(videosDir, file);
       if (!existsSync(source)) throw new Error(`--videos: ${source} not found`);
       await q(
-        db.storage
-          .from(LOOP_BUCKET)
-          .upload(loopPath(file), readFileSync(source), { contentType: 'video/mp4', cacheControl: '86400', upsert: true })
+        db.storage.from(LOOP_BUCKET).upload(path, readFileSync(source), { contentType: 'video/mp4', cacheControl: '86400', upsert: true })
       );
+      if (tutorial) {
+        const out = execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', source], { encoding: 'utf8' });
+        durations.set(path, Math.round(Number(out.trim())));
+      }
     }
-    console.log(`  uploaded ${loopFiles.length} loop video(s)`);
+    const tutorials = media.filter((m) => m.tutorial).length;
+    console.log(`  uploaded ${media.length - tutorials} loop video(s) and ${tutorials} tutorial(s)`);
   }
   const videoIds = new Map(
-    loopFiles.length
+    media.length
       ? (
           await q(
             db
               .from('videos')
               .upsert(
-                loopFiles.map((file) => ({ bucket: LOOP_BUCKET, storage_path: loopPath(file), title: file.replace(/\.mp4$/i, '') })),
+                // duration_seconds only when just measured, so a run without --videos
+                // keeps the stored one.
+                media.map(({ file, path }) => ({
+                  bucket: LOOP_BUCKET,
+                  storage_path: path,
+                  title: file.replace(/\.mp4$/i, ''),
+                  ...(durations.has(path) ? { duration_seconds: durations.get(path) } : {}),
+                })),
                 { onConflict: 'bucket,storage_path' }
               )
               .select('id, storage_path')
@@ -361,7 +413,7 @@ async function apply(content, { prune, videosDir }) {
   );
 
   // exercises
-  const exerciseRows = [...content.exercises.values()].map((e) => ({
+  const exerciseRows = exercisesList.map((e) => ({
     slug: e.slug,
     title: e.title,
     cues: e.cues,
@@ -369,6 +421,7 @@ async function apply(content, { prune, videosDir }) {
     translations: e.translations,
     type_of_content: content.exerciseCategory.get(e.slug) ?? 'LOWER',
     demo_video_id: e.demo_video ? videoIds.get(loopPath(e.demo_video)) : null,
+    tutorial_video_id: e.tutorial_video ? videoIds.get(tutorialPath(e.tutorial_video)) : null,
   }));
   const exerciseIds = new Map(
     (await q(db.from('exercises').upsert(exerciseRows, { onConflict: 'slug' }).select('id, slug'))).map((r) => [r.slug, r.id])
