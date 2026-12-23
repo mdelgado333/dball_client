@@ -27,6 +27,7 @@ import {
 } from '../../lib/progress';
 import { useAccount } from '../../lib/useAccount';
 import { colors, fonts } from '../../constants/theme';
+import { openLegal } from '../../lib/legal';
 
 export default function ProfileScreen() {
   const { t } = useTranslation();
@@ -136,7 +137,7 @@ export default function ProfileScreen() {
             onPress={isSubscriber ? () => router.push('/subscription') : openPaywall}
           />
           <ListRow icon="settings" title={t('profile.settings')} subtitle={t('profile.settings-hint')} onPress={() => router.push('/settings')} />
-          <ListRow icon="help" title={t('profile.help')} subtitle={t('profile.help-hint')} />
+          <ListRow icon="help" title={t('profile.help')} subtitle={t('profile.help-hint')} onPress={() => openLegal('support')} />
         </ListGroup>
       </ScrollView>
 
