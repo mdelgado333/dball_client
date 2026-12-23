@@ -154,9 +154,6 @@
     "experiments": {
       "typedRoutes": true
     },
-    "splash": {
-      "image": "./assets/images/dball-logo.png"
-    },
     "extra": {
       "router": {
         "origin": false
