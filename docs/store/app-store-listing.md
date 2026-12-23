@@ -1,12 +1,17 @@
 # DBALL — App Store listing (v1.0)
 
 Paste into App Store Connect → DBALL → Distribution → iOS App 1.0.
-Primary language: **Spanish (Spain)**. Add **English (U.S.)** as a second localization.
+Primary language: **Spanish (Spain)**. Localizations: **Spanish (Mexico)** (used by most of LatAm; same Spanish copy) and **English (U.S.)**.
+
+App names (store names are reserved per localization, "DBALL" was taken in en-US):
+- Spanish (Spain): **DBALL** · Spanish (Mexico): **DBALL Baloncesto** · English (U.S.): **DBALL Basketball**
+- The home-screen name stays "DBALL" everywhere (app.json).
 
 ## App Information (once)
 - Category: **Health & Fitness** · Secondary: **Sports**
 - Content rights: no third-party content.
-- Age rating: answer **None / No** to everything → 4+.
+- Age rating: everything None / No except Health or wellness topics = Yes (calculated 9+), overridden to **13+** because the Terms set a minimum age of 14. Never pick "Made for Kids".
+- DAC7: personal services = No.
 - Privacy Policy URL — es: https://www.dballhub.com/privacidad · en: https://www.dballhub.com/en/privacy
 
 ## Version 1.0 — Spanish (Spain)
@@ -79,7 +84,7 @@ Privacy Policy: https://www.dballhub.com/en/privacy
 - Sign-in required: **Yes** → demo account (create it on build 8 and confirm the email first):
   - User: `miguel+review@dball.app` · Password: (set one, store it in the password manager)
 - Notes:
-  Training app for basketball players. Sign in with the demo account above. The "Painkillers" programs are available; other programs are listed as "Coming soon". Purchases: Profile → "Ver planes" (DBALL Vert monthly/annual subscription), or open a Painkillers program → a locked month → "Solo este programa" (one-time purchase). Restore purchases is on the paywall and in Profile → Subscription. Account deletion: Settings → "Eliminar cuenta".
+  Training app for basketball players. Sign in with the demo account above. The "Painkillers" programs are available; other programs are listed as "Coming soon". The app follows the device language (English or Spanish). Purchases: Profile → "See plans" (DBALL Vert monthly/annual subscription), or open a Painkillers program → a locked month → "Only this program" (one-time purchase). "Restore purchase" is on the paywall and "Restore purchases" in Profile → Subscription. Account deletion: Settings → "Delete account".
 - Contact: your name, phone, support@dball.app
 
 ## In-App Purchases and Subscriptions (version page)
