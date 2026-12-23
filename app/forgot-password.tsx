@@ -6,8 +6,8 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import AuthService from '../services/auth.service';
 import { AuthInput, AuthShell, AuthSubmit } from '../components/auth';
+import { isValidEmail } from '../lib/email';
 
-const EMAIL = /^[\w-]+(\.[\w-]+)*@([\w-]+\.)+[a-zA-Z]{2,7}$/;
 
 export default function ForgotPasswordScreen() {
   const { t } = useTranslation();
@@ -16,7 +16,7 @@ export default function ForgotPasswordScreen() {
   const [loading, setLoading] = useState(false);
 
   const submit = async () => {
-    if (!EMAIL.test(email.trim())) return Alert.alert(t('common.error'), t('auth.invalid-email'));
+    if (!isValidEmail(email)) return Alert.alert(t('common.error'), t('auth.invalid-email'));
     setLoading(true);
     try {
       await AuthService.requestPasswordReset(email);

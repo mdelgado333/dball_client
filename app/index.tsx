@@ -22,6 +22,7 @@ import AuthService from '../services/auth.service';
 import { Icon } from '../components/Icon';
 import { fonts, intro } from '../constants/theme';
 import { errorCode, track } from '../lib/analytics';
+import { isValidEmail } from '../lib/email';
 
 const SLIDES = [
   { key: 'trainings', color: intro.trainings, items: 5 },
@@ -117,8 +118,7 @@ function AuthForm() {
   const [loading, setLoading] = useState(false);
 
   const submit = async () => {
-    const emailRegex = /^[\w-]+(\.[\w-]+)*@([\w-]+\.)+[a-zA-Z]{2,7}$/;
-    if (!emailRegex.test(email)) return Alert.alert(t('common.error'), t('auth.invalid-email'));
+    if (!isValidEmail(email)) return Alert.alert(t('common.error'), t('auth.invalid-email'));
     if (isRegistering && password !== repeatedPassword) return Alert.alert(t('common.error'), t('auth.password-mismatch'));
 
     setLoading(true);
