@@ -27,7 +27,7 @@ DBALL ofrece programas de entrenamiento físico para jugadores de baloncesto, co
 
 ## 5. Suscripciones y compras
 
-- **Suscripción DBALL Vert:** da acceso a todos los programas de Vert mientras esté activa. Hay planes mensual, trimestral y anual. El precio de cada plan se muestra en la app antes de comprar.
+- **Suscripción DBALL Vert:** da acceso a todos los programas de Vert mientras esté activa. Hay planes mensual y anual. El precio de cada plan se muestra en la app antes de comprar.
 - **Programas sueltos:** algunos programas se pueden comprar por separado con un pago único. Quedan desbloqueados en tu cuenta sin caducidad.
 - **Cobro:** el pago se carga en tu cuenta de Apple al confirmar la compra.
 - **Renovación automática:** la suscripción se renueva automáticamente al mismo precio y por el mismo periodo, salvo que la canceles al menos 24 horas antes de que termine el periodo actual. La renovación se cobra en las 24 horas anteriores al final del periodo.

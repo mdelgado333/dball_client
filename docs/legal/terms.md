@@ -27,7 +27,7 @@ DBALL offers physical training programs for basketball players, with videos, exe
 
 ## 5. Subscriptions and purchases
 
-- **DBALL Vert subscription:** gives access to all Vert programs while it's active. Monthly, quarterly and annual plans are available. Each plan's price is shown in the app before you buy.
+- **DBALL Vert subscription:** gives access to all Vert programs while it's active. Monthly and annual plans are available. Each plan's price is shown in the app before you buy.
 - **Single programs:** some programs can be bought separately with a one-time payment. They stay unlocked on your account with no expiry.
 - **Payment:** charged to your Apple account when you confirm the purchase.
 - **Auto-renewal:** your subscription renews automatically at the same price and for the same period unless you cancel it at least 24 hours before the current period ends. Your account is charged for renewal within the 24 hours before the period ends.
