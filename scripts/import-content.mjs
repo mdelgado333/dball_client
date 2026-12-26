@@ -41,7 +41,8 @@ const TUTORIAL_PREFIX = 'exercise-tutorials/';
 
 // A session's minutes, when schedule.csv leaves them empty: per exercise
 // sets × work + (sets − 1) × rest, plus a minute to change exercise. Work is the
-// hold for "20 s" reps, or SECONDS_PER_REP per rep for "12", doubled "por pierna".
+// hold for "20 s" reps (or "5 aguantes de 10 s"), or SECONDS_PER_REP per rep for
+// "12" or "1 salto", doubled "por pierna" / "por lado".
 const SECONDS_PER_REP = 4;
 const CHANGE_SECONDS = 60;
 
@@ -54,8 +55,17 @@ export function estimateSeconds(exercises) {
     const sides = /\s(por pierna|por lado|per leg|per side)$/i.test(e.reps ?? '') ? 2 : 1;
     const amount = (e.reps ?? '').replace(/\s(por pierna|por lado|per leg|per side)$/i, '');
     const hold = amount.match(/^(\d+)\s*s$/i);
-    const reps = amount.match(/^(\d+)(\s*reps?)?$/i);
-    const work = hold ? Number(hold[1]) * sides : reps ? Number(reps[1]) * SECONDS_PER_REP * sides : null;
+    // "5 aguantes de 10 s" / "5 holds of 10 s": several short holds per set.
+    const holds = amount.match(/^(\d+)\s*(aguantes|holds)\s+(de|of)\s+(\d+)\s*s$/i);
+    // "1 salto" / "1 jump" counts like a rep.
+    const reps = amount.match(/^(\d+)(\s*(reps?|saltos?|jumps?))?$/i);
+    const work = hold
+      ? Number(hold[1]) * sides
+      : holds
+        ? Number(holds[1]) * Number(holds[4]) * sides
+        : reps
+          ? Number(reps[1]) * SECONDS_PER_REP * sides
+          : null;
     if (work == null) return null;
     total += sets * work + (sets - 1) * (e.rest_seconds ?? 0);
   }
