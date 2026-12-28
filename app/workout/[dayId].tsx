@@ -239,8 +239,8 @@ function Exercise({ exercise, position, total, segments, headerLabel, setsDone, 
           {!!exercise.reps && (
             <Text style={styles.summary}>
               {exercise.restSeconds
-                ? t('workout.summary-rest', { sets: exercise.sets, reps: exercise.reps, time: formatRest(exercise.restSeconds) })
-                : t('workout.summary', { sets: exercise.sets, reps: exercise.reps })}
+                ? t('workout.summary-rest', { count: exercise.sets, reps: exercise.reps, time: formatRest(exercise.restSeconds) })
+                : t('workout.summary', { count: exercise.sets, reps: exercise.reps })}
             </Text>
           )}
           {!!load && (
