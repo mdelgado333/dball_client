@@ -32,6 +32,11 @@ const WEEKS_PER_MONTH = 4;
 // public images bucket and play straight from the CDN (see 0001_init.sql §10).
 const LOOP_BUCKET = 'images';
 const LOOP_PREFIX = 'exercise-loops/';
+// Version suffix on every loop's storage name. The app caches each loop on the
+// device by file name (lib/videoCache.ts) and the CDN keeps it for a day, so
+// re-uploading a clip under the same name would leave users on the old one. Bump
+// this (v3, v4…) and re-run with --videos whenever loops are replaced.
+export const LOOP_VERSION = 'v2';
 
 // Extended exercise tutorials: exercises.csv tutorial_video names a file in the same
 // --videos folder. Same public bucket, under exercise-tutorials/; the importer reads
@@ -72,8 +77,8 @@ export function estimateSeconds(exercises) {
   return total;
 }
 
-/** "06a Pin half squat.mp4" -> "exercise-loops/06a-pin-half-squat.mp4" */
-export function loopPath(file, prefix = LOOP_PREFIX) {
+/** "06a Pin half squat.mp4" -> "exercise-loops/06a-pin-half-squat-v2.mp4" */
+export function loopPath(file, prefix = LOOP_PREFIX, version = LOOP_VERSION) {
   const ext = (file.match(/\.[a-z0-9]+$/i)?.[0] ?? '.mp4').toLowerCase();
   const base = file
     .slice(0, file.length - ext.length)
@@ -82,10 +87,10 @@ export function loopPath(file, prefix = LOOP_PREFIX) {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
-  return `${prefix}${base}${ext}`;
+  return `${prefix}${base}${version ? `-${version}` : ''}${ext}`;
 }
 
-export const tutorialPath = (file) => loopPath(file, TUTORIAL_PREFIX);
+export const tutorialPath = (file) => loopPath(file, TUTORIAL_PREFIX, '');
 
 // ---- CSV ----------------------------------------------------------------------
 
@@ -391,6 +396,13 @@ async function apply(content, { prune, videosDir }) {
     for (const { file, path, tutorial } of media) {
       const source = join(videosDir, file);
       if (!existsSync(source)) throw new Error(`--videos: ${source} not found`);
+      if (!tutorial) {
+        // Loops play in a square box with no sound (app/workout/[dayId].tsx).
+        const probe = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-show_streams', '-of', 'json', source], { encoding: 'utf8' }));
+        const video = probe.streams.find((st) => st.codec_type === 'video');
+        if (!video || video.width !== video.height) throw new Error(`--videos: ${file} must be square (is ${video?.width}×${video?.height})`);
+        if (probe.streams.some((st) => st.codec_type === 'audio')) throw new Error(`--videos: ${file} has an audio track; loops must be silent`);
+      }
       await q(
         db.storage.from(LOOP_BUCKET).upload(path, readFileSync(source), { contentType: 'video/mp4', cacheControl: '86400', upsert: true })
       );
@@ -401,6 +413,18 @@ async function apply(content, { prune, videosDir }) {
     }
     const tutorials = media.filter((m) => m.tutorial).length;
     console.log(`  uploaded ${media.length - tutorials} loop video(s) and ${tutorials} tutorial(s)`);
+  } else {
+    // Without --videos, every linked file must already be in storage (e.g. after a
+    // LOOP_VERSION bump the new names exist only once uploaded).
+    const missing = [];
+    for (const dir of [LOOP_PREFIX, TUTORIAL_PREFIX]) {
+      const inDir = media.filter((m) => m.path.startsWith(dir));
+      if (!inDir.length) continue;
+      const listed = await q(db.storage.from(LOOP_BUCKET).list(dir.replace(/\/$/, ''), { limit: 1000 }));
+      const names = new Set(listed.map((f) => dir + f.name));
+      missing.push(...inDir.filter((m) => !names.has(m.path)).map((m) => m.path));
+    }
+    if (missing.length) throw new Error(`not in storage yet, run with --videos <dir>:\n  ${missing.join('\n  ')}`);
   }
   const videoIds = new Map(
     media.length

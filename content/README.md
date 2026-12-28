@@ -70,7 +70,11 @@ Any text column can have an English twin with `_en` at the end (`summary_en`, `t
 node scripts/import-content.mjs                                     # check the sheets, uploads nothing
 node --env-file=.env.local scripts/import-content.mjs --apply       # upload
 node --env-file=.env.local scripts/import-content.mjs --apply --prune  # also delete programs not in programs.csv
+node --env-file=.env.local scripts/import-content.mjs --apply --videos <dir>  # also upload the .mp4 files
 ```
 
 Re-running after editing a sheet updates rows in place, so users keep their progress.
-Video file names are read but not uploaded yet.
+
+`--videos <dir>` uploads every `demo_video` and `tutorial_video` file from `<dir>` to the public `images` bucket (`exercise-loops/` and `exercise-tutorials/`) and links each one in the `videos` table. Upload the compressed `.mp4` files, not the camera `.MOV` originals. Loops must be square (1:1) and silent; the import stops otherwise. Without `--videos`, the import checks that every linked file is already in storage.
+
+Loops are stored with a version suffix (`06a Pin half squat.mp4` becomes `exercise-loops/06a-pin-half-squat-v2.mp4`). The app keeps each loop on the phone by file name, so a clip re-uploaded under the same name would never reach users who already have it. When you replace loops, raise `LOOP_VERSION` in `scripts/import-content.mjs` (v3, v4…) and run with `--videos`.
