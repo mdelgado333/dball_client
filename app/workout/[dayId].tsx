@@ -201,11 +201,12 @@ function Exercise({ exercise, position, total, segments, headerLabel, setsDone, 
   return (
     <View style={styles.screen}>
       <ScrollView contentContainerStyle={{ paddingBottom: 140 }}>
-        {/* The clips are portrait; 3:4 keeps the whole movement in frame. */}
+        {/* The loops are square (1:1). Vertical clips come with black side bands, so
+            the box is black too and the bands don't show where they end. */}
         <Pressable
           onPress={exercise.loopUrl ? undefined : () => setPlaying((p) => !p)}
           disabled={!!exercise.loopUrl}
-          style={[styles.demo, exercise.loopUrl && { height: Math.round((width * 4) / 3) }]}
+          style={[styles.demo, exercise.loopUrl && styles.demoLoop, exercise.loopUrl && { height: Math.round(width) }]}
         >
           {exercise.loopUrl && <ExerciseLoop url={exercise.loopUrl} />}
           {!exercise.loopUrl && !playing && (
@@ -403,6 +404,7 @@ const styles = StyleSheet.create({
   muted: { fontFamily: fonts.regular, fontSize: 13, color: colors.textMuted },
 
   demo: { height: 360, backgroundColor: colors.surface2, alignItems: 'center', justifyContent: 'center' },
+  demoLoop: { backgroundColor: '#000' },
   demoPlay: { width: 56, height: 56, borderRadius: 28, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
   demoFooter: { position: 'absolute', left: 20, right: 20, bottom: 14, flexDirection: 'row', justifyContent: 'space-between' },
   pill: { height: 26, borderRadius: 13, paddingHorizontal: 10, backgroundColor: colors.surface2, flexDirection: 'row', alignItems: 'center', gap: 6 },
