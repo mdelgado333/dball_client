@@ -87,6 +87,39 @@ describe('Painkillers rest between sets', () => {
     }
   });
 
+  // One exercise (and video) per isometric variant: bilateral normal → on your toes from
+  // month 3; unilateral normal → knee forward (month 2) → heel up (months 3–4). Gym uses
+  // the weighted twin of each and a load note; Home has no load.
+  it('isometrics: the variant of each month, weighted in Gym', () => {
+    const SQUAT = ['', '', '-puntillas', '-puntillas'];
+    const SPLIT = ['', '-rodilla-delante', '-talon', '-talon'];
+    const iso = lines
+      .filter((r) => r[col('program_id')].startsWith('painkillers') && r[col('exercise_id')].includes('isometric'))
+      .map((r) => ({ program: r[col('program_id')], week: Number(r[col('weeks')]), day: r[col('day')], exercise: r[col('exercise_id')], load: r[col('load')], load_en: r[col('load_en')] }));
+    for (const r of iso) {
+      const month = Math.floor((r.week - 1) / 4);
+      const gym = r.program === 'painkillers-gym';
+      const base = r.day === '1' ? `sentadilla-cuarta-isometrica${SQUAT[month]}` : `split-isometrico${SPLIT[month]}`;
+      expect(r).toEqual({
+        ...r,
+        exercise: base + (gym ? '-peso' : ''),
+        load: gym ? 'Un peso que aguantes todo el tiempo sin dolor articular' : '',
+        load_en: gym ? 'A weight you can hold the whole time without joint pain' : '',
+      });
+    }
+  });
+
+  it('unilateral day: every strength, drop, isometric and jump set is per leg', () => {
+    const day2 = lines
+      .filter((r) => r[col('program_id')].startsWith('painkillers') && r[col('day')] === '2' && !BIG3.includes(r[col('exercise_id')]))
+      .map((r) => ({ program: r[col('program_id')], week: r[col('weeks')], exercise: r[col('exercise_id')], reps: r[col('reps')], reps_en: r[col('reps_en')] }));
+    expect(day2.length).toBe(112);
+    for (const r of day2) {
+      expect([r, r.reps.endsWith(PER_LEG)]).toEqual([r, true]);
+      expect([r, r.reps_en.endsWith(' per leg')]).toEqual([r, true]);
+    }
+  });
+
   // Jumps at the end of every session: one variant per month, one more single-jump set per week.
   // Standing jumps rest 1', approach jumps 2'; single-leg days +1' like the other per-leg sets.
   it('jumps: variant by month, 2–5 sets of 1 jump by week, 1\' or 2\' rest', () => {
