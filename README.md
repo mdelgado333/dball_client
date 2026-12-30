@@ -209,6 +209,14 @@ For production builds, ensure you have:
 - Staging keys live in `.env.staging.local` (gitignored). Load content with `node --env-file=.env.staging.local scripts/import-content.mjs --apply`. To run Metro against staging, start it with those values in `.env.local`.
 - Staging builds skip the Sentry source map upload and report to Sentry as `environment: staging`. PostHog is off in staging (no key).
 
+### Versions
+
+- EAS raises only the **build number** (`appVersionSource: remote` + `autoIncrement`). The **version** (`"version"` in `app.json`) is set by hand.
+- Once a version is approved on the App Store, Apple closes it: uploads with that version are rejected (ITMS-90186 / ITMS-90062). Before the next upload, raise `app.json` `"version"` (1.0.1 → 1.0.2, or 1.1.0 for new features) in its own commit on `main`.
+- Staging and production upload to the same App Store Connect app, so this applies to **staging builds too**: they share the open version with the next release.
+- History: 1.0.0 (build 8) live on 25/12/2026. Builds 9–12 were rejected (1.0.0 closed). 1.0.1 opened on 30/12/2026.
+- iOS SDK: EAS builds with Xcode 26.2 (`macos-sequoia-15.6-xcode-26.2` in `eas.json`). From April 2027 Apple requires the iOS 27 SDK (Xcode 27), which needs an Expo SDK upgrade first (RN 0.76 doesn't build on Xcode 27).
+
 ## 🤝 Contributing
 
 1. Create a feature branch
