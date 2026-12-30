@@ -215,6 +215,11 @@ For production builds, ensure you have:
 - Once a version is approved on the App Store, Apple closes it: uploads with that version are rejected (ITMS-90186 / ITMS-90062). Before the next upload, raise `app.json` `"version"` (1.0.1 → 1.0.2, or 1.1.0 for new features) in its own commit on `main`.
 - Staging and production upload to the same App Store Connect app, so this applies to **staging builds too**: they share the open version with the next release.
 - History: 1.0.0 (build 8) live on 25/12/2026. Builds 9–12 were rejected (1.0.0 closed). 1.0.1 opened on 30/12/2026.
+- EAS Update (OTA): builds since 1.0.1 listen on the `staging` or `production` channel, and only take updates made for their own version (`runtimeVersion` = app version). JS-only changes can ship without a build:
+  - Staging: `npx eas-cli update --channel staging --environment preview --message "…"`
+  - Production: `npx eas-cli update --channel production --environment production --message "…"` (with Mike's OK)
+  - Always pass `--environment`: without it the bundle takes `EXPO_PUBLIC_*` from `.env.local` (production keys) even on the staging channel.
+  - Native changes (new native modules, `app.json` plugins or permissions, the Core ML model bundled in the app) still need a build. The free plan includes 15 iOS builds a month.
 - iOS SDK: EAS builds with Xcode 26.2 (`macos-sequoia-15.6-xcode-26.2` in `eas.json`). From April 2027 Apple requires the iOS 27 SDK (Xcode 27), which needs an Expo SDK upgrade first (RN 0.76 doesn't build on Xcode 27).
 
 ## 🤝 Contributing
